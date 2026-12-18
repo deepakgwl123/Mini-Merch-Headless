@@ -32,6 +32,14 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+
+# hydrogen generated GraphQL types (by @shopify/hydrogen/ts-plugin)
+storefront-graphql-env.d.ts
+customer-account-graphql-env.d.ts
+
+# local artwork uploads
+/public/uploads/
 
 # vercel
 .vercel

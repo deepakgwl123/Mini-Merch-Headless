@@ -1,17 +1,21 @@
 {
-  "name": "mm-scaffold",
+  "name": "headless-mini-merch",
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "hydrogen skills check --mode=warn && next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "gql:check": "hydrogen gql check --fail-on-warn",
+    "typecheck": "next typegen && hydrogen gql check --fail-on-warn && tsc --noEmit"
   },
   "dependencies": {
+    "@shopify/hydrogen": "^2026.10.4",
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
