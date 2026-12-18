@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 
+import { put } from "@vercel/blob";
 import { NextResponse, type NextRequest } from "next/server";
 
 const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
@@ -47,14 +48,28 @@ export async function POST(request: NextRequest) {
       .slice(0, 40);
     const uniqueName = `${crypto.randomUUID().slice(0, 8)}-${baseName}${ext}`;
 
-    const uploadDir = path.join(process.cwd(), "public", "uploads");
-    await fs.mkdir(uploadDir, { recursive: true });
+    let url: string;
 
-    const buffer = Buffer.from(await file.arrayBuffer());
-    await fs.writeFile(path.join(uploadDir, uniqueName), buffer);
+    if (process.env.BLOB_READ_WRITE_TOKEN) {
+      // Production (Vercel): store in Vercel Blob (public CDN URL)
+      const blob = await put(`artwork/${uniqueName}`, file, {
+        access: "public",
+        addRandomSuffix: false,
+        contentType: file.type,
+        token: process.env.BLOB_READ_WRITE_TOKEN,
+      });
+      url = blob.url;
+    } else {
+      // Local development: store in public/uploads
+      const uploadDir = path.join(process.cwd(), "public", "uploads");
+      await fs.mkdir(uploadDir, { recursive: true });
 
-    const origin = request.nextUrl.origin;
-    const url = `${origin}/api/uploads/${uniqueName}`;
+      const buffer = Buffer.from(await file.arrayBuffer());
+      await fs.writeFile(path.join(uploadDir, uniqueName), buffer);
+
+      const origin = request.nextUrl.origin;
+      url = `${origin}/api/uploads/${uniqueName}`;
+    }
 
     return NextResponse.json({
       url,
