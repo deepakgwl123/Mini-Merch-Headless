@@ -305,12 +305,12 @@ export async function HomePageContent() {
 
       {/* 3. Our Range — Pixel-matched to live mini-merch.com (soft blue cards, teal top button, bottom white pill tags) */}
       <section className="bg-white py-16">
-        <div className="mx-auto max-w-5xl px-6">
+        <div className="mx-auto max-w-7xl px-6">
           <h2 className="text-center text-3xl font-extrabold tracking-tight text-[#111111] sm:text-4xl">
             {messages.home.ourRange}
           </h2>
 
-          <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {OUR_RANGE.map((item) => (
               <div
                 key={item.labelEn}
