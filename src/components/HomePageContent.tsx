@@ -182,84 +182,89 @@ export async function HomePageContent() {
 
   return (
     <div className="bg-white text-[#222222]">
-      {/* 1. Hero Banner — Matched to live mini-merch.com (#c0f5fe cyan banner + Keychain hero image) */}
-      <section className="relative overflow-hidden bg-[#c0f5fe]">
-        <div className="mx-auto grid max-w-7xl items-center gap-8 px-6 py-12 lg:grid-cols-12 lg:py-16">
-          <div className="text-start lg:col-span-7">
-            <h1 className="text-4xl font-extrabold leading-[1.12] tracking-tight sm:text-5xl lg:text-[54px]">
-              <span className="block text-[#323232]">
-                {isAr ? "مجموعة واسعة من المنتجات المخصصة،" : "A Wide Range of Custom,"}
-              </span>
-              <span className="mt-1 block text-[#159ec9]">
-                {isAr ? "بجودة عالية" : "High Quality Merch"}
-              </span>
-            </h1>
+      {/* 1 & 2. Hero Banner + Overlapping Recent Projects — Pixel-matched to live mini-merch.com */}
+      <section className="relative">
+        {/* Cyan background band extending behind Hero + top half of Recent Projects */}
+        <div className="bg-[#c0f5fe] pb-32 pt-10 lg:pb-36 lg:pt-14">
+          <div className="mx-auto max-w-7xl px-6">
+            <div className="grid items-center gap-8 lg:grid-cols-12">
+              <div className="text-start lg:col-span-7">
+                <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-[54px]">
+                  <span className="block text-[#323232]">
+                    {isAr
+                      ? "مجموعة واسعة من المنتجات المخصصة،"
+                      : "A Wide Range of Custom,"}
+                  </span>
+                  <span className="mt-1 block text-[#35C5EF]">
+                    {isAr ? "بجودة عالية" : "High Quality Merch"}
+                  </span>
+                </h1>
 
-            <p className="mt-4 text-lg font-medium text-[#222222] sm:text-xl">
-              {messages.home.heroTagline}
-            </p>
+                <p className="mt-4 text-base font-medium text-[#222222] sm:text-lg">
+                  {messages.home.heroTagline}
+                </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link
-                href={href("/products/soft-enamel-pins")}
-                className="inline-flex items-center justify-center rounded-sm bg-black px-10 py-4 text-sm font-bold tracking-wide text-white transition hover:bg-[#222222]"
-              >
-                {isAr ? "تسوق الآن" : "Shop Now"}
-              </Link>
-              <Link
-                href={href("/products/leather-patch")}
-                className="inline-flex items-center justify-center rounded-sm border border-[#222222] bg-white/80 px-7 py-4 text-sm font-bold text-[#222222] transition hover:bg-white"
-              >
-                {messages.home.ctaPatches}
-              </Link>
-            </div>
-          </div>
+                <div className="mt-7 flex flex-wrap items-center gap-3">
+                  <Link
+                    href={href("/products/soft-enamel-pins")}
+                    className="inline-flex items-center justify-center rounded-lg bg-black px-8 py-3 text-sm font-bold text-white transition hover:bg-[#222222]"
+                  >
+                    {isAr ? "تسوق الآن" : "Shop Now"}
+                  </Link>
+                </div>
+              </div>
 
-          <div className="flex items-center justify-center lg:col-span-5">
-            <img
-              src="https://mini-merch.com/cdn/shop/files/Keychain_fixed.png?v=1732294561"
-              alt="Custom High Quality Mini-Merch"
-              className="max-h-[420px] w-auto object-contain drop-shadow-xl"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* 2. Recent Projects — Matched to live mini-merch.com (3 showcase cards) */}
-      <section className="mx-auto max-w-7xl px-6 py-16">
-        <h2 className="text-center text-3xl font-extrabold tracking-tight text-[#222222]">
-          {isAr ? "مشاريع حديثة" : "Recent Projects"}
-        </h2>
-
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {RECENT_PROJECTS.map((project) => (
-            <Link
-              key={project.titleEn}
-              href={href(project.href)}
-              className="group relative flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-[#F7F9FA] transition hover:border-[#35C5EF] hover:shadow-lg"
-            >
-              <div className="aspect-[4/3] overflow-hidden bg-zinc-100">
+              <div className="flex items-center justify-center lg:col-span-5 lg:justify-end">
                 <img
-                  src={project.image}
-                  alt={isAr ? project.titleAr : project.titleEn}
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  src="https://mini-merch.com/cdn/shop/files/Keychain_fixed.png?v=1732294561"
+                  alt="Custom High Quality Mini-Merch"
+                  className="max-h-[340px] w-auto object-contain drop-shadow-lg sm:max-h-[380px]"
                 />
               </div>
-              <div className="flex flex-1 flex-col justify-between p-6 text-center">
-                <div>
-                  <h3 className="text-xl font-extrabold text-[#222222]">
-                    {isAr ? project.titleAr : project.titleEn}
-                  </h3>
-                  <p className="mt-1 text-sm text-zinc-600">
-                    {isAr ? project.subtitleAr : project.subtitleEn}
-                  </p>
-                </div>
-                <span className="mt-4 inline-flex items-center justify-center rounded-sm bg-black px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition group-hover:bg-[#35C5EF] group-hover:text-[#111111]">
-                  {isAr ? project.ctaAr : project.ctaEn}
-                </span>
-              </div>
-            </Link>
-          ))}
+            </div>
+
+            {/* Left-aligned "Recent Projects" heading sitting right on the cyan band */}
+            <h2 className="mt-8 text-start text-xl font-bold tracking-tight text-[#323232] sm:text-2xl">
+              {isAr ? "مشاريع حديثة" : "Recent Projects"}
+            </h2>
+          </div>
+        </div>
+
+        {/* Overlapping white rounded wrapper containing 3 horizontal project cards */}
+        <div className="mx-auto -mt-28 max-w-7xl px-6 pb-16 lg:-mt-32">
+          <div className="rounded-3xl bg-white p-4 shadow-sm sm:p-5">
+            <div className="grid gap-4 md:grid-cols-3">
+              {RECENT_PROJECTS.map((project) => (
+                <Link
+                  key={project.titleEn}
+                  href={href(project.href)}
+                  className="group flex items-center justify-between gap-4 rounded-2xl bg-[#F4F5F7] p-5 transition hover:bg-[#EBF9FD]"
+                >
+                  <div className="flex min-w-0 flex-1 flex-col items-start justify-between self-stretch py-1 text-start">
+                    <div>
+                      <h3 className="text-xl font-extrabold text-[#111111]">
+                        {isAr ? project.titleAr : project.titleEn}
+                      </h3>
+                      <p className="mt-1.5 text-xs leading-relaxed text-zinc-600 sm:text-sm">
+                        {isAr ? project.subtitleAr : project.subtitleEn}
+                      </p>
+                    </div>
+                    <span className="mt-5 inline-flex items-center justify-center rounded-lg bg-black px-5 py-2.5 text-xs font-bold text-white transition group-hover:bg-[#35C5EF] group-hover:text-[#111111]">
+                      {isAr ? project.ctaAr : project.ctaEn}
+                    </span>
+                  </div>
+
+                  <div className="h-44 w-32 shrink-0 overflow-hidden rounded-2xl bg-zinc-200 sm:w-36">
+                    <img
+                      src={project.image}
+                      alt={isAr ? project.titleAr : project.titleEn}
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
