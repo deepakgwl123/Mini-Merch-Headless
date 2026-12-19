@@ -268,45 +268,55 @@ export async function HomePageContent() {
         </div>
       </section>
 
-      {/* 3. Our Range — Matched to live mini-merch.com (6 lifestyle photo cards on soft cyan background) */}
-      <section className="bg-[#EBF9FD] py-16">
-        <div className="mx-auto max-w-7xl px-6">
-          <h2 className="text-center text-3xl font-extrabold tracking-tight text-[#222222]">
+      {/* 3. Our Range — Pixel-matched to live mini-merch.com (ourrange-bg.png + top-positioned white buttons) */}
+      <section
+        className="bg-cover bg-center bg-no-repeat py-16"
+        style={{
+          backgroundImage:
+            "url('https://mini-merch.com/cdn/shop/t/66/assets/ourrange-bg.png?v=147451827046922133611792681899')",
+        }}
+      >
+        <div className="mx-auto max-w-6xl px-6">
+          <h2 className="text-center text-3xl font-semibold tracking-tight text-[#222222] sm:text-[40px] sm:leading-[54px]">
             {messages.home.ourRange}
           </h2>
 
-          <div className="mt-10 grid grid-cols-2 gap-5 md:grid-cols-3">
+          <div className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-12">
             {OUR_RANGE.map((item) => (
               <Link
                 key={item.labelEn}
                 href={href(item.href)}
-                className="group relative overflow-hidden rounded-2xl bg-white shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
+                className="group relative block overflow-hidden rounded-[20px] shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
               >
-                <div className="aspect-[370/420] overflow-hidden bg-zinc-100">
+                <div className="aspect-[370/420] w-full overflow-hidden rounded-[20px] bg-zinc-100">
                   <img
                     src={item.image}
                     alt={isAr ? item.labelAr : item.labelEn}
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                   />
                 </div>
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-5 text-center">
-                  <span className="inline-flex rounded-sm bg-white px-5 py-2 text-xs font-extrabold uppercase tracking-wider text-[#222222] transition group-hover:bg-[#35C5EF] group-hover:text-[#111111]">
-                    {isAr ? item.labelAr : item.labelEn}
-                  </span>
-                </div>
+                <span className="absolute inset-x-0 top-[12%] z-10 mx-auto flex h-[56px] w-[178px] items-center justify-center rounded-[10px] border border-white bg-white text-lg font-semibold text-[#222222] shadow-sm transition duration-300 group-hover:border-[#35C5EF] group-hover:bg-[#35C5EF] group-hover:text-white">
+                  {isAr ? item.labelAr : item.labelEn}
+                </span>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 4. How to place your order? — Matched to live mini-merch.com (3 steps + Shop Now) */}
-      <section className="mx-auto max-w-7xl px-6 py-16">
-        <h2 className="text-center text-3xl font-extrabold tracking-tight text-[#222222]">
+      {/* 4. How to place your order? — Pixel-matched to live mini-merch.com (connected 3-step row + Shop Now) */}
+      <section className="mx-auto max-w-6xl px-6 py-16">
+        <h2 className="text-center text-3xl font-semibold tracking-tight text-[#222222] sm:text-[40px] sm:leading-[54px]">
           {isAr ? "كيف تطلب منتجك؟" : "How to place your order?"}
         </h2>
 
-        <div className="mt-12 grid gap-8 md:grid-cols-3">
+        <div className="relative mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
+          {/* Horizontal connector line between step circles on desktop */}
+          <div
+            className="pointer-events-none absolute top-[22px] left-[16.66%] right-[16.66%] hidden h-px bg-[#c1c1c1]/60 md:block"
+            aria-hidden="true"
+          />
+
           {[
             {
               step: "1",
@@ -330,30 +340,27 @@ export async function HomePageContent() {
                 : "Once we've received approval on the artwork, production will begin and your Mini-Merch will be sent out for on time delivery.",
             },
           ].map((item) => (
-            <div
-              key={item.step}
-              className="rounded-2xl border border-zinc-200 bg-white p-7 text-center shadow-xs"
-            >
-              <div className="mx-auto flex h-14 w-14 flex-col items-center justify-center rounded-full bg-[#EBF9FD] text-[#117C9B]">
-                <span className="text-xl font-black leading-none">{item.step}</span>
-                <span className="text-[10px] font-bold uppercase tracking-wider">
-                  {isAr ? "خطوة" : "Step"}
-                </span>
+            <div key={item.step} className="relative px-4 text-center">
+              <div className="relative z-10 mx-auto flex h-[45px] w-[45px] items-center justify-center rounded-full bg-[#35C5EF] text-lg font-semibold text-white shadow-xs">
+                {item.step}
               </div>
-              <h3 className="mt-5 text-lg font-extrabold text-[#222222]">
+              <p className="mt-2 text-xs font-medium text-zinc-500">
+                {isAr ? "خطوة" : "Step"}
+              </p>
+              <h3 className="mt-2 text-xl font-bold text-[#222222]">
                 {item.title}
               </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-zinc-600">
+              <p className="mt-3 text-sm leading-relaxed text-zinc-600">
                 {item.desc}
               </p>
             </div>
           ))}
         </div>
 
-        <div className="mt-10 text-center">
+        <div className="mt-12 text-center">
           <Link
             href={href("/products/soft-enamel-pins")}
-            className="inline-flex items-center justify-center rounded-sm bg-black px-10 py-3.5 text-sm font-bold text-white transition hover:bg-[#35C5EF] hover:text-[#111111]"
+            className="inline-flex items-center justify-center rounded-lg bg-black px-10 py-3.5 text-sm font-bold text-white transition hover:bg-[#35C5EF] hover:text-white"
           >
             {isAr ? "تسوق الآن" : "Shop Now"}
           </Link>
