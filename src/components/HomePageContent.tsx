@@ -187,10 +187,10 @@ export async function HomePageContent() {
         {/* Cyan background band extending behind Hero + top half of Recent Projects */}
         <div className="bg-[#c0f5fe] pb-32 pt-10 lg:pb-36 lg:pt-14">
           <div className="mx-auto max-w-7xl px-6">
-            <div className="grid items-center gap-8 lg:grid-cols-12">
-              <div className="text-start lg:col-span-7">
-                <h1 className="text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-[54px]">
-                  <span className="block text-[#323232]">
+            <div className="grid items-center gap-6 lg:grid-cols-12">
+              <div className="text-start lg:col-span-8">
+                <h1 className="text-4xl font-extrabold leading-[1.12] tracking-tight sm:text-5xl lg:text-[52px]">
+                  <span className="block text-[#323232] lg:whitespace-nowrap">
                     {isAr
                       ? "مجموعة واسعة من المنتجات المخصصة،"
                       : "A Wide Range of Custom,"}
@@ -214,7 +214,7 @@ export async function HomePageContent() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-center lg:col-span-5 lg:justify-end">
+              <div className="flex items-center justify-center lg:col-span-4 lg:justify-end">
                 <img
                   src="https://mini-merch.com/cdn/shop/files/Keychain_fixed.png?v=1732294561"
                   alt="Custom High Quality Mini-Merch"
