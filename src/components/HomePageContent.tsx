@@ -103,13 +103,12 @@ const OUR_RANGE = [
     image:
       "https://mini-merch.com/cdn/shop/files/Cap_Final_370X420.jpg?v=1665503516",
     href: "/products/soft-enamel-pins",
-  },
-  {
-    labelEn: "Shop Patches",
-    labelAr: "تسوق الرقع",
-    image:
-      "https://mini-merch.com/cdn/shop/files/Denim_Patch_Final_370X420.jpg?v=1665500046",
-    href: "/products/leather-patch",
+    tags: [
+      { en: "Soft Enamel", ar: "مينا ناعم", href: "/products/soft-enamel-pins" },
+      { en: "Hard Enamel", ar: "مينا صلب", href: "/products/soft-enamel-pins" },
+      { en: "Acrylic", ar: "أكريليك", href: "/products/soft-enamel-pins" },
+      { en: "Printed", ar: "مطبوع", href: "/products/soft-enamel-pins" },
+    ],
   },
   {
     labelEn: "Shop Stickers",
@@ -117,6 +116,37 @@ const OUR_RANGE = [
     image:
       "https://mini-merch.com/cdn/shop/files/01__2__Updated_370X420.jpg?v=1665418613",
     href: "/search?q=",
+    tags: [
+      { en: "Die Cut", ar: "مقصوص بالقالب", href: "/search?q=" },
+      { en: "Holographic", ar: "هولوجرافيك", href: "/search?q=" },
+      { en: "Glow", ar: "مضيء", href: "/search?q=" },
+      { en: "Sheets", ar: "أوراق", href: "/search?q=" },
+    ],
+  },
+  {
+    labelEn: "Shop Patches",
+    labelAr: "تسوق الرقع",
+    image:
+      "https://mini-merch.com/cdn/shop/files/Denim_Patch_Final_370X420.jpg?v=1665500046",
+    href: "/products/leather-patch",
+    tags: [
+      { en: "Embroidered", ar: "مطرزة", href: "/products/leather-patch" },
+      { en: "PVC", ar: "PVC", href: "/products/leather-patch" },
+      { en: "Leather", ar: "جلد", href: "/products/leather-patch" },
+      { en: "Printed", ar: "مطبوعة", href: "/products/leather-patch" },
+    ],
+  },
+  {
+    labelEn: "Shop Coins",
+    labelAr: "تسوق العملات",
+    image:
+      "https://cdn.shopify.com/s/files/1/0661/6468/7082/files/3_4.png?v=1747405974",
+    href: "/products/soft-enamel-pins",
+    tags: [
+      { en: "Challenge Coins", ar: "عملات تذكارية", href: "/products/soft-enamel-pins" },
+      { en: "Medals", ar: "ميداليات", href: "/products/soft-enamel-pins" },
+      { en: "Ornaments", ar: "زينة", href: "/products/soft-enamel-pins" },
+    ],
   },
   {
     labelEn: "Shop Keychains",
@@ -124,20 +154,25 @@ const OUR_RANGE = [
     image:
       "https://mini-merch.com/cdn/shop/files/backpack_final_370X420.png?v=1669147742",
     href: "/products/soft-enamel-pins",
+    tags: [
+      { en: "Enamel", ar: "مينا", href: "/products/soft-enamel-pins" },
+      { en: "PVC", ar: "PVC", href: "/products/soft-enamel-pins" },
+      { en: "Acrylic", ar: "أكريليك", href: "/products/soft-enamel-pins" },
+      { en: "Embroidered", ar: "مطرز", href: "/products/soft-enamel-pins" },
+    ],
   },
   {
-    labelEn: "Shop Magnets",
-    labelAr: "تسوق المغناطيس",
-    image:
-      "https://mini-merch.com/cdn/shop/files/Fridge_Magnet_370X420.jpg?v=1665418687",
-    href: "/products/soft-enamel-pins",
-  },
-  {
-    labelEn: "Shop All",
-    labelAr: "تسوق الكل",
+    labelEn: "Shop Lanyards",
+    labelAr: "تسوق الأربطة",
     image:
       "https://mini-merch.com/cdn/shop/files/mini-merch-lanyard_370X420.png?v=1666110727",
     href: "/search?q=",
+    tags: [
+      { en: "Dye Sub", ar: "سبليميشن", href: "/search?q=" },
+      { en: "Woven", ar: "منسوج", href: "/search?q=" },
+      { en: "Nylon", ar: "نايلون", href: "/search?q=" },
+      { en: "Wrist", ar: "معصم", href: "/search?q=" },
+    ],
   },
 ];
 
@@ -268,37 +303,49 @@ export async function HomePageContent() {
         </div>
       </section>
 
-      {/* 3. Our Range — Pixel-matched to live mini-merch.com (ourrange-bg.png + top-positioned white buttons) */}
-      <section
-        className="bg-cover bg-center bg-no-repeat py-16"
-        style={{
-          backgroundImage:
-            "url('https://mini-merch.com/cdn/shop/t/66/assets/ourrange-bg.png?v=147451827046922133611792681899')",
-        }}
-      >
-        <div className="mx-auto max-w-6xl px-6">
-          <h2 className="text-center text-3xl font-semibold tracking-tight text-[#222222] sm:text-[40px] sm:leading-[54px]">
+      {/* 3. Our Range — Pixel-matched to live mini-merch.com (soft blue cards, teal top button, bottom white pill tags) */}
+      <section className="bg-white py-16">
+        <div className="mx-auto max-w-5xl px-6">
+          <h2 className="text-center text-3xl font-extrabold tracking-tight text-[#111111] sm:text-4xl">
             {messages.home.ourRange}
           </h2>
 
-          <div className="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-12">
+          <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {OUR_RANGE.map((item) => (
-              <Link
+              <div
                 key={item.labelEn}
-                href={href(item.href)}
-                className="group relative block overflow-hidden rounded-[20px] shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
+                className="flex flex-col items-center rounded-2xl bg-[#E1F1FC] p-4 shadow-xs transition hover:shadow-md"
               >
-                <div className="aspect-[370/420] w-full overflow-hidden rounded-[20px] bg-zinc-100">
+                <Link
+                  href={href(item.href)}
+                  className="inline-flex items-center justify-center rounded-lg bg-[#2C7DA0] px-5 py-1.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#117C9B]"
+                >
+                  {isAr ? item.labelAr : item.labelEn}
+                </Link>
+
+                <Link
+                  href={href(item.href)}
+                  className="mt-3.5 block aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#C8EFFC]"
+                >
                   <img
                     src={item.image}
                     alt={isAr ? item.labelAr : item.labelEn}
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    className="h-full w-full object-cover object-bottom transition duration-500 hover:scale-105"
                   />
+                </Link>
+
+                <div className="mt-3.5 flex flex-wrap items-center justify-center gap-1.5">
+                  {item.tags.map((tag) => (
+                    <Link
+                      key={tag.en}
+                      href={href(tag.href)}
+                      className="rounded-full bg-white px-3 py-1 text-[11px] font-medium text-[#2C7DA0] shadow-xs transition hover:bg-[#2C7DA0] hover:text-white"
+                    >
+                      {isAr ? tag.ar : tag.en}
+                    </Link>
+                  ))}
                 </div>
-                <span className="absolute inset-x-0 top-[12%] z-10 mx-auto flex h-[56px] w-[178px] items-center justify-center rounded-[10px] border border-white bg-white text-lg font-semibold text-[#222222] shadow-sm transition duration-300 group-hover:border-[#35C5EF] group-hover:bg-[#35C5EF] group-hover:text-white">
-                  {isAr ? item.labelAr : item.labelEn}
-                </span>
-              </Link>
+              </div>
             ))}
           </div>
         </div>
