@@ -351,60 +351,94 @@ export async function HomePageContent() {
         </div>
       </section>
 
-      {/* 4. How to place your order? — Pixel-matched to live mini-merch.com (connected 3-step row + Shop Now) */}
+      {/* 4. How to place your order? — Pixel-matched to live mini-merch.com screenshot */}
       <section className="mx-auto max-w-6xl px-6 py-16">
-        <h2 className="text-center text-3xl font-semibold tracking-tight text-[#222222] sm:text-[40px] sm:leading-[54px]">
+        <h2 className="text-center text-3xl font-bold tracking-tight text-[#222222] sm:text-4xl">
           {isAr ? "كيف تطلب منتجك؟" : "How to place your order?"}
         </h2>
 
-        <div className="relative mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
-          {/* Horizontal connector line between step circles on desktop */}
+        {/* Step numbers row with horizontal connector line */}
+        <div className="relative mt-12 grid grid-cols-3 text-center">
           <div
-            className="pointer-events-none absolute top-[22px] left-[16.66%] right-[16.66%] hidden h-px bg-[#c1c1c1]/60 md:block"
+            className="pointer-events-none absolute top-3 left-[16.66%] right-[16.66%] h-px bg-zinc-200"
             aria-hidden="true"
           />
-
-          {[
-            {
-              step: "1",
-              title: isAr ? "ارفع أي تصميم" : "Upload Any Design",
-              desc: isAr
-                ? "أضف تصاميمك أو أعمالك الفنية إلى طلبك، أو دع فريق التصميم لدينا يصمم شيئاً جديداً!"
-                : "Add your designs or artwork to your order, or have our design team create something new!",
-            },
-            {
-              step: "2",
-              title: isAr ? "الموافقة على التصميم" : "Art Approval",
-              desc: isAr
-                ? "بعد تقديم طلبك، سيتم إرسال بروفة إنتاج عبر البريد الإلكتروني لتتمكن من المراجعة والتعديل حتى تصبح مثالية."
-                : "After placing your order, a production proof will be sent via email. At this step, you can share feedback or adjust the artwork until it's perfect.",
-            },
-            {
-              step: "3",
-              title: isAr ? "الإنتاج والتوصيل" : "Production and Delivery",
-              desc: isAr
-                ? "بمجرد استلام موافقتك على التصميم، يبدأ الإنتاج ويتم شحن منتجاتك لتصل في الموعد المحدد."
-                : "Once we've received approval on the artwork, production will begin and your Mini-Merch will be sent out for on time delivery.",
-            },
-          ].map((item) => (
-            <div key={item.step} className="relative px-4 text-center">
-              <div className="relative z-10 mx-auto flex h-[45px] w-[45px] items-center justify-center rounded-full bg-[#35C5EF] text-lg font-semibold text-white shadow-xs">
-                {item.step}
-              </div>
-              <p className="mt-2 text-xs font-medium text-zinc-500">
+          {["1", "2", "3"].map((num) => (
+            <div key={num} className="relative z-10 flex flex-col items-center">
+              <span className="bg-white px-4 text-lg font-bold text-[#222222]">
+                {num}
+              </span>
+              <span className="mt-1 text-xs font-medium text-zinc-500">
                 {isAr ? "خطوة" : "Step"}
-              </p>
-              <h3 className="mt-2 text-xl font-bold text-[#222222]">
-                {item.title}
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-zinc-600">
-                {item.desc}
-              </p>
+              </span>
             </div>
           ))}
         </div>
 
-        <div className="mt-12 text-center">
+        {/* 3 cards: soft ice-blue outer cards + elevated white center card */}
+        <div className="mt-8 grid gap-4 md:grid-cols-3 md:gap-2">
+          {/* Step 1: Upload Any Design */}
+          <div className="flex flex-col items-center rounded-2xl bg-[#E4F4FC] px-8 py-12 text-center">
+            <svg
+              className="h-12 w-12 text-[#42B9E8]"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96ZM14 13v4h-4v-4H7l5-5 5 5h-3Z" />
+            </svg>
+            <h3 className="mt-6 text-lg font-bold text-[#222222]">
+              {isAr ? "ارفع أي تصميم" : "Upload Any Design"}
+            </h3>
+            <p className="mt-3 text-sm leading-relaxed text-zinc-600">
+              {isAr
+                ? "أضف تصاميمك أو أعمالك الفنية إلى طلبك، أو دع فريق التصميم لدينا يصمم شيئاً جديداً!"
+                : "Add your designs or artwork to your order, or have our design team create something new!"}
+            </p>
+          </div>
+
+          {/* Step 2: Art Approval (elevated white card) */}
+          <div className="relative z-10 flex flex-col items-center rounded-2xl bg-white px-8 py-12 text-center shadow-[0_12px_36px_rgba(0,0,0,0.08)]">
+            <svg
+              className="h-12 w-12 text-[#42B9E8]"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="m23 12-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12Zm-12.91 4.72-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35Z" />
+            </svg>
+            <h3 className="mt-6 text-lg font-bold text-[#222222]">
+              {isAr ? "الموافقة على التصميم" : "Art Approval"}
+            </h3>
+            <p className="mt-3 text-sm leading-relaxed text-zinc-600">
+              {isAr
+                ? "بعد تقديم طلبك، سيتم إرسال بروفة إنتاج عبر البريد الإلكتروني لتتمكن من المراجعة والتعديل حتى تصبح مثالية."
+                : "After placing your order, a production proof will be sent via email. At this step, you can share feedback or adjust the artwork until it's perfect."}
+            </p>
+          </div>
+
+          {/* Step 3: Production and Delivery */}
+          <div className="flex flex-col items-center rounded-2xl bg-[#E4F4FC] px-8 py-12 text-center">
+            <svg
+              className="h-12 w-12 text-[#42B9E8]"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2a3 3 0 0 0 6 0h6a3 3 0 0 0 6 0h2v-5l-3-4ZM6 18.5A1.5 1.5 0 1 1 6 15.5a1.5 1.5 0 0 1 0 3Zm13.5-9 1.96 2.5H17V9.5h2.5Zm-1.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z" />
+            </svg>
+            <h3 className="mt-6 text-lg font-bold text-[#222222]">
+              {isAr ? "الإنتاج والتوصيل" : "Production and Delivery"}
+            </h3>
+            <p className="mt-3 text-sm leading-relaxed text-zinc-600">
+              {isAr
+                ? "بمجرد استلام موافقتك على التصميم، يبدأ الإنتاج ويتم شحن منتجاتك لتصل في الموعد المحدد."
+                : "Once we've received approval on the artwork, production will begin and your Mini-Merch will be sent out for on time delivery."}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-10 text-center">
           <Link
             href={href("/products/soft-enamel-pins")}
             className="inline-flex items-center justify-center rounded-lg bg-black px-10 py-3.5 text-sm font-bold text-white transition hover:bg-[#35C5EF] hover:text-white"
