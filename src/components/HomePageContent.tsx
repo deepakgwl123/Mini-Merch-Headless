@@ -352,7 +352,7 @@ export async function HomePageContent() {
       </section>
 
       {/* 4. How to place your order? — Pixel-matched to live mini-merch.com screenshot */}
-      <section className="mx-auto max-w-6xl px-6 py-16">
+      <section className="mx-auto max-w-7xl px-6 py-16">
         <h2 className="text-center text-3xl font-bold tracking-tight text-[#222222] sm:text-4xl">
           {isAr ? "كيف تطلب منتجك؟" : "How to place your order?"}
         </h2>
