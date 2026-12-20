@@ -178,20 +178,28 @@ const OUR_RANGE = [
 
 const CLIENT_REVIEWS = [
   {
+    author: "Alejandra Robinson",
+    initials: "AR",
+    ago: "3 days ago",
+    text: "Fast, easy service. Great communication. Great products and plenty of opportunities for customization.",
+  },
+  {
     author: "The LVAC",
-    text: "Ordered some soft enamel pins and was thrilled with the final product. Great price and excellent quality with superb communication and customer service.",
+    initials: "LV",
+    ago: "4 days ago",
+    text: "Ordered some soft enamel pins and was thrilled with the final product. Great price and excellent quality with superb communication.",
   },
   {
     author: "Michael Vinson",
+    initials: "MV",
+    ago: "4 days ago",
     text: "Simply put, these double post metal pins are amazing!",
   },
   {
     author: "James Ingrassia",
-    text: "Excellent customer service. Pin quality was great. Nice to have two pins on the back rather than 1. Colors bright.",
-  },
-  {
-    author: "Delaney Glen Farm",
-    text: "We absolutely love our products every single time! They are so down to earth, personable and happy to help us make our ideas a reality. 100 out of 10 - recommend!",
+    initials: "JI",
+    ago: "5 days ago",
+    text: "Excellent customer service. Pin quality was great. Nice to have two pins on the back rather than 1.",
   },
 ];
 
@@ -529,88 +537,181 @@ export async function HomePageContent() {
         </div>
       </section>
 
-      {/* 6. Client Reviews */}
-      <section className="mx-auto max-w-7xl px-6 py-16">
-        <div className="text-center">
-          <h2 className="text-3xl font-extrabold tracking-tight text-[#222222]">
+      {/* 6. Client Reviews — Pixel-matched to live mini-merch.com Google review cards */}
+      <section className="bg-white py-16">
+        <div className="mx-auto max-w-7xl px-6">
+          <h2 className="text-center text-3xl font-bold tracking-tight text-[#222222] sm:text-4xl">
             {messages.home.reviewsTitle}
           </h2>
-          <p className="mt-2 text-sm text-zinc-600">
-            {messages.home.postedOnGoogle}
-          </p>
-        </div>
 
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {CLIENT_REVIEWS.map((review) => (
-            <article
-              key={review.author}
-              className="flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs"
-            >
-              <div>
-                <div
-                  className="flex gap-0.5 text-sm text-[#35C5EF]"
-                  aria-label="5 out of 5 stars"
-                >
-                  ★★★★★
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {CLIENT_REVIEWS.map((review) => (
+              <article
+                key={review.author}
+                className="flex flex-col justify-between rounded-2xl bg-[#EFEFEF] p-5 text-start"
+              >
+                <div>
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#35C5EF]/20 text-xs font-bold text-[#117C9B]">
+                      {review.initials}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-bold text-[#222222]">
+                        {review.author}
+                      </p>
+                      <div className="mt-0.5 flex items-center gap-1.5">
+                        <span
+                          className="text-xs tracking-tight text-[#F5B400]"
+                          aria-label="5 out of 5 stars"
+                        >
+                          ★★★★★
+                        </span>
+                        <span className="text-[11px] text-zinc-500">
+                          {review.ago}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <p className="mt-3 line-clamp-3 text-xs leading-relaxed text-zinc-700">
+                    {review.text}
+                  </p>
+                  <span className="mt-1.5 inline-block text-[11px] font-medium text-zinc-500">
+                    {isAr ? "اقرأ المزيد" : "Read more"}
+                  </span>
                 </div>
-                <p className="mt-3 text-sm leading-relaxed text-zinc-600">
-                  “{review.text}”
-                </p>
-              </div>
-              <p className="mt-4 text-xs font-bold uppercase tracking-wider text-[#222222]">
-                {review.author}
-              </p>
-            </article>
-          ))}
+
+                <div className="mt-4 flex items-center gap-2 pt-2">
+                  <svg
+                    className="h-5 w-5 shrink-0"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path
+                      fill="#4285F4"
+                      d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1Z"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23Z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62Z"
+                    />
+                    <path
+                      fill="#EA4335"
+                      d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53Z"
+                    />
+                  </svg>
+                  <div className="leading-tight">
+                    <span className="block text-[10px] text-zinc-500">
+                      {isAr ? "منشور على" : "Posted on"}
+                    </span>
+                    <span className="block text-[11px] font-semibold text-[#1a73e8]">
+                      Google
+                    </span>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {/* Pagination dots */}
+          <div className="mt-6 flex items-center justify-center gap-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#222222]" />
+            <span className="h-1.5 w-1.5 rounded-full bg-zinc-300" />
+            <span className="h-1.5 w-1.5 rounded-full bg-zinc-300" />
+            <span className="h-1.5 w-1.5 rounded-full bg-zinc-300" />
+            <span className="h-1.5 w-1.5 rounded-full bg-zinc-300" />
+          </div>
         </div>
       </section>
 
-      {/* 7. Our Promise — Matched to live mini-merch.com */}
-      <section className="border-t border-zinc-200 bg-[#EBF9FD] py-14">
+      {/* 7. Our Promise — Pixel-matched to live mini-merch.com (left-aligned white cards + cyan outline icons) */}
+      <section className="bg-[#F8F9FA] py-16">
         <div className="mx-auto max-w-7xl px-6">
-          <h2 className="text-center text-3xl font-extrabold tracking-tight text-[#222222]">
+          <h2 className="text-center text-3xl font-bold tracking-tight text-[#222222] sm:text-4xl">
             {isAr ? "وعدنا لك" : "Our Promise"}
           </h2>
 
-          <div className="mt-10 grid gap-8 md:grid-cols-3">
-            {[
-              {
-                icon: "⚡",
-                title: isAr ? "أسرع وقت للتنفيذ" : "Fastest Turnaround Time",
-                desc: isAr
-                  ? "هل تحتاجها بسرعة؟ الشحن السريع متوفر."
-                  : "Need them quick? Rush shipping is available.",
-              },
-              {
-                icon: "🎨",
-                title: isAr ? "بروفة تصميم عبر الإنترنت" : "Get An Online Proof",
-                desc: isAr
-                  ? "راجع بروفة التصميم بعد الطلب مباشرة واطلب التعديلات حتى تكون راضياً تماماً."
-                  : "Review your proof shortly after checkout and request changes until you are happy.",
-              },
-              {
-                icon: "🛡️",
-                title: isAr ? "متينة ومقاومة للعوامل الجوية" : "Durable & Weatherproof",
-                desc: isAr
-                  ? "مواد عالية الجودة تحمي منتجاتك من الخدش والمطر وأشعة الشمس."
-                  : "Thick, durable vinyl protects your Mini Merch from scratching, rain, and sunlight.",
-              },
-            ].map((item) => (
-              <div
-                key={item.title}
-                className="rounded-2xl bg-white p-6 text-center shadow-xs"
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {/* Fastest Turnaround Time */}
+            <div className="rounded-2xl bg-white p-8 text-start shadow-[0_8px_28px_rgba(0,0,0,0.05)]">
+              <svg
+                className="h-9 w-9 text-[#42B9E8]"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
               >
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#c0f5fe] text-xl">
-                  {item.icon}
-                </div>
-                <h3 className="mt-4 text-base font-extrabold text-[#222222]">
-                  {item.title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-zinc-600">
-                  {item.desc}
-                </p>
-              </div>
-            ))}
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <path d="M16 2v4M8 2v4M3 10h18" />
+                <circle cx="16.5" cy="15.5" r="3" />
+                <path d="M16.5 14v1.5l1 1" />
+              </svg>
+              <h3 className="mt-5 text-base font-bold text-[#222222]">
+                {isAr ? "أسرع وقت للتنفيذ" : "Fastest Turnaround Time"}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-zinc-600">
+                {isAr
+                  ? "هل تحتاجها بسرعة؟ الشحن السريع متوفر."
+                  : "Need them quick? Rush shipping is available."}
+              </p>
+            </div>
+
+            {/* Get An Online Proof */}
+            <div className="rounded-2xl bg-white p-8 text-start shadow-[0_8px_28px_rgba(0,0,0,0.05)]">
+              <svg
+                className="h-9 w-9 text-[#42B9E8]"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <h3 className="mt-5 text-base font-bold text-[#222222]">
+                {isAr ? "بروفة تصميم عبر الإنترنت" : "Get An Online Proof"}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-zinc-600">
+                {isAr
+                  ? "راجع بروفة التصميم بعد الطلب مباشرة واطلب التعديلات حتى تكون راضياً تماماً."
+                  : "Review your proof shortly after checkout and request changes until you are happy."}
+              </p>
+            </div>
+
+            {/* Durable & Weatherproof */}
+            <div className="rounded-2xl bg-white p-8 text-start shadow-[0_8px_28px_rgba(0,0,0,0.05)]">
+              <svg
+                className="h-9 w-9 text-[#42B9E8]"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M22 12a10.06 10.06 0 0 0-20 0Z" />
+                <path d="M12 12v8a2 2 0 0 0 4 0" />
+                <path d="M12 2v1" />
+              </svg>
+              <h3 className="mt-5 text-base font-bold text-[#222222]">
+                {isAr ? "متينة ومقاومة للعوامل الجوية" : "Durable & Weatherproof"}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-zinc-600">
+                {isAr
+                  ? "مواد عالية الجودة تحمي منتجاتك من الخدش والمطر وأشعة الشمس."
+                  : "Thick, durable vinyl protects your Mini Merch from scratching, rain, and sunlight."}
+              </p>
+            </div>
           </div>
         </div>
       </section>
