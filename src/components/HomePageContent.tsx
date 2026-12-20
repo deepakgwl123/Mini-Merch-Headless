@@ -448,60 +448,80 @@ export async function HomePageContent() {
         </div>
       </section>
 
-      {/* 5. Best Sellers — Live Shopify Storefront API Catalog */}
-      <section className="bg-[#F7F9FA] py-16">
+      {/* 5. Best Sellers — Pixel-matched to live mini-merch.com screenshot */}
+      <section className="bg-[#D4F3FC] py-16">
         <div className="mx-auto max-w-7xl px-6">
           <div className="mx-auto max-w-3xl text-center">
-            <h2 className="text-3xl font-extrabold tracking-tight text-[#222222]">
+            <h2 className="text-3xl font-bold tracking-tight text-[#222222] sm:text-4xl">
               {messages.home.bestSellers}
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-zinc-600 sm:text-base">
+            <p className="mt-4 text-sm leading-relaxed text-zinc-700">
               {isAr
                 ? "اختر من بين مجموعة واسعة من المنتجات المخصصة عالية الجودة: دبابيس المينا الناعمة، الرقع الجلدية، الملصقات والمزيد."
                 : "Choose from a wide range of quirky, high-quality merch. Create your own soft enamel pins, square or oval stickers, patches, keychains, sticker sheets, and more. Share your custom design and get your merch delivered on time."}
             </p>
           </div>
 
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-2">
-            {bestSellers.map((product) => (
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {[
+              {
+                titleEn: "Embroidered Patch",
+                titleAr: "رقعة مطرزة / جلدية",
+                descEn:
+                  "Patches include iron on backing, making them easy to attach to apparel.",
+                descAr:
+                  "رقع مخصصة عالية الجودة سهلة التثبيت على الملابس والقبعات والحقائب.",
+                image:
+                  "https://mini-merch.com/cdn/shop/files/Embroided_patch_800x.png?v=1665641292",
+                href: "/products/leather-patch",
+              },
+              {
+                titleEn: "Die Cut Sticker",
+                titleAr: "ملصق مقصوص بالقالب",
+                descEn:
+                  "Stickers can be cut to any shape. UV protected and waterproof.",
+                descAr:
+                  "يمكن قص الملصقات بأي شكل. مقاومة للماء والأشعة فوق البنفسجية.",
+                image:
+                  "https://mini-merch.com/cdn/shop/files/Die_cut_sticker1_800x.png?v=1665557666",
+                href: "/search?q=",
+              },
+              {
+                titleEn: "Soft Enamel Pin",
+                titleAr: "دبوس مينا ناعم",
+                descEn:
+                  "Bring brand elements to life with a highly collectable soft enamel pin.",
+                descAr:
+                  "أبرز هوية علامتك التجارية بدبوس مينا ناعم مخصص عالي الجودة.",
+                image:
+                  "https://mini-merch.com/cdn/shop/files/Soft_Enamel_Pin1_800x.png?v=1665557422",
+                href: "/products/soft-enamel-pins",
+              },
+            ].map((item) => (
               <Link
-                key={product.id}
-                href={href(`/products/${product.handle}`)}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white transition hover:border-[#35C5EF] hover:shadow-lg sm:flex-row"
+                key={item.titleEn}
+                href={href(item.href)}
+                className="group flex flex-col rounded-2xl bg-white p-4 text-center shadow-[0_8px_28px_rgba(0,0,0,0.06)] transition hover:-translate-y-0.5 hover:shadow-lg"
               >
-                <div className="flex aspect-square items-center justify-center bg-[#F5F5F5] p-6 sm:w-56 sm:shrink-0">
-                  {product.featuredImage ? (
-                    <img
-                      src={product.featuredImage.url}
-                      alt={product.featuredImage.altText ?? product.title}
-                      className="h-full w-full object-contain transition duration-300 group-hover:scale-105"
-                    />
-                  ) : (
-                    <span className="text-xs font-bold text-zinc-400">
-                      Mini-Merch
-                    </span>
-                  )}
+                <div className="aspect-square w-full overflow-hidden rounded-xl bg-zinc-100">
+                  <img
+                    src={item.image}
+                    alt={isAr ? item.titleAr : item.titleEn}
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  />
                 </div>
-                <div className="flex flex-1 flex-col justify-between p-6 text-start">
+                <div className="flex flex-1 flex-col items-center justify-between px-3 pb-3 pt-5">
                   <div>
-                    <h3 className="text-xl font-extrabold text-[#222222] group-hover:text-[#117C9B]">
-                      {product.title}
+                    <h3 className="text-xl font-bold text-[#222222]">
+                      {isAr ? item.titleAr : item.titleEn}
                     </h3>
-                    {product.description && (
-                      <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-zinc-600">
-                        {product.description}
-                      </p>
-                    )}
+                    <p className="mt-2.5 text-sm leading-relaxed text-zinc-600">
+                      {isAr ? item.descAr : item.descEn}
+                    </p>
                   </div>
-                  <div className="mt-5 flex items-center justify-between gap-4">
-                    <span className="text-sm font-bold text-[#117C9B]">
-                      {messages.home.fromPrice}{" "}
-                      {formatMoney(product.priceRange.minVariantPrice.amount)}
-                    </span>
-                    <span className="inline-flex rounded-sm bg-black px-5 py-2 text-xs font-bold uppercase tracking-wider text-white transition group-hover:bg-[#35C5EF] group-hover:text-[#111111]">
-                      {isAr ? "تسوق الآن" : "Shop Now"}
-                    </span>
-                  </div>
+                  <span className="mt-5 inline-flex items-center justify-center rounded-lg bg-[#222222] px-6 py-2.5 text-xs font-bold text-white transition group-hover:bg-[#35C5EF] group-hover:text-white">
+                    {isAr ? "تسوق الآن" : "Shop Now"}
+                  </span>
                 </div>
               </Link>
             ))}
