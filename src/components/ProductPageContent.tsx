@@ -10,6 +10,7 @@ import {
   type ProductDetailDTO,
   type QuantityBreakTier,
 } from "./ProductConfigurator";
+import { ProductInfoTabs } from "./ProductInfoTabs";
 
 const PRODUCT_DETAIL_QUERY = gql(`
   query ProductDetail($handle: String!, $country: CountryCode, $language: LanguageCode)
@@ -164,55 +165,233 @@ export async function ProductPageContent({
         initialVariantId={initialVariantId}
       />
 
-      {/* Product Details & Shipping Accordion */}
-      <section className="mt-16 grid gap-8 border-t border-zinc-200 pt-12 lg:grid-cols-2">
-        <div>
-          <h2 className="text-xl font-black text-zinc-950">
-            {messages.pdp.descriptionTitle}
-          </h2>
+      {/* 1. Product Info Tabs (Description | Shipping & Return | Reviews) */}
+      <ProductInfoTabs
+        descriptionHtml={product.descriptionHtml}
+        shippingText={messages.pdp.shippingText}
+        isAr={locale.language === "AR"}
+      />
+
+      {/* 2. How to place your order? — Pixel-matched to live mini-merch.com */}
+      <section className="mt-16 pt-4">
+        <h2 className="text-center text-3xl font-bold tracking-tight text-[#222222] sm:text-4xl">
+          {locale.language === "AR" ? "كيف تطلب منتجك؟" : "How to place your order?"}
+        </h2>
+
+        <div className="relative mt-12 grid grid-cols-3 text-center">
           <div
-            className="prose prose-sm mt-4 max-w-none text-zinc-700 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:ps-5"
-            dangerouslySetInnerHTML={{ __html: product.descriptionHtml }}
+            className="pointer-events-none absolute top-3 left-[16.66%] right-[16.66%] h-px bg-zinc-200"
+            aria-hidden="true"
           />
+          {["1", "2", "3"].map((num) => (
+            <div key={num} className="relative z-10 flex flex-col items-center">
+              <span className="bg-white px-4 text-lg font-bold text-[#222222]">
+                {num}
+              </span>
+              <span className="mt-1 text-xs font-medium text-zinc-500">
+                {locale.language === "AR" ? "خطوة" : "Step"}
+              </span>
+            </div>
+          ))}
         </div>
 
-        <div className="space-y-4">
-          <details
-            open
-            className="rounded-2xl border border-zinc-200 bg-zinc-50 p-5"
-          >
-            <summary className="cursor-pointer text-base font-bold text-zinc-950">
-              {messages.pdp.shippingTitle}
-            </summary>
+        <div className="mt-8 grid gap-4 md:grid-cols-3 md:gap-2">
+          <div className="flex flex-col items-center rounded-2xl bg-[#E4F4FC] px-8 py-12 text-center">
+            <svg
+              className="h-12 w-12 text-[#42B9E8]"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96ZM14 13v4h-4v-4H7l5-5 5 5h-3Z" />
+            </svg>
+            <h3 className="mt-6 text-lg font-bold text-[#222222]">
+              {locale.language === "AR" ? "ارفع أي تصميم" : "Upload Any Design"}
+            </h3>
             <p className="mt-3 text-sm leading-relaxed text-zinc-600">
-              {messages.pdp.shippingText}
+              {locale.language === "AR"
+                ? "أضف تصاميمك أو أعمالك الفنية إلى طلبك، أو دع فريق التصميم لدينا يصمم شيئاً جديداً!"
+                : "Add your designs or sketch to your order. Or have our design team create something new! Select your desired size and quantities plus any add ons or upgrades."}
             </p>
-          </details>
+          </div>
+
+          <div className="relative z-10 flex flex-col items-center rounded-2xl bg-white px-8 py-12 text-center shadow-[0_12px_36px_rgba(0,0,0,0.08)]">
+            <svg
+              className="h-12 w-12 text-[#42B9E8]"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="m23 12-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12Zm-12.91 4.72-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35Z" />
+            </svg>
+            <h3 className="mt-6 text-lg font-bold text-[#222222]">
+              {locale.language === "AR" ? "الموافقة على التصميم" : "Art Approval"}
+            </h3>
+            <p className="mt-3 text-sm leading-relaxed text-zinc-600">
+              {locale.language === "AR"
+                ? "بعد تقديم طلبك، سيتم إرسال بروفة إنتاج عبر البريد الإلكتروني لتتمكن من المراجعة والتعديل حتى تصبح مثالية."
+                : "After placing your order, a production proof will be sent via email. At this step, you can share feedback or adjust the artwork until it's perfect."}
+            </p>
+          </div>
+
+          <div className="flex flex-col items-center rounded-2xl bg-[#E4F4FC] px-8 py-12 text-center">
+            <svg
+              className="h-12 w-12 text-[#42B9E8]"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2a3 3 0 0 0 6 0h6a3 3 0 0 0 6 0h2v-5l-3-4ZM6 18.5A1.5 1.5 0 1 1 6 15.5a1.5 1.5 0 0 1 0 3Zm13.5-9 1.96 2.5H17V9.5h2.5Zm-1.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z" />
+            </svg>
+            <h3 className="mt-6 text-lg font-bold text-[#222222]">
+              {locale.language === "AR" ? "الإنتاج والتوصيل" : "Production and Delivery"}
+            </h3>
+            <p className="mt-3 text-sm leading-relaxed text-zinc-600">
+              {locale.language === "AR"
+                ? "بمجرد استلام موافقتك على التصميم، يبدأ الإنتاج ويتم شحن منتجاتك لتصل في الموعد المحدد."
+                : "Once we've received approval on the artwork, production will begin and your Mini-Merch will be sent out for on time delivery."}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-10 text-center">
+          <a
+            href="#top"
+            className="inline-flex items-center justify-center rounded-lg bg-black px-10 py-3.5 text-sm font-bold text-white transition hover:bg-[#35C5EF]"
+          >
+            {locale.language === "AR" ? "تسوق الآن" : "Shop Now"}
+          </a>
         </div>
       </section>
 
-      {/* 3-Step Order Process */}
-      <section className="mt-16 border-t border-zinc-200 pt-12">
-        <h2 className="text-center text-2xl font-black tracking-tight text-zinc-950">
-          {messages.home.howItWorks}
+      {/* 3. You Might also Like — Pixel-matched to live mini-merch.com */}
+      <section className="mt-20">
+        <h2 className="text-center text-3xl font-bold tracking-tight text-[#222222] sm:text-4xl">
+          {locale.language === "AR" ? "قد يعجبك أيضاً" : "You Might also Like"}
         </h2>
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
-          {messages.home.steps.map((step, idx) => (
-            <div
-              key={step.num}
-              className="rounded-3xl border border-zinc-200 bg-white p-6"
+
+        <div className="mt-10 grid gap-6 sm:grid-cols-3">
+          {[
+            {
+              title: "Leather Patch",
+              image:
+                "https://cdn.shopify.com/s/files/1/0661/6468/7082/products/10Acopy.png?v=1667213153",
+              href: `${prefix}/products/leather-patch`,
+            },
+            {
+              title: "Soft Enamel Pin",
+              image:
+                "https://cdn.shopify.com/s/files/1/0661/6468/7082/products/CopyofPIC14Resized.png?v=1666651533",
+              href: `${prefix}/products/soft-enamel-pins`,
+            },
+            {
+              title: "Custom Keychains & Pins",
+              image:
+                "https://cdn.shopify.com/s/files/1/0661/6468/7082/products/Gold_plated_pin_v1.png?v=1666651161",
+              href: `${prefix}/products/soft-enamel-pins`,
+            },
+          ].map((item) => (
+            <Link
+              key={item.title}
+              href={item.href}
+              className="group relative flex aspect-square flex-col items-center justify-center overflow-hidden rounded-2xl bg-[#E1F4FC] p-6 transition hover:shadow-md"
             >
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#35C5EF] text-sm font-black text-[#111111]">
-                {idx + 1}
+              <img
+                src={item.image}
+                alt={item.title}
+                className="h-44 w-44 object-contain transition duration-300 group-hover:scale-105 sm:h-52 sm:w-52"
+              />
+              <span className="mt-4 inline-flex items-center justify-center rounded-lg bg-white px-7 py-2.5 text-xs font-bold text-[#222222] shadow-xs transition group-hover:bg-[#35C5EF] group-hover:text-white">
+                {locale.language === "AR" ? "تسوق الآن" : "Shop Now"}
               </span>
-              <p className="mt-3 text-xs font-bold uppercase tracking-wider text-zinc-400">
-                {step.num}
-              </p>
-              <h3 className="mt-1 text-lg font-bold text-zinc-950">
-                {step.title}
-              </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-zinc-600">
-                {step.desc}
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* 4. Why Mini Merch? — 6 clean feature tiles matched to live mini-merch.com */}
+      <section className="mt-20 pb-8">
+        <h2 className="text-center text-3xl font-bold tracking-tight text-[#222222] sm:text-4xl">
+          {locale.language === "AR" ? "لماذا ميني ميرش؟" : "Why Mini Merch?"}
+        </h2>
+
+        <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+          {[
+            {
+              labelEn: "Retail Ready Packaging",
+              labelAr: "تغليف جاهز للبيع",
+              icon: (
+                <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z M3.3 7l8.7 5 8.7-5 M12 22V12" />
+              ),
+            },
+            {
+              labelEn: "Convert Sales at the Counter",
+              labelAr: "زيادة المبيعات",
+              icon: (
+                <>
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M14.5 9.5a2.5 2.5 0 0 0-2.5-2h-1a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4h-1a2.5 2.5 0 0 1-2.5-2M12 6v12" />
+                </>
+              ),
+            },
+            {
+              labelEn: "Make purchases memorable",
+              labelAr: "تجربة لا تُنسى",
+              icon: (
+                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+              ),
+            },
+            {
+              labelEn: "Rush shipping available",
+              labelAr: "شحن سريع متوفر",
+              icon: (
+                <>
+                  <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
+                  <path d="M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
+                  <circle cx="17" cy="18" r="2" />
+                  <circle cx="7" cy="18" r="2" />
+                </>
+              ),
+            },
+            {
+              labelEn: "Testimonials",
+              labelAr: "آراء العملاء",
+              icon: (
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z M8 9h8 M8 13h6" />
+              ),
+            },
+            {
+              labelEn: "Perfect for Events!",
+              labelAr: "مثالي للفعاليات!",
+              icon: (
+                <>
+                  <path d="M3 9l1.5-5h15L21 9" />
+                  <path d="M3 9v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9" />
+                  <path d="M9 21v-6a3 3 0 0 1 6 0v6" />
+                </>
+              ),
+            },
+          ].map((tile) => (
+            <div
+              key={tile.labelEn}
+              className="flex flex-col items-center rounded-xl bg-[#F7F8FA] px-4 py-6 text-center"
+            >
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#42B9E8] shadow-xs">
+                <svg
+                  className="h-6 w-6"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  {tile.icon}
+                </svg>
+              </div>
+              <p className="mt-4 text-xs font-semibold leading-snug text-[#222222]">
+                {locale.language === "AR" ? tile.labelAr : tile.labelEn}
               </p>
             </div>
           ))}
