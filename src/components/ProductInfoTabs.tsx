@@ -2,26 +2,13 @@
 
 import { useState } from "react";
 
+import { ClientReviewsSlider } from "./ClientReviewsSlider";
+
 interface ProductInfoTabsProps {
   descriptionHtml: string;
   shippingText: string;
   isAr: boolean;
 }
-
-const PDP_REVIEWS = [
-  {
-    author: "The LVAC",
-    text: "Ordered some soft enamel pins and was thrilled with the final product. Great price and excellent quality with superb communication and customer service.",
-  },
-  {
-    author: "Michael Vinson",
-    text: "Simply put, these double post metal pins are amazing!",
-  },
-  {
-    author: "James Ingrassia",
-    text: "Excellent customer service. Pin quality was great. Nice to have two pins on the back rather than 1. Colors bright.",
-  },
-];
 
 export function ProductInfoTabs({
   descriptionHtml,
@@ -90,24 +77,11 @@ export function ProductInfoTabs({
         )}
 
         {activeTab === "reviews" && (
-          <div className="grid gap-4 md:grid-cols-3">
-            {PDP_REVIEWS.map((r) => (
-              <article
-                key={r.author}
-                className="rounded-2xl bg-[#F4F5F7] p-5 text-start"
-              >
-                <div className="text-xs text-[#F5B400]" aria-label="5 stars">
-                  ★★★★★
-                </div>
-                <p className="mt-2 text-xs leading-relaxed text-zinc-700">
-                  “{r.text}”
-                </p>
-                <p className="mt-3 text-xs font-bold text-[#222222]">
-                  {r.author}
-                </p>
-              </article>
-            ))}
-          </div>
+          <ClientReviewsSlider
+            title={isAr ? "آراء العملاء" : "Client Reviews"}
+            isAr={isAr}
+            compact
+          />
         )}
       </div>
     </section>

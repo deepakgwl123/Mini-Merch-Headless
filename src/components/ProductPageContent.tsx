@@ -10,7 +10,6 @@ import {
   type ProductDetailDTO,
   type QuantityBreakTier,
 } from "./ProductConfigurator";
-import { ClientReviewsSlider } from "./ClientReviewsSlider";
 import { ProductInfoTabs } from "./ProductInfoTabs";
 import { YouMightAlsoLikeSlider } from "./YouMightAlsoLikeSlider";
 
@@ -357,12 +356,6 @@ export async function ProductPageContent({
           ))}
         </div>
       </section>
-
-      {/* 5. Client Reviews Slider on PDP */}
-      <ClientReviewsSlider
-        title={messages.home.reviewsTitle}
-        isAr={locale.language === "AR"}
-      />
     </div>
   );
 }
