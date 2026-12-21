@@ -10,7 +10,9 @@ import {
   type ProductDetailDTO,
   type QuantityBreakTier,
 } from "./ProductConfigurator";
+import { ClientReviewsSlider } from "./ClientReviewsSlider";
 import { ProductInfoTabs } from "./ProductInfoTabs";
+import { YouMightAlsoLikeSlider } from "./YouMightAlsoLikeSlider";
 
 const PRODUCT_DETAIL_QUERY = gql(`
   query ProductDetail($handle: String!, $country: CountryCode, $language: LanguageCode)
@@ -264,52 +266,10 @@ export async function ProductPageContent({
         </div>
       </section>
 
-      {/* 3. You Might also Like — Pixel-matched to live mini-merch.com */}
-      <section className="mt-20">
-        <h2 className="text-center text-3xl font-bold tracking-tight text-[#222222] sm:text-4xl">
-          {locale.language === "AR" ? "قد يعجبك أيضاً" : "You Might also Like"}
-        </h2>
+      {/* 3. You Might also Like — Interactive Slider */}
+      <YouMightAlsoLikeSlider prefix={prefix} isAr={locale.language === "AR"} />
 
-        <div className="mt-10 grid gap-6 sm:grid-cols-3">
-          {[
-            {
-              title: "Leather Patch",
-              image:
-                "https://cdn.shopify.com/s/files/1/0661/6468/7082/products/10Acopy.png?v=1667213153",
-              href: `${prefix}/products/leather-patch`,
-            },
-            {
-              title: "Soft Enamel Pin",
-              image:
-                "https://cdn.shopify.com/s/files/1/0661/6468/7082/products/CopyofPIC14Resized.png?v=1666651533",
-              href: `${prefix}/products/soft-enamel-pins`,
-            },
-            {
-              title: "Custom Keychains & Pins",
-              image:
-                "https://cdn.shopify.com/s/files/1/0661/6468/7082/products/Gold_plated_pin_v1.png?v=1666651161",
-              href: `${prefix}/products/soft-enamel-pins`,
-            },
-          ].map((item) => (
-            <Link
-              key={item.title}
-              href={item.href}
-              className="group relative flex aspect-square flex-col items-center justify-center overflow-hidden rounded-2xl bg-[#E1F4FC] p-6 transition hover:shadow-md"
-            >
-              <img
-                src={item.image}
-                alt={item.title}
-                className="h-44 w-44 object-contain transition duration-300 group-hover:scale-105 sm:h-52 sm:w-52"
-              />
-              <span className="mt-4 inline-flex items-center justify-center rounded-lg bg-white px-7 py-2.5 text-xs font-bold text-[#222222] shadow-xs transition group-hover:bg-[#35C5EF] group-hover:text-white">
-                {locale.language === "AR" ? "تسوق الآن" : "Shop Now"}
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* 4. Why Mini Merch? — 6 clean feature tiles matched to live mini-merch.com */}
+      {/* 4. Why Mini Merch? — Larger icons & bold typography matched to live mini-merch.com */}
       <section className="mt-20 pb-8">
         <h2 className="text-center text-3xl font-bold tracking-tight text-[#222222] sm:text-4xl">
           {locale.language === "AR" ? "لماذا ميني ميرش؟" : "Why Mini Merch?"}
@@ -374,15 +334,15 @@ export async function ProductPageContent({
           ].map((tile) => (
             <div
               key={tile.labelEn}
-              className="flex flex-col items-center rounded-xl bg-[#F7F8FA] px-4 py-6 text-center"
+              className="flex flex-col items-center rounded-2xl bg-[#F7F8FA] px-5 py-8 text-center"
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#42B9E8] shadow-xs">
+              <div className="flex h-20 w-20 items-center justify-center rounded-full bg-white text-[#42B9E8] shadow-xs">
                 <svg
-                  className="h-6 w-6"
+                  className="h-10 w-10"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  strokeWidth="1.6"
+                  strokeWidth="1.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   aria-hidden="true"
@@ -390,13 +350,19 @@ export async function ProductPageContent({
                   {tile.icon}
                 </svg>
               </div>
-              <p className="mt-4 text-xs font-semibold leading-snug text-[#222222]">
+              <p className="mt-5 text-sm font-bold leading-snug text-[#222222]">
                 {locale.language === "AR" ? tile.labelAr : tile.labelEn}
               </p>
             </div>
           ))}
         </div>
       </section>
+
+      {/* 5. Client Reviews Slider on PDP */}
+      <ClientReviewsSlider
+        title={messages.home.reviewsTitle}
+        isAr={locale.language === "AR"}
+      />
     </div>
   );
 }
