@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { storefrontConfig } from "@/lib/config";
+import { SOCIAL_COOKIE, verifySocialSession } from "@/lib/social-auth";
 
 const CUSTOMER_COOKIE = "mm_customer_token";
 const API_VERSION = "2026-10";
@@ -73,21 +74,36 @@ export async function GET() {
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get(CUSTOMER_COOKIE)?.value;
-    if (!token) {
-      return NextResponse.json({ customer: null });
-    }
+    if (token) {
+      const { data } = await storefrontGraphql<{ customer: unknown }>(
+        CUSTOMER_QUERY,
+        { token },
+      );
 
-    const { data } = await storefrontGraphql<{ customer: unknown }>(
-      CUSTOMER_QUERY,
-      { token },
-    );
-
-    if (!data?.customer) {
+      if (data?.customer) {
+        return NextResponse.json({ customer: data.customer });
+      }
       cookieStore.delete(CUSTOMER_COOKIE);
-      return NextResponse.json({ customer: null });
     }
 
-    return NextResponse.json({ customer: data.customer });
+    const socialUser = verifySocialSession(
+      cookieStore.get(SOCIAL_COOKIE)?.value,
+    );
+    if (socialUser) {
+      return NextResponse.json({
+        customer: {
+          id: `social:${socialUser.provider}:${socialUser.email}`,
+          firstName: socialUser.firstName,
+          lastName: socialUser.lastName,
+          email: socialUser.email,
+          phone: null,
+          defaultAddress: null,
+          orders: { nodes: [] },
+        },
+      });
+    }
+
+    return NextResponse.json({ customer: null });
   } catch (err) {
     console.error("Account GET error:", err);
     return NextResponse.json({ customer: null });
@@ -119,6 +135,7 @@ export async function POST(request: NextRequest) {
         ).catch(() => null);
       }
       cookieStore.delete(CUSTOMER_COOKIE);
+      cookieStore.delete(SOCIAL_COOKIE);
       return NextResponse.json({ ok: true });
     }
 

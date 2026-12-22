@@ -53,15 +53,44 @@ export function AccountPageContent() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  useEffect(() => {
+  const loadAccount = () =>
     fetch("/api/account", { cache: "no-store" })
       .then((r) => r.json())
       .then((data: { customer?: CustomerData | null }) => {
         setCustomer(data.customer ?? null);
       })
-      .catch(() => setCustomer(null))
-      .finally(() => setLoading(false));
+      .catch(() => setCustomer(null));
+
+  useEffect(() => {
+    loadAccount().finally(() => setLoading(false));
+
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      if (event.data?.type === "mm_social_auth_success") {
+        setError(null);
+        setNotice(null);
+        void loadAccount();
+      } else if (event.data?.type === "mm_social_auth_error") {
+        setError(event.data?.message || "Social login failed.");
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
   }, []);
+
+  const openSocialPopup = (provider: "google" | "facebook" | "twitter" | "linkedin") => {
+    setError(null);
+    setNotice(null);
+    const width = 520;
+    const height = 640;
+    const left = Math.max(0, Math.round(window.screenX + (window.outerWidth - width) / 2));
+    const top = Math.max(0, Math.round(window.screenY + (window.outerHeight - height) / 2));
+    window.open(
+      `/api/auth/${provider}`,
+      "mm_social_login",
+      `width=${width},height=${height},left=${left},top=${top},popup=yes,resizable=yes,scrollbars=yes`,
+    );
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -477,6 +506,7 @@ export function AccountPageContent() {
             <div className="grid grid-cols-2 gap-2.5">
               {[
                 {
+                  id: "google" as const,
                   name: "Google",
                   bg: "bg-[#4285F4] hover:bg-[#3374e0]",
                   icon: (
@@ -486,6 +516,7 @@ export function AccountPageContent() {
                   ),
                 },
                 {
+                  id: "facebook" as const,
                   name: "Facebook",
                   bg: "bg-[#4A68AD] hover:bg-[#3e5896]",
                   icon: (
@@ -495,6 +526,7 @@ export function AccountPageContent() {
                   ),
                 },
                 {
+                  id: "twitter" as const,
                   name: "Twitter",
                   bg: "bg-[#4AA9F0] hover:bg-[#3698e3]",
                   icon: (
@@ -509,6 +541,7 @@ export function AccountPageContent() {
                   ),
                 },
                 {
+                  id: "linkedin" as const,
                   name: "LinkedIn",
                   bg: "bg-[#3179B1] hover:bg-[#27689b]",
                   icon: (
@@ -519,15 +552,9 @@ export function AccountPageContent() {
                 },
               ].map((social) => (
                 <button
-                  key={social.name}
+                  key={social.id}
                   type="button"
-                  onClick={() =>
-                    setNotice(
-                      isAr
-                        ? `تسجيل الدخول عبر ${social.name} يتطلب تفعيل OAuth. يمكنك التسجيل بالبريد الإلكتروني وكلمة المرور أعلاه.`
-                        : `${social.name} social login requires OAuth keys from the client. Use Email & Password above to sign in right now.`,
-                    )
-                  }
+                  onClick={() => openSocialPopup(social.id)}
                   className={`flex cursor-pointer items-center justify-center gap-2.5 rounded-[4px] px-4 py-2.5 text-sm font-medium text-white transition ${social.bg}`}
                 >
                   {social.icon}
