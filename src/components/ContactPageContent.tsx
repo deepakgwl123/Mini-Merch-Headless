@@ -12,11 +12,44 @@ export function ContactPageContent() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          firstName,
+          lastName,
+          email,
+          phone,
+          message,
+        }),
+      });
+      if (!res.ok) {
+        const errJson = (await res.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(
+          errJson?.error || "Could not send your message. Please try again.",
+        );
+      }
+      setSubmitted(true);
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : "Could not send your message. Please try again.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -174,12 +207,25 @@ export function ContactPageContent() {
                   />
                 </div>
 
+                {submitError && (
+                  <p className="text-xs font-medium text-red-600">
+                    {submitError}
+                  </p>
+                )}
+
                 <div className="pt-2">
                   <button
                     type="submit"
-                    className="inline-flex cursor-pointer items-center justify-center rounded-xl bg-[#35C5EF] px-8 py-3.5 text-[15px] font-semibold text-white shadow-xs transition hover:bg-[#22b3de]"
+                    disabled={submitting}
+                    className="inline-flex cursor-pointer items-center justify-center rounded-xl bg-[#35C5EF] px-8 py-3.5 text-[15px] font-semibold text-white shadow-xs transition hover:bg-[#22b3de] disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    {isAr ? "إرسال الرسالة" : "Send Message"}
+                    {submitting
+                      ? isAr
+                        ? "جاري الإرسال..."
+                        : "Sending..."
+                      : isAr
+                        ? "إرسال الرسالة"
+                        : "Send Message"}
                   </button>
                 </div>
               </form>
