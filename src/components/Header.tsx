@@ -530,9 +530,9 @@ export function Header({
 
         return (
           <>
-            {/* Subtle dimmed backdrop (prevents page layout jump) */}
+            {/* Subtle dimmed backdrop anchored cleanly below header (zero overlap!) */}
             <div
-              className="fixed inset-x-0 bottom-0 top-[88px] z-30 hidden bg-black/15 lg:block"
+              className="pointer-events-auto absolute inset-x-0 top-full z-40 hidden h-screen bg-black/15 lg:block"
               onMouseEnter={() => {
                 setActiveMegaLabel(null);
                 setHoveredPreview(null);
