@@ -471,10 +471,15 @@ export async function CollectionPageContent({ handle }: { handle: string }) {
         ? curated.products.map((item) => {
             const isPatch = item.href.includes("leather-patch");
             const fallbackGallery = isPatch ? patchGallery : pinGallery;
-            const gallery = [
-              item.image,
-              ...fallbackGallery.filter((u) => u !== item.image),
-            ].slice(0, 4);
+            const isPrimaryProduct =
+              item.id === "soft-enamel-pin" || item.id === "leather-patch";
+            const gallery =
+              isPrimaryProduct && fallbackGallery.length > 0
+                ? fallbackGallery.slice(0, 4)
+                : [
+                    item.image,
+                    ...fallbackGallery.slice(1),
+                  ].slice(0, 4);
             return {
               id: item.id,
               title: isAr ? item.titleAr : item.titleEn,
