@@ -83,7 +83,7 @@ export function Header() {
     },
     {
       label: isAr ? "اطلب عرض سعر" : "Get a Quote",
-      href: "/products/soft-enamel-pins",
+      href: "/pages/upload-your-design",
       hasDropdown: false,
     },
   ];
