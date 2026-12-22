@@ -25,7 +25,13 @@ function ChevronDown() {
   );
 }
 
-export function Header() {
+export interface HeaderNavItem {
+  label: string;
+  href: string;
+  subItems?: Array<{ label: string; href: string }>;
+}
+
+export function Header({ menuItems }: { menuItems?: HeaderNavItem[] }) {
   const locale = useLocale();
   const pathname = usePathname() || "/";
   const messages = getMessages(locale.language);
@@ -50,11 +56,7 @@ export function Header() {
       ? "/ar"
       : `/ar${strippedPath}`;
 
-  const navItems: Array<{
-    label: string;
-    href: string;
-    subItems?: Array<{ label: string; href: string }>;
-  }> = [
+  const defaultNavItems: HeaderNavItem[] = [
     {
       label: isAr ? "دبابيس" : "Pins",
       href: "/collections/pins",
@@ -138,6 +140,9 @@ export function Header() {
       href: "/pages/upload-your-design",
     },
   ];
+
+  const navItems =
+    menuItems && menuItems.length > 0 ? menuItems : defaultNavItems;
 
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white">
