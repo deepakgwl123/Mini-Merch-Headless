@@ -28,6 +28,7 @@ const MAIN_MENU_QUERY = gql(`
       }
     }
     menu(handle: $handle) {
+      title
       items {
         id
         title
@@ -225,7 +226,15 @@ export async function AppShell({ children }: { children: ReactNode }) {
       variables: { handle: "main-menu" },
     });
 
-    defaultMenuStyle = resolveMenuStyle(data?.shop?.headerMenuStyle?.value);
+    const menuTitleLower = (data?.menu?.title ?? "").toLowerCase();
+    const styleFromMenuTitle = menuTitleLower.includes("dropdown")
+      ? "dropdown"
+      : menuTitleLower.includes("mega")
+        ? "mega"
+        : undefined;
+    defaultMenuStyle = resolveMenuStyle(
+      styleFromMenuTitle ?? data?.shop?.headerMenuStyle?.value,
+    );
 
     const productImageByHandle = new Map<string, string>();
     for (const p of data?.products?.nodes ?? []) {
