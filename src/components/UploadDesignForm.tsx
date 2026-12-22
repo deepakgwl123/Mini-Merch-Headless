@@ -131,6 +131,8 @@ export function UploadDesignForm() {
     url: string;
   } | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [freeDesignRequested, setFreeDesignRequested] = useState(false);
 
@@ -189,9 +191,45 @@ export function UploadDesignForm() {
     notesRef.current?.focus();
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      const res = await fetch("/api/quote", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          firstName,
+          lastName,
+          email,
+          company,
+          countryCode,
+          phone,
+          product,
+          quantity,
+          notes,
+          designUrl: uploadedFile?.url ?? "",
+        }),
+      });
+      if (!res.ok) {
+        const errJson = (await res.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(
+          errJson?.error || "Could not submit your quote. Please try again.",
+        );
+      }
+      setSubmitted(true);
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : "Could not submit your quote. Please try again.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -476,13 +514,26 @@ export function UploadDesignForm() {
                   )}
                 </div>
 
+                {submitError && (
+                  <p className="text-xs font-medium text-red-600">
+                    {submitError}
+                  </p>
+                )}
+
                 {/* Submit Button */}
                 <div className="pt-2">
                   <button
                     type="submit"
-                    className="w-full cursor-pointer rounded-md bg-[#35C5EF] px-6 py-3 text-sm font-bold text-[#111111] transition hover:bg-[#22b3de]"
+                    disabled={submitting || uploading}
+                    className="w-full cursor-pointer rounded-md bg-[#35C5EF] px-6 py-3 text-sm font-bold text-[#111111] transition hover:bg-[#22b3de] disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    {isAr ? "إرسال طلب عرض السعر" : "Submit"}
+                    {submitting
+                      ? isAr
+                        ? "جاري الإرسال..."
+                        : "Submitting..."
+                      : isAr
+                        ? "إرسال طلب عرض السعر"
+                        : "Submit"}
                   </button>
                 </div>
               </form>
