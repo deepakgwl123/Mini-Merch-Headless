@@ -2,6 +2,7 @@
 
 import { useLocale } from "@shopify/hydrogen/react";
 import Link from "next/link";
+import { useState } from "react";
 
 import { useCart, useCartActions, useCartForm } from "@/lib/cart";
 import { closeCartDrawer } from "@/lib/cart-drawer";
@@ -33,10 +34,11 @@ export function CartLineItem({ line }: { line: CartLineLike }) {
   const locale = useLocale();
   const messages = getMessages(locale.language);
   const { formProps, register } = useCartForm();
-  const { remove } = useCartActions();
+  const { refresh } = useCartActions();
   const allLines = useCart((state) => state.data.lines?.nodes ?? []);
   const pendingLines = useCart((state) => state.pending.lines);
-  const isPending = pendingLines.has(line.id);
+  const [removingWithAddons, setRemovingWithAddons] = useState(false);
+  const isPending = pendingLines.has(line.id) || removingWithAddons;
 
   const merchandise = line.merchandise;
   const productTitle =
@@ -215,10 +217,26 @@ export function CartLineItem({ line }: { line: CartLineLike }) {
           <button
             type="submit"
             {...register("remove")}
-            onClick={(e) => {
+            onClick={async (e) => {
               if (linkedAddonIds.length > 0) {
                 e.preventDefault();
-                void remove([line.id, ...linkedAddonIds]);
+                setRemovingWithAddons(true);
+                try {
+                  await fetch(`${locale.pathPrefix}/api/cart`, {
+                    method: "POST",
+                    headers: {
+                      "content-type": "application/json",
+                      accept: "application/json",
+                    },
+                    body: JSON.stringify({
+                      intent: "remove",
+                      lineIds: [line.id, ...linkedAddonIds],
+                    }),
+                  });
+                  refresh();
+                } finally {
+                  setRemovingWithAddons(false);
+                }
               }
             }}
             disabled={isPending}
