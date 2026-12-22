@@ -3,7 +3,7 @@
 import { useLocale } from "@shopify/hydrogen/react";
 import Link from "next/link";
 
-import { useCart, useCartForm } from "@/lib/cart";
+import { useCart, useCartActions, useCartForm } from "@/lib/cart";
 import { closeCartDrawer } from "@/lib/cart-drawer";
 import { getMessages } from "@/lib/messages";
 import { getCartLinePricing } from "@/lib/quantity-breaks";
@@ -33,12 +33,33 @@ export function CartLineItem({ line }: { line: CartLineLike }) {
   const locale = useLocale();
   const messages = getMessages(locale.language);
   const { formProps, register } = useCartForm();
+  const { remove } = useCartActions();
+  const allLines = useCart((state) => state.data.lines);
   const pendingLines = useCart((state) => state.pending.lines);
   const isPending = pendingLines.has(line.id);
 
   const merchandise = line.merchandise;
   const productTitle =
     merchandise?.product?.title ?? merchandise?.title ?? "Product";
+  const isAddonLine = (line.attributes ?? []).some(
+    (a) => a.key.trim().toLowerCase() === "add-on for" && Boolean(a.value),
+  );
+
+  // Find any linked add-on lines (e.g. "Add-on for: Soft Enamel Pin") to remove together
+  const linkedAddonIds = isAddonLine
+    ? []
+    : (allLines ?? [])
+        .filter((other) => {
+          if (other.id === line.id) return false;
+          const addonFor = (other.attributes ?? []).find(
+            (a) => a.key.trim().toLowerCase() === "add-on for",
+          )?.value;
+          return (
+            Boolean(addonFor) &&
+            addonFor!.trim().toLowerCase() === productTitle.trim().toLowerCase()
+          );
+        })
+        .map((other) => other.id);
   const handle = merchandise?.product?.handle;
   const minQty = 50;
   const canDecrease = line.quantity > minQty;
@@ -194,7 +215,14 @@ export function CartLineItem({ line }: { line: CartLineLike }) {
           <button
             type="submit"
             {...register("remove")}
-            className="text-xs font-medium text-zinc-500 transition hover:text-red-600"
+            onClick={(e) => {
+              if (linkedAddonIds.length > 0) {
+                e.preventDefault();
+                void remove([line.id, ...linkedAddonIds]);
+              }
+            }}
+            disabled={isPending}
+            className="text-xs font-medium text-zinc-500 transition hover:text-red-600 disabled:opacity-40"
           >
             {messages.cart.remove}
           </button>
