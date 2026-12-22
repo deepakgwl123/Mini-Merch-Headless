@@ -35,22 +35,22 @@ export function ContactPageContent() {
 
         <div className="mx-auto mt-12 grid max-w-5xl items-center gap-10 lg:grid-cols-12 lg:gap-12">
           {/* Left Column: Teal Envelope Illustrations (exact live mini-merch.com/pages/contact) */}
-          <div className="relative flex flex-col items-center justify-center lg:col-span-5">
+          <div className="relative flex flex-col items-center justify-center lg:col-span-6">
             <img
               src="https://mini-merch.com/cdn/shop/files/envelope-large_596x596.png?v=1664875986"
               alt="Contact Mini-Merch"
-              className="w-64 max-w-full object-contain sm:w-80"
+              className="w-80 max-w-full object-contain sm:w-[430px]"
             />
             <img
               src="https://mini-merch.com/cdn/shop/files/envelope-small_292x292.png?v=1664875991"
               alt=""
               aria-hidden="true"
-              className="-mt-6 ms-28 w-28 object-contain sm:w-32"
+              className="-mt-8 ms-36 w-36 object-contain sm:w-44"
             />
           </div>
 
           {/* Right Column: Soft Elevated White Card with Bottom-Border Underline Inputs */}
-          <div className="rounded-[26px] bg-white p-8 shadow-[0_10px_40px_rgba(0,0,0,0.08)] sm:p-10 lg:col-span-7">
+          <div className="rounded-[26px] bg-white p-8 shadow-[0_10px_40px_rgba(0,0,0,0.08)] sm:p-10 lg:col-span-6">
             {submitted ? (
               <div className="py-10 text-center">
                 <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#DFF6FD] text-2xl text-[#117C9B]">
