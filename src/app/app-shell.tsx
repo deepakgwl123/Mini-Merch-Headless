@@ -27,6 +27,11 @@ const MAIN_MENU_QUERY = gql(`
           id
           title
           url
+          items {
+            id
+            title
+            url
+          }
         }
       }
     }
@@ -74,6 +79,13 @@ export async function AppShell({ children }: { children: ReactNode }) {
           ? item.items.map((sub) => ({
               label: sub.title,
               href: toRelativeMenuHref(sub.url),
+              subItems:
+                sub.items && sub.items.length > 0
+                  ? sub.items.map((nested) => ({
+                      label: nested.title,
+                      href: toRelativeMenuHref(nested.url),
+                    }))
+                  : undefined,
             }))
           : undefined,
     }));

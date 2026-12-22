@@ -26,10 +26,16 @@ function ChevronDown() {
   );
 }
 
-export interface HeaderNavItem {
+export interface HeaderSubItem {
   label: string;
   href: string;
   subItems?: Array<{ label: string; href: string }>;
+}
+
+export interface HeaderNavItem {
+  label: string;
+  href: string;
+  subItems?: HeaderSubItem[];
 }
 
 export function Header({ menuItems }: { menuItems?: HeaderNavItem[] }) {
@@ -129,12 +135,62 @@ export function Header({ menuItems }: { menuItems?: HeaderNavItem[] }) {
       label: isAr ? "المزيد" : "More",
       href: "/search?q=",
       subItems: [
-        { label: isAr ? "عملات تذكارية" : "Challenge Coins", href: "/search?q=" },
-        { label: isAr ? "ميداليات رياضية" : "Medals", href: "/search?q=" },
-        { label: isAr ? "حبال عنق" : "Lanyards", href: "/search?q=" },
-        { label: isAr ? "أساور معصم" : "Wristbands", href: "/search?q=" },
-        { label: isAr ? "زينة مخصصة" : "Ornaments", href: "/search?q=" },
-        { label: isAr ? "تواصل معنا" : "Contact Us", href: "/pages/contact" },
+        {
+          label: isAr ? "ميداليات الجوائز" : "Award Medals",
+          href: "/search?q=medal",
+          subItems: [
+            { label: isAr ? "ميدالية مينا ناعم" : "Soft Enamel Medal", href: "/search?q=medal" },
+            { label: isAr ? "ميدالية مينا صلب" : "Hard Enamel Medal", href: "/search?q=medal" },
+            { label: isAr ? "ميدالية معدنية مصبوبة" : "Die Cast Medal", href: "/search?q=medal" },
+          ],
+        },
+        {
+          label: isAr ? "مجوهرات معدنية" : "Metal Jewelry",
+          href: "/search?q=jewelry",
+          subItems: [
+            { label: isAr ? "أقراط" : "Earrings", href: "/search?q=jewelry" },
+            { label: isAr ? "قلادة + تعليقة" : "Necklace + Charm", href: "/search?q=jewelry" },
+          ],
+        },
+        { label: isAr ? "إكسسوارات الأحذية" : "Shoe Charms", href: "/search?q=charm" },
+        { label: isAr ? "عملات تذكارية" : "Challenge Coins", href: "/search?q=coin" },
+        {
+          label: isAr ? "وشم مؤقت" : "Temporary Tattoos",
+          href: "/search?q=tattoo",
+          subItems: [
+            { label: isAr ? "وشم مؤقت (فردي)" : "Temporary Tattoos (Individual)", href: "/search?q=tattoo" },
+            { label: isAr ? "وشم مؤقت (ورقة)" : "Temporary Tattoos (Sheet)", href: "/search?q=tattoo" },
+          ],
+        },
+        { label: isAr ? "أزرار معدنية" : "Metal Buttons", href: "/search?q=button" },
+        { label: isAr ? "علامات كرة الجولف" : "Golf Ball Markers", href: "/search?q=golf" },
+        {
+          label: isAr ? "حبال العنق" : "Lanyards",
+          href: "/search?q=lanyard",
+          subItems: [
+            { label: isAr ? "حبل عنق سبليميشن" : "Dye Sub Lanyard", href: "/search?q=lanyard" },
+            { label: isAr ? "حبل عنق نايلون" : "Nylon Lanyard", href: "/search?q=lanyard" },
+            { label: isAr ? "حبل عنق منسوج" : "Woven Lanyard", href: "/search?q=lanyard" },
+            { label: isAr ? "حبل عنق مجدول" : "Cord Lanyard", href: "/search?q=lanyard" },
+            { label: isAr ? "حبال المعصم" : "Wrist Lanyards", href: "/search?q=lanyard" },
+          ],
+        },
+        {
+          label: isAr ? "قواعد الأكواب" : "Coasters",
+          href: "/search?q=coaster",
+          subItems: [
+            { label: isAr ? "قاعدة كوب كرتون" : "Cardboard Coaster", href: "/search?q=coaster" },
+            { label: isAr ? "قواعد أكواب سيراميك" : "Ceramic Coasters", href: "/search?q=coaster" },
+          ],
+        },
+        {
+          label: isAr ? "زينة الأعياد" : "Holiday Ornaments",
+          href: "/search?q=ornament",
+          subItems: [
+            { label: isAr ? "زينة معدنية" : "Metal Ornament", href: "/search?q=ornament" },
+            { label: isAr ? "زينة أكريليك" : "Acrylic Ornament", href: "/search?q=ornament" },
+          ],
+        },
       ],
     },
     {
@@ -181,19 +237,60 @@ export function Header({ menuItems }: { menuItems?: HeaderNavItem[] }) {
                   <ChevronDown />
                 </Link>
 
-                {/* Hover Dropdown Panel */}
-                <div className="pointer-events-none invisible absolute start-0 top-full z-50 min-w-[220px] translate-y-1 pt-2 opacity-0 transition duration-150 group-hover:pointer-events-auto group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
-                  <ul className="max-h-[70vh] overflow-y-auto rounded-xl border border-zinc-200/90 bg-white py-2 shadow-lg">
-                    {item.subItems.map((sub) => (
-                      <li key={sub.label}>
-                        <Link
-                          href={href(sub.href)}
-                          className="block px-4 py-2 text-[13.5px] font-normal text-[#333333] transition hover:bg-[#DFF6FD]/70 hover:text-[#117C9B]"
-                        >
-                          {sub.label}
-                        </Link>
-                      </li>
-                    ))}
+                {/* Hover Dropdown Panel (supports 3rd-level flyout sub-menus) */}
+                <div className="pointer-events-none invisible absolute start-0 top-full z-50 min-w-[230px] translate-y-1 pt-2 opacity-0 transition duration-150 group-hover:pointer-events-auto group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+                  <ul className="rounded-xl border border-zinc-200/90 bg-white py-2 shadow-lg">
+                    {item.subItems.map((sub) =>
+                      sub.subItems && sub.subItems.length > 0 ? (
+                        <li key={sub.label} className="group/sub relative">
+                          <Link
+                            href={href(sub.href)}
+                            className="flex items-center justify-between gap-3 px-4 py-2 text-[13.5px] font-normal text-[#333333] transition hover:bg-[#DFF6FD]/70 hover:text-[#117C9B]"
+                          >
+                            <span>{sub.label}</span>
+                            <svg
+                              viewBox="0 0 20 20"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth={1.75}
+                              className="h-3.5 w-3.5 shrink-0 text-zinc-400 rtl:rotate-180"
+                              aria-hidden="true"
+                            >
+                              <path
+                                d="m8 6 4 4-4 4"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              />
+                            </svg>
+                          </Link>
+
+                          {/* 3rd-level Flyout Panel */}
+                          <div className="pointer-events-none invisible absolute start-full top-0 z-50 min-w-[230px] ps-1 opacity-0 transition duration-150 group-hover/sub:pointer-events-auto group-hover/sub:visible group-hover/sub:opacity-100 group-focus-within/sub:pointer-events-auto group-focus-within/sub:visible group-focus-within/sub:opacity-100">
+                            <ul className="rounded-xl border border-zinc-200/90 bg-white py-2 shadow-lg">
+                              {sub.subItems.map((nested) => (
+                                <li key={nested.label}>
+                                  <Link
+                                    href={href(nested.href)}
+                                    className="block px-4 py-2 text-[13.5px] font-normal text-[#333333] transition hover:bg-[#DFF6FD]/70 hover:text-[#117C9B]"
+                                  >
+                                    {nested.label}
+                                  </Link>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        </li>
+                      ) : (
+                        <li key={sub.label}>
+                          <Link
+                            href={href(sub.href)}
+                            className="block px-4 py-2 text-[13.5px] font-normal text-[#333333] transition hover:bg-[#DFF6FD]/70 hover:text-[#117C9B]"
+                          >
+                            {sub.label}
+                          </Link>
+                        </li>
+                      ),
+                    )}
                   </ul>
                 </div>
               </div>
