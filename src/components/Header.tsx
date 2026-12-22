@@ -50,41 +50,92 @@ export function Header() {
       ? "/ar"
       : `/ar${strippedPath}`;
 
-  const navItems = [
+  const navItems: Array<{
+    label: string;
+    href: string;
+    subItems?: Array<{ label: string; href: string }>;
+  }> = [
     {
       label: isAr ? "دبابيس" : "Pins",
       href: "/collections/pins",
-      hasDropdown: true,
+      subItems: [
+        { label: isAr ? "دبابيس مينا ناعم" : "Soft Enamel Pins", href: "/products/soft-enamel-pins" },
+        { label: isAr ? "دبابيس مينا صلب" : "Hard Enamel Pins", href: "/collections/pins" },
+        { label: isAr ? "دبابيس أكريليك" : "Acrylic Pins", href: "/collections/pins" },
+        { label: isAr ? "دبابيس PVC" : "PVC Pins", href: "/collections/pins" },
+        { label: isAr ? "دبابيس معدن بارز" : "Die Struck Pins", href: "/collections/pins" },
+        { label: isAr ? "دبابيس LED" : "LED Pins", href: "/collections/pins" },
+        { label: isAr ? "دبابيس مطبوعة" : "Printed Pin", href: "/collections/pins" },
+      ],
     },
     {
       label: isAr ? "رقع" : "Patches",
       href: "/collections/patches",
-      hasDropdown: true,
+      subItems: [
+        { label: isAr ? "رقع مطرزة" : "Embroidered Patches", href: "/collections/patches" },
+        { label: isAr ? "رقع PVC" : "PVC Patches", href: "/collections/patches" },
+        { label: isAr ? "رقع مطبوعة" : "Printed Patches", href: "/collections/patches" },
+        { label: isAr ? "رقع جلدية" : "Leather Patches", href: "/products/leather-patch" },
+        { label: isAr ? "رقع شينيل" : "Chenille Patches", href: "/collections/patches" },
+      ],
     },
     {
       label: isAr ? "ملصقات" : "Stickers",
       href: "/collections/stickers",
-      hasDropdown: true,
+      subItems: [
+        { label: isAr ? "ملصقات مقصوصة بالقالب" : "Die Cut Stickers", href: "/collections/stickers" },
+        { label: isAr ? "ملصقات دائرية" : "Circle Stickers", href: "/collections/stickers" },
+        { label: isAr ? "ملصقات بيضاوية" : "Oval Stickers", href: "/collections/stickers" },
+        { label: isAr ? "ملصقات مربعة" : "Square Stickers", href: "/collections/stickers" },
+        { label: isAr ? "ملصقات مستطيلة" : "Rectangle Stickers", href: "/collections/stickers" },
+        { label: isAr ? "ملصقات شفافة" : "Clear Sticker", href: "/collections/stickers" },
+        { label: isAr ? "ملصقات هولوجرافيك" : "Holographic Stickers", href: "/collections/stickers" },
+        { label: isAr ? "ملصقات نوافذ ثابتة" : "Static Window Cling", href: "/collections/stickers" },
+        { label: isAr ? "رول ملصقات" : "Sticker Roll", href: "/collections/stickers" },
+        { label: isAr ? "باقات ملصقات" : "Sticker Packs", href: "/collections/stickers" },
+        { label: isAr ? "ورقة ملصقات" : "Sticker Sheet", href: "/collections/stickers" },
+        { label: isAr ? "فينيل ديكال" : "Vinyl Decal", href: "/collections/stickers" },
+        { label: isAr ? "ملصقات مضيئة في الظلام" : "Glow in the Dark Stickers", href: "/collections/stickers" },
+      ],
     },
     {
       label: isAr ? "ميداليات" : "Keychains",
       href: "/collections/keychains",
-      hasDropdown: true,
+      subItems: [
+        { label: isAr ? "ميداليات مينا ناعم" : "Soft Enamel Keychains", href: "/collections/keychains" },
+        { label: isAr ? "ميداليات مينا صلب" : "Hard Enamel Keychains", href: "/collections/keychains" },
+        { label: isAr ? "ميداليات مطبوعة" : "Printed Keychains", href: "/collections/keychains" },
+        { label: isAr ? "ميداليات PVC" : "PVC Keychains", href: "/collections/keychains" },
+        { label: isAr ? "ميداليات معدنية" : "Die Cast Keychains", href: "/collections/keychains" },
+        { label: isAr ? "ميداليات أكريليك" : "Acrylic Keychains", href: "/collections/keychains" },
+      ],
     },
     {
       label: isAr ? "مغناطيس" : "Magnets",
       href: "/collections/magnets",
-      hasDropdown: true,
+      subItems: [
+        { label: isAr ? "مغناطيس فينيل مسطح" : "Flat Vinyl Magnets", href: "/collections/magnets" },
+        { label: isAr ? "مغناطيس PVC" : "PVC Magnet", href: "/collections/magnets" },
+        { label: isAr ? "مغناطيس معدني" : "Metal Magnet", href: "/collections/magnets" },
+        { label: isAr ? "مغناطيس أكريليك" : "Acrylic Magnet", href: "/collections/magnets" },
+        { label: isAr ? "مغناطيس مصبوب" : "Die Cast Magnet", href: "/collections/magnets" },
+      ],
     },
     {
       label: isAr ? "المزيد" : "More",
       href: "/search?q=",
-      hasDropdown: true,
+      subItems: [
+        { label: isAr ? "عملات تذكارية" : "Challenge Coins", href: "/search?q=" },
+        { label: isAr ? "ميداليات رياضية" : "Medals", href: "/search?q=" },
+        { label: isAr ? "حبال عنق" : "Lanyards", href: "/search?q=" },
+        { label: isAr ? "أساور معصم" : "Wristbands", href: "/search?q=" },
+        { label: isAr ? "زينة مخصصة" : "Ornaments", href: "/search?q=" },
+        { label: isAr ? "تواصل معنا" : "Contact Us", href: "/pages/contact" },
+      ],
     },
     {
       label: isAr ? "اطلب عرض سعر" : "Get a Quote",
       href: "/pages/upload-your-design",
-      hasDropdown: false,
     },
   ];
 
@@ -100,21 +151,48 @@ export function Header() {
           />
         </Link>
 
-        {/* Center: Live Mini-Merch Navigation Menu */}
+        {/* Center: Live Mini-Merch Navigation Menu with Hover Dropdowns */}
         <nav
           aria-label="Main navigation"
           className="hidden items-center gap-6 text-sm font-medium text-[#222222] lg:flex"
         >
-          {navItems.map((item) => (
-            <Link
-              key={item.label}
-              href={href(item.href)}
-              className="inline-flex items-center gap-1 transition hover:text-[#117C9B]"
-            >
-              <span>{item.label}</span>
-              {item.hasDropdown && <ChevronDown />}
-            </Link>
-          ))}
+          {navItems.map((item) =>
+            item.subItems && item.subItems.length > 0 ? (
+              <div key={item.label} className="group relative py-2">
+                <Link
+                  href={href(item.href)}
+                  className="inline-flex items-center gap-1 transition hover:text-[#117C9B]"
+                >
+                  <span>{item.label}</span>
+                  <ChevronDown />
+                </Link>
+
+                {/* Hover Dropdown Panel */}
+                <div className="pointer-events-none invisible absolute start-0 top-full z-50 min-w-[220px] translate-y-1 pt-2 opacity-0 transition duration-150 group-hover:pointer-events-auto group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100">
+                  <ul className="max-h-[70vh] overflow-y-auto rounded-xl border border-zinc-200/90 bg-white py-2 shadow-lg">
+                    {item.subItems.map((sub) => (
+                      <li key={sub.label}>
+                        <Link
+                          href={href(sub.href)}
+                          className="block px-4 py-2 text-[13.5px] font-normal text-[#333333] transition hover:bg-[#DFF6FD]/70 hover:text-[#117C9B]"
+                        >
+                          {sub.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            ) : (
+              <Link
+                key={item.label}
+                href={href(item.href)}
+                className="inline-flex items-center gap-1 py-2 transition hover:text-[#117C9B]"
+              >
+                <span>{item.label}</span>
+              </Link>
+            ),
+          )}
         </nav>
 
         {/* Right: Minimalist Icon Group (Search, Wishlist, Cart, Account, Language) */}
