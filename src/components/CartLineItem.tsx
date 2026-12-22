@@ -34,7 +34,7 @@ export function CartLineItem({ line }: { line: CartLineLike }) {
   const messages = getMessages(locale.language);
   const { formProps, register } = useCartForm();
   const { remove } = useCartActions();
-  const allLines = useCart((state) => state.data.lines);
+  const allLines = useCart((state) => state.data.lines?.nodes ?? []);
   const pendingLines = useCart((state) => state.pending.lines);
   const isPending = pendingLines.has(line.id);
 
