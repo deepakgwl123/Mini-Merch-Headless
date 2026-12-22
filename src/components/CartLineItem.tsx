@@ -140,6 +140,21 @@ export function CartLineItem({ line }: { line: CartLineLike }) {
               updatedAttrs.push({ key: attr.key, value: attr.value });
             }
           }
+          // Prevent Shopify from collapsing/dropping a duplicate line with the same variant & empty attributes
+          const hasSameVariantWithoutAttrs = (allLines ?? []).some(
+            (other) =>
+              other.id !== parent.id &&
+              other.id !== line.id &&
+              other.merchandise?.id &&
+              other.merchandise.id === parent.merchandise?.id &&
+              (other.attributes ?? []).filter((a) => Boolean(a.value)).length === 0,
+          );
+          if (updatedAttrs.length === 0 && hasSameVariantWithoutAttrs) {
+            updatedAttrs.push({
+              key: "_line",
+              value: parent.id.slice(-8),
+            });
+          }
           return {
             id: parent.id,
             quantity: parent.quantity,
