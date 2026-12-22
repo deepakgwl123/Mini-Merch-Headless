@@ -103,7 +103,7 @@ const OUR_RANGE = [
     labelAr: "تسوق الدبابيس",
     image:
       "https://mini-merch.com/cdn/shop/files/Cap_Final_370X420.jpg?v=1665503516",
-    href: "/products/soft-enamel-pins",
+    href: "/collections/pins",
     tags: [
       { en: "Soft Enamel", ar: "مينا ناعم", href: "/products/soft-enamel-pins" },
       { en: "Hard Enamel", ar: "مينا صلب", href: "/products/soft-enamel-pins" },
@@ -116,12 +116,12 @@ const OUR_RANGE = [
     labelAr: "تسوق الملصقات",
     image:
       "https://mini-merch.com/cdn/shop/files/01__2__Updated_370X420.jpg?v=1665418613",
-    href: "/search?q=",
+    href: "/collections/stickers",
     tags: [
-      { en: "Die Cut", ar: "مقصوص بالقالب", href: "/search?q=" },
-      { en: "Holographic", ar: "هولوجرافيك", href: "/search?q=" },
-      { en: "Glow", ar: "مضيء", href: "/search?q=" },
-      { en: "Sheets", ar: "أوراق", href: "/search?q=" },
+      { en: "Die Cut", ar: "مقصوص بالقالب", href: "/collections/stickers" },
+      { en: "Holographic", ar: "هولوجرافيك", href: "/collections/stickers" },
+      { en: "Glow", ar: "مضيء", href: "/collections/stickers" },
+      { en: "Sheets", ar: "أوراق", href: "/collections/stickers" },
     ],
   },
   {
@@ -129,7 +129,7 @@ const OUR_RANGE = [
     labelAr: "تسوق الرقع",
     image:
       "https://mini-merch.com/cdn/shop/files/Denim_Patch_Final_370X420.jpg?v=1665500046",
-    href: "/products/leather-patch",
+    href: "/collections/patches",
     tags: [
       { en: "Embroidered", ar: "مطرزة", href: "/products/leather-patch" },
       { en: "PVC", ar: "PVC", href: "/products/leather-patch" },

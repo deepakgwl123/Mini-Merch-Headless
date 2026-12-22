@@ -53,27 +53,27 @@ export function Header() {
   const navItems = [
     {
       label: isAr ? "دبابيس" : "Pins",
-      href: "/products/soft-enamel-pins",
+      href: "/collections/pins",
       hasDropdown: true,
     },
     {
       label: isAr ? "رقع" : "Patches",
-      href: "/products/leather-patch",
+      href: "/collections/patches",
       hasDropdown: true,
     },
     {
       label: isAr ? "ملصقات" : "Stickers",
-      href: "/search?q=",
+      href: "/collections/stickers",
       hasDropdown: true,
     },
     {
       label: isAr ? "ميداليات" : "Keychains",
-      href: "/products/soft-enamel-pins",
+      href: "/collections/keychains",
       hasDropdown: true,
     },
     {
       label: isAr ? "مغناطيس" : "Magnets",
-      href: "/products/soft-enamel-pins",
+      href: "/collections/magnets",
       hasDropdown: true,
     },
     {
