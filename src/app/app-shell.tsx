@@ -97,17 +97,34 @@ const MAIN_MENU_QUERY = gql(`
         }
       }
     }
-    collections(first: 100) {
-      nodes {
-        handle
-        image {
-          url
-          altText
-        }
-      }
-    }
   }
 `);
+
+/** Fetches each top-level menu collection's Shopify image by handle (managed in Shopify Admin → Collections). */
+async function fetchCollectionImagesByHandle(
+  storefrontClient: Awaited<ReturnType<typeof getStorefrontClient>>,
+  handles: string[],
+): Promise<Map<string, string>> {
+  const map = new Map<string, string>();
+  if (handles.length === 0) return map;
+
+  const fields = handles
+    .map(
+      (handle, i) =>
+        `c${i}: collection(handle: ${JSON.stringify(handle)}) { image { url } }`,
+    )
+    .join("\n");
+
+  const { data } = await storefrontClient.graphql(`query MenuCollectionImages { ${fields} }`, {
+    variables: {},
+  });
+
+  handles.forEach((handle, i) => {
+    const url = data?.[`c${i}`]?.image?.url;
+    if (url) map.set(handle, url);
+  });
+  return map;
+}
 
 const FALLBACK_IMAGES: Record<string, string> = {
   "soft enamel": "https://mini-merch.com/cdn/shop/products/CopyofPIC14Resized_360x.png?v=1666651533",
@@ -217,13 +234,18 @@ export async function AppShell({ children }: { children: ReactNode }) {
       }
     }
 
-    // Shopify collection images, keyed by handle (managed in Shopify Admin → Collections)
-    const collectionImageByHandle = new Map<string, string>();
-    for (const c of data?.collections?.nodes ?? []) {
-      if (c.image?.url) {
-        collectionImageByHandle.set(c.handle, c.image.url);
-      }
-    }
+    // Shopify collection images for top-level menu items (managed in Shopify Admin → Collections)
+    const topLevelCollectionHandles = Array.from(
+      new Set(
+        (data?.menu?.items ?? [])
+          .map((item) => toRelativeMenuHref(item.url).match(/^\/collections\/([^/?#]+)/)?.[1])
+          .filter((h): h is string => Boolean(h)),
+      ),
+    );
+    const collectionImageByHandle = await fetchCollectionImagesByHandle(
+      storefrontClient,
+      topLevelCollectionHandles,
+    );
 
     menuItems = (data?.menu?.items ?? []).map((item) => {
       const itemHref = toRelativeMenuHref(item.url);

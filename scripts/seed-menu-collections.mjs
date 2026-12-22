@@ -116,21 +116,16 @@ async function findCollectionByHandle(handle) {
   return data.collections.nodes.find((c) => c.handle === handle) ?? null;
 }
 
-async function getOnlineStorePublicationId() {
+/** All sales-channel publications — matches how existing collections are published (Storefront API + Online Store). */
+async function getAllPublicationIds() {
   const data = await adminGraphql(
     `query {
-      publications(first: 25) {
+      publications(first: 50) {
         nodes { id name }
       }
     }`,
   );
-  const online = data.publications.nodes.find(
-    (p) => p.name === "Online Store",
-  );
-  if (!online) {
-    throw new Error("Online Store publication not found on this store.");
-  }
-  return online.id;
+  return data.publications.nodes.map((p) => p.id);
 }
 
 async function createCollection({ handle, title, image }) {
@@ -158,14 +153,14 @@ async function createCollection({ handle, title, image }) {
   return payload.collection;
 }
 
-async function publishToOnlineStore(collectionId, publicationId) {
+async function publishToAllChannels(collectionId, publicationIds) {
   const data = await adminGraphql(
     `mutation ($id: ID!, $input: [PublicationInput!]!) {
       publishablePublish(id: $id, input: $input) {
         userErrors { field message }
       }
     }`,
-    { id: collectionId, input: [{ publicationId }] },
+    { id: collectionId, input: publicationIds.map((publicationId) => ({ publicationId })) },
   );
   const errors = data.publishablePublish.userErrors;
   if (errors?.length) {
@@ -176,17 +171,18 @@ async function publishToOnlineStore(collectionId, publicationId) {
 async function main() {
   console.log(`Authenticating with ${STORE_DOMAIN}…`);
   ADMIN_TOKEN = await getAdminToken();
-  const publicationId = await getOnlineStorePublicationId();
+  const publicationIds = await getAllPublicationIds();
 
   for (const def of MENU_COLLECTIONS) {
-    const existing = await findCollectionByHandle(def.handle);
-    if (existing) {
-      console.log(`✓ /collections/${def.handle} already exists — skipping.`);
-      continue;
+    let collection = await findCollectionByHandle(def.handle);
+    if (collection) {
+      console.log(`✓ /collections/${def.handle} already exists.`);
+    } else {
+      collection = await createCollection(def);
+      console.log(`+ Created /collections/${def.handle} (${collection.id}).`);
     }
-    const created = await createCollection(def);
-    await publishToOnlineStore(created.id, publicationId);
-    console.log(`+ Created and published /collections/${def.handle} (${created.id}).`);
+    await publishToAllChannels(collection.id, publicationIds);
+    console.log(`  → published to ${publicationIds.length} sales channels.`);
   }
 
   console.log("Done.");
