@@ -65,21 +65,15 @@ export function Header({
     image?: string;
   } | null>(null);
 
-  // Allow instant client preview via ?menu=mega or ?menu=dropdown (persisted in session)
+  // Respect Shopify Admin setting by default; allow ?menu=mega or ?menu=dropdown URL preview
   useEffect(() => {
     try {
       const sp = new URLSearchParams(window.location.search);
       const param = sp.get("menu")?.toLowerCase();
       if (param === "mega" || param === "dropdown") {
         setMenuStyle(param);
-        window.sessionStorage.setItem("minimerch_menu_style", param);
       } else {
-        const saved = window.sessionStorage.getItem("minimerch_menu_style");
-        if (saved === "mega" || saved === "dropdown") {
-          setMenuStyle(saved);
-        } else {
-          setMenuStyle(defaultMenuStyle);
-        }
+        setMenuStyle(defaultMenuStyle);
       }
     } catch {
       setMenuStyle(defaultMenuStyle);

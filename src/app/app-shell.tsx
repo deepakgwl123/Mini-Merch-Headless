@@ -22,6 +22,16 @@ const MAIN_MENU_QUERY = gql(`
     $country: CountryCode
     $language: LanguageCode
   ) @inContext(country: $country, language: $language) {
+    headerSettings: metaobject(
+      handle: {
+        type: "app--461502611457--header_settings"
+        handle: "main"
+      }
+    ) {
+      field(key: "menu_layout") {
+        value
+      }
+    }
     shop {
       headerMenuStyle: metafield(namespace: "custom", key: "header_menu_style") {
         value
@@ -203,7 +213,7 @@ function resolveMenuStyle(raw: string | null | undefined): HeaderMenuStyle {
   )
     .trim()
     .toLowerCase();
-  return normalized === "mega" ? "mega" : "dropdown";
+  return normalized.includes("mega") ? "mega" : "dropdown";
 }
 
 export async function AppShell({ children }: { children: ReactNode }) {
@@ -226,6 +236,7 @@ export async function AppShell({ children }: { children: ReactNode }) {
       variables: { handle: "main-menu" },
     });
 
+    const styleFromMetaobject = data?.headerSettings?.field?.value;
     const menuTitleLower = (data?.menu?.title ?? "").toLowerCase();
     const styleFromMenuTitle = menuTitleLower.includes("dropdown")
       ? "dropdown"
@@ -233,7 +244,9 @@ export async function AppShell({ children }: { children: ReactNode }) {
         ? "mega"
         : undefined;
     defaultMenuStyle = resolveMenuStyle(
-      styleFromMenuTitle ?? data?.shop?.headerMenuStyle?.value,
+      styleFromMetaobject ??
+        styleFromMenuTitle ??
+        data?.shop?.headerMenuStyle?.value,
     );
 
     const productImageByHandle = new Map<string, string>();
