@@ -141,17 +141,15 @@ export function Header({ menuItems }: { menuItems?: HeaderNavItem[] }) {
     },
   ];
 
-  const isDefaultShopifyStub =
+  const hasMiniMerchMenu =
     menuItems &&
-    menuItems.length > 0 &&
-    menuItems.every((m) =>
-      ["home", "catalog", "contact"].includes(m.label.trim().toLowerCase()),
+    menuItems.some((m) =>
+      ["pins", "patches", "stickers", "دبابيس", "رقع"].includes(
+        m.label.trim().toLowerCase(),
+      ),
     );
 
-  const navItems =
-    menuItems && menuItems.length > 0 && !isDefaultShopifyStub
-      ? menuItems
-      : defaultNavItems;
+  const navItems = hasMiniMerchMenu ? menuItems : defaultNavItems;
 
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white">
