@@ -8,6 +8,45 @@ import { getStorefrontClient } from "@/lib/storefront";
 const HOME_CATALOG_QUERY = gql(`
   query HomeCatalog($country: CountryCode, $language: LanguageCode)
   @inContext(country: $country, language: $language) {
+    homeHero: metaobject(
+      handle: {
+        type: "app--461502611457--home_hero_banner"
+        handle: "main"
+      }
+    ) {
+      fields {
+        key
+        value
+        reference {
+          ... on MediaImage {
+            image {
+              url
+              altText
+            }
+          }
+        }
+      }
+    }
+    recentProjects: metaobjects(
+      type: "app--461502611457--home_recent_project"
+      first: 12
+    ) {
+      nodes {
+        handle
+        fields {
+          key
+          value
+          reference {
+            ... on MediaImage {
+              image {
+                url
+                altText
+              }
+            }
+          }
+        }
+      }
+    }
     pin: product(handle: "soft-enamel-pins") {
       id
       handle
@@ -214,6 +253,87 @@ export async function HomePageContent() {
 
   const { data } = await storefront.graphql(HOME_CATALOG_QUERY);
 
+  // Extract Hero Banner from Shopify Metaobject ("Home Hero Banner" → handle: main)
+  const heroFields = new Map<
+    string,
+    { value?: string | null; imageUrl?: string; imageAlt?: string | null }
+  >();
+  for (const f of data?.homeHero?.fields ?? []) {
+    heroFields.set(f.key, {
+      value: f.value,
+      imageUrl: f.reference?.image?.url,
+      imageAlt: f.reference?.image?.altText,
+    });
+  }
+
+  const heroHeading = isAr
+    ? "مجموعة واسعة من المنتجات المخصصة،"
+    : heroFields.get("heading")?.value || "A Wide Range of Custom,";
+  const heroHighlighted = isAr
+    ? "بجودة عالية"
+    : heroFields.get("highlighted_heading")?.value || "High Quality Merch";
+  const heroSubtitle = isAr
+    ? messages.home.heroTagline
+    : heroFields.get("subtitle")?.value || messages.home.heroTagline;
+  const heroButtonText = isAr
+    ? "تسوق الآن"
+    : heroFields.get("button_text")?.value || "Shop Now";
+  const heroButtonLink =
+    heroFields.get("button_link")?.value || "/products/soft-enamel-pins";
+  const heroImageUrl =
+    heroFields.get("hero_image")?.imageUrl ||
+    "https://mini-merch.com/cdn/shop/files/Keychain_fixed.png?v=1732294561";
+  const heroImageAlt =
+    heroFields.get("hero_image")?.imageAlt || "Custom High Quality Mini-Merch";
+
+  // Extract Recent Projects from Shopify Metaobjects ("Home Recent Project")
+  const fallbackProjectImageByHandle: Record<string, string> = {
+    patches: RECENT_PROJECTS[0].image,
+    stickers: RECENT_PROJECTS[1].image,
+    "shop-all": RECENT_PROJECTS[2].image,
+  };
+  const shopifyProjects = (data?.recentProjects?.nodes ?? [])
+    .map((node, index) => {
+      const m = new Map<string, { value?: string | null; imageUrl?: string }>();
+      for (const f of node.fields ?? []) {
+        m.set(f.key, {
+          value: f.value,
+          imageUrl: f.reference?.image?.url,
+        });
+      }
+      const fallback = RECENT_PROJECTS[index] ?? RECENT_PROJECTS[0];
+      return {
+        key: node.handle,
+        title: isAr ? fallback.titleAr : m.get("title")?.value || fallback.titleEn,
+        subtitle: isAr
+          ? fallback.subtitleAr
+          : m.get("subtitle")?.value || fallback.subtitleEn,
+        cta: isAr
+          ? fallback.ctaAr
+          : m.get("button_text")?.value || fallback.ctaEn,
+        href: m.get("button_link")?.value || fallback.href,
+        image:
+          m.get("image")?.imageUrl ||
+          fallbackProjectImageByHandle[node.handle] ||
+          fallback.image,
+        sortOrder: Number(m.get("sort_order")?.value ?? index + 1),
+      };
+    })
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+
+  const recentProjects =
+    shopifyProjects.length > 0
+      ? shopifyProjects
+      : RECENT_PROJECTS.map((p) => ({
+          key: p.titleEn,
+          title: isAr ? p.titleAr : p.titleEn,
+          subtitle: isAr ? p.subtitleAr : p.subtitleEn,
+          cta: isAr ? p.ctaAr : p.ctaEn,
+          href: p.href,
+          image: p.image,
+          sortOrder: 0,
+        }));
+
   const bestSellers = (data?.products.nodes ?? []).filter(
     (p) => !p.handle.startsWith("addon-"),
   );
@@ -235,33 +355,31 @@ export async function HomePageContent() {
               <div className="text-start lg:col-span-8">
                 <h1 className="text-4xl font-extrabold leading-[1.12] tracking-tight sm:text-5xl lg:text-[52px]">
                   <span className="block text-[#323232] lg:whitespace-nowrap">
-                    {isAr
-                      ? "مجموعة واسعة من المنتجات المخصصة،"
-                      : "A Wide Range of Custom,"}
+                    {heroHeading}
                   </span>
                   <span className="mt-1 block text-[#35C5EF]">
-                    {isAr ? "بجودة عالية" : "High Quality Merch"}
+                    {heroHighlighted}
                   </span>
                 </h1>
 
                 <p className="mt-4 text-base font-medium text-[#222222] sm:text-lg">
-                  {messages.home.heroTagline}
+                  {heroSubtitle}
                 </p>
 
                 <div className="mt-7 flex flex-wrap items-center gap-3">
                   <Link
-                    href={href("/products/soft-enamel-pins")}
+                    href={href(heroButtonLink)}
                     className="inline-flex items-center justify-center rounded-lg bg-black px-8 py-3 text-sm font-bold text-white transition hover:bg-[#222222]"
                   >
-                    {isAr ? "تسوق الآن" : "Shop Now"}
+                    {heroButtonText}
                   </Link>
                 </div>
               </div>
 
               <div className="flex items-center justify-center lg:col-span-4 lg:justify-end">
                 <img
-                  src="https://mini-merch.com/cdn/shop/files/Keychain_fixed.png?v=1732294561"
-                  alt="Custom High Quality Mini-Merch"
+                  src={heroImageUrl}
+                  alt={heroImageAlt}
                   className="max-h-[340px] w-auto object-contain drop-shadow-lg sm:max-h-[380px]"
                 />
               </div>
@@ -278,30 +396,30 @@ export async function HomePageContent() {
         <div className="mx-auto -mt-28 max-w-7xl px-6 pb-16 lg:-mt-32">
           <div className="rounded-3xl bg-white p-4 shadow-sm sm:p-5">
             <div className="grid gap-4 md:grid-cols-3">
-              {RECENT_PROJECTS.map((project) => (
+              {recentProjects.map((project) => (
                 <Link
-                  key={project.titleEn}
+                  key={project.key}
                   href={href(project.href)}
                   className="group flex items-center justify-between gap-4 rounded-2xl bg-[#F4F5F7] p-5 transition hover:bg-[#EBF9FD]"
                 >
                   <div className="flex min-w-0 flex-1 flex-col items-start justify-between self-stretch py-1 text-start">
                     <div>
                       <h3 className="text-xl font-extrabold text-[#111111]">
-                        {isAr ? project.titleAr : project.titleEn}
+                        {project.title}
                       </h3>
                       <p className="mt-1.5 text-xs leading-relaxed text-zinc-600 sm:text-sm">
-                        {isAr ? project.subtitleAr : project.subtitleEn}
+                        {project.subtitle}
                       </p>
                     </div>
                     <span className="mt-5 inline-flex items-center justify-center rounded-lg bg-black px-5 py-2.5 text-xs font-bold text-white transition group-hover:bg-[#35C5EF] group-hover:text-[#111111]">
-                      {isAr ? project.ctaAr : project.ctaEn}
+                      {project.cta}
                     </span>
                   </div>
 
                   <div className="h-44 w-32 shrink-0 overflow-hidden rounded-2xl bg-zinc-200 sm:w-36">
                     <img
                       src={project.image}
-                      alt={isAr ? project.titleAr : project.titleEn}
+                      alt={project.title}
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
                   </div>
