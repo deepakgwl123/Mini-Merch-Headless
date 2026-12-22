@@ -1,0 +1,418 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+
+export interface CollectionCardItem {
+  id: string;
+  title: string;
+  href: string;
+  image: string;
+  price: number;
+  compareAtPrice?: number;
+  onSale?: boolean;
+  description?: string;
+}
+
+type ViewMode = "grid" | "list";
+type SortOption =
+  | "default"
+  | "title-asc"
+  | "title-desc"
+  | "price-asc"
+  | "price-desc";
+
+interface CollectionProductGridProps {
+  items: CollectionCardItem[];
+  isAr: boolean;
+  pathPrefix: string;
+}
+
+export function CollectionProductGrid({
+  items,
+  isAr,
+  pathPrefix,
+}: CollectionProductGridProps) {
+  const [viewMode, setViewMode] = useState<ViewMode>("grid");
+  const [sortBy, setSortBy] = useState<SortOption>("default");
+  const [quickViewItem, setQuickViewItem] =
+    useState<CollectionCardItem | null>(null);
+
+  const href = (p: string) =>
+    p === "/" ? pathPrefix || "/" : `${pathPrefix}${p}`;
+
+  const formatMoney = (amount: number) =>
+    new Intl.NumberFormat(isAr ? "ar-US" : "en-US", {
+      style: "currency",
+      currency: "USD",
+    }).format(amount);
+
+  const sortedItems = useMemo(() => {
+    const copy = [...items];
+    switch (sortBy) {
+      case "title-asc":
+        return copy.sort((a, b) => a.title.localeCompare(b.title));
+      case "title-desc":
+        return copy.sort((a, b) => b.title.localeCompare(a.title));
+      case "price-asc":
+        return copy.sort((a, b) => a.price - b.price);
+      case "price-desc":
+        return copy.sort((a, b) => b.price - a.price);
+      default:
+        return copy;
+    }
+  }, [items, sortBy]);
+
+  if (items.length === 0) {
+    return (
+      <p className="py-12 text-center text-sm text-zinc-500">
+        {isAr
+          ? "لا توجد منتجات في هذه المجموعة حالياً."
+          : "No products found in this collection yet."}
+      </p>
+    );
+  }
+
+  return (
+    <>
+      {/* Top Toolbar: ChangeView (Grid / List) on left + Default Sorting dropdown on right */}
+      <div className="mb-8 flex items-center justify-between gap-4">
+        <div
+          className="inline-flex items-center gap-2.5"
+          role="group"
+          aria-label={isAr ? "تغيير العرض" : "Change view"}
+        >
+          <button
+            type="button"
+            onClick={() => setViewMode("grid")}
+            aria-label={isAr ? "عرض الشبكة" : "Grid view"}
+            aria-pressed={viewMode === "grid"}
+            className={`cursor-pointer rounded p-1 transition ${
+              viewMode === "grid"
+                ? "text-[#222222]"
+                : "text-zinc-300 hover:text-zinc-500"
+            }`}
+          >
+            {/* 3x3 Grid Icon */}
+            <svg
+              viewBox="0 0 16 16"
+              fill="currentColor"
+              className="h-4 w-4"
+              aria-hidden="true"
+            >
+              <rect x="1" y="1" width="3.5" height="3.5" rx="0.5" />
+              <rect x="6.25" y="1" width="3.5" height="3.5" rx="0.5" />
+              <rect x="11.5" y="1" width="3.5" height="3.5" rx="0.5" />
+              <rect x="1" y="6.25" width="3.5" height="3.5" rx="0.5" />
+              <rect x="6.25" y="6.25" width="3.5" height="3.5" rx="0.5" />
+              <rect x="11.5" y="6.25" width="3.5" height="3.5" rx="0.5" />
+              <rect x="1" y="11.5" width="3.5" height="3.5" rx="0.5" />
+              <rect x="6.25" y="11.5" width="3.5" height="3.5" rx="0.5" />
+              <rect x="11.5" y="11.5" width="3.5" height="3.5" rx="0.5" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setViewMode("list")}
+            aria-label={isAr ? "عرض القائمة" : "List view"}
+            aria-pressed={viewMode === "list"}
+            className={`cursor-pointer rounded p-1 transition ${
+              viewMode === "list"
+                ? "text-[#222222]"
+                : "text-zinc-300 hover:text-zinc-500"
+            }`}
+          >
+            {/* List Icon */}
+            <svg
+              viewBox="0 0 16 16"
+              fill="currentColor"
+              className="h-4 w-4"
+              aria-hidden="true"
+            >
+              <rect x="1" y="2" width="2.5" height="2.5" rx="0.5" />
+              <rect x="5" y="2.25" width="10" height="2" rx="0.5" />
+              <rect x="1" y="6.75" width="2.5" height="2.5" rx="0.5" />
+              <rect x="5" y="7" width="10" height="2" rx="0.5" />
+              <rect x="1" y="11.5" width="2.5" height="2.5" rx="0.5" />
+              <rect x="5" y="11.75" width="10" height="2" rx="0.5" />
+            </svg>
+          </button>
+        </div>
+
+        {/* Default Sorting Dropdown */}
+        <div className="relative inline-flex items-center">
+          <label htmlFor="collection-sort" className="sr-only">
+            {isAr ? "ترتيب حسب" : "Sort by"}
+          </label>
+          <select
+            id="collection-sort"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as SortOption)}
+            className="cursor-pointer appearance-none bg-transparent pe-7 ps-2 py-1 text-[13.5px] font-medium text-[#333333] outline-none transition hover:text-[#111111]"
+          >
+            <option value="default">
+              {isAr ? "الترتيب الافتراضي" : "Default sorting"}
+            </option>
+            <option value="title-asc">
+              {isAr ? "الاسم: أ - ي" : "Alphabetically, A-Z"}
+            </option>
+            <option value="title-desc">
+              {isAr ? "الاسم: ي - أ" : "Alphabetically, Z-A"}
+            </option>
+            <option value="price-asc">
+              {isAr ? "السعر: من الأقل للأعلى" : "Price, low to high"}
+            </option>
+            <option value="price-desc">
+              {isAr ? "السعر: من الأعلى للأقل" : "Price, high to low"}
+            </option>
+          </select>
+          <svg
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.75}
+            className="pointer-events-none absolute end-1 h-3.5 w-3.5 text-zinc-500"
+            aria-hidden="true"
+          >
+            <path
+              d="m6 8 4 4 4-4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </div>
+      </div>
+
+      {/* GRID VIEW */}
+      {viewMode === "grid" ? (
+        <div className="grid grid-cols-1 gap-x-9 gap-y-11 sm:grid-cols-2 lg:grid-cols-3">
+          {sortedItems.map((card) => (
+            <div
+              key={card.id}
+              className="group flex flex-col items-center text-center"
+            >
+              {/* Soft ice-blue rounded card container */}
+              <div className="relative flex aspect-[1/1.05] w-full flex-col items-center justify-end overflow-hidden rounded-[18px] bg-[#DFF6FD] px-5 pb-5 pt-4 transition duration-300 group-hover:shadow-md">
+                {/* Vertical Cyan SALE Ribbon (matches live Soft Enamel Pin) */}
+                {card.onSale && (
+                  <span
+                    className="pointer-events-none absolute end-3.5 top-0 z-10 flex h-12 w-6 items-start justify-center bg-[#35C5EF] pt-1.5 text-[10px] font-bold tracking-wider text-white"
+                    style={{
+                      clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%)",
+                    }}
+                  >
+                    <span className="[writing-mode:vertical-rl]">
+                      {isAr ? "خصم" : "SALE"}
+                    </span>
+                  </span>
+                )}
+
+                {/* Quick View Button (top-left on hover) */}
+                <button
+                  type="button"
+                  onClick={() => setQuickViewItem(card)}
+                  aria-label={
+                    isAr ? `معاينة سريعة: ${card.title}` : `Quick view ${card.title}`
+                  }
+                  title={isAr ? "معاينة سريعة" : "Quick View"}
+                  className="absolute start-3 top-3 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#222222] opacity-0 shadow-sm transition duration-200 hover:bg-[#35C5EF] hover:text-white group-hover:opacity-100 focus:opacity-100"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={1.8}
+                    className="h-4 w-4"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M2.25 12s3.75-7.5 9.75-7.5S21.75 12 21.75 12s-3.75 7.5-9.75 7.5S2.25 12 2.25 12Z"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+
+                {/* Larger Centered Product Image */}
+                <Link
+                  href={href(card.href)}
+                  className="flex w-full flex-1 items-center justify-center overflow-hidden"
+                >
+                  {card.image ? (
+                    <img
+                      src={card.image}
+                      alt={card.title}
+                      className="h-52 w-[84%] object-contain transition duration-300 group-hover:scale-105 sm:h-56"
+                    />
+                  ) : (
+                    <span className="text-sm font-semibold text-[#117C9B]">
+                      Mini-Merch
+                    </span>
+                  )}
+                </Link>
+
+                {/* White pill Shop Now button */}
+                <Link
+                  href={href(card.href)}
+                  className="relative z-10 -mt-2 inline-flex items-center justify-center rounded-xl bg-white px-8 py-2.5 text-[14px] font-semibold text-[#111111] shadow-[0_2px_10px_rgba(0,0,0,0.06)] transition duration-200 hover:bg-[#35C5EF] hover:text-white"
+                >
+                  {isAr ? "تسوق الآن" : "Shop Now"}
+                </Link>
+              </div>
+
+              {/* Compact Product Title underneath */}
+              <Link href={href(card.href)}>
+                <h2 className="mt-3 text-[14.5px] font-semibold text-[#222222] transition group-hover:text-[#117C9B]">
+                  {card.title}
+                </h2>
+              </Link>
+            </div>
+          ))}
+        </div>
+      ) : (
+        /* LIST VIEW */
+        <div className="flex flex-col gap-6">
+          {sortedItems.map((card) => (
+            <div
+              key={card.id}
+              className="group flex flex-col items-center gap-6 rounded-2xl border border-zinc-200/80 bg-white p-5 transition hover:border-[#35C5EF]/60 hover:shadow-sm sm:flex-row sm:items-center"
+            >
+              <div className="relative flex h-44 w-full shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#DFF6FD] p-4 sm:w-52">
+                {card.onSale && (
+                  <span
+                    className="pointer-events-none absolute end-3 top-0 z-10 flex h-11 w-5 items-start justify-center bg-[#35C5EF] pt-1 text-[9px] font-bold tracking-wider text-white"
+                    style={{
+                      clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%)",
+                    }}
+                  >
+                    <span className="[writing-mode:vertical-rl]">
+                      {isAr ? "خصم" : "SALE"}
+                    </span>
+                  </span>
+                )}
+                <Link
+                  href={href(card.href)}
+                  className="flex h-full w-full items-center justify-center"
+                >
+                  <img
+                    src={card.image}
+                    alt={card.title}
+                    className="max-h-36 w-auto object-contain transition duration-300 group-hover:scale-105"
+                  />
+                </Link>
+              </div>
+
+              <div className="flex flex-1 flex-col text-center sm:text-start">
+                <Link href={href(card.href)}>
+                  <h2 className="text-lg font-semibold text-[#222222] transition hover:text-[#117C9B]">
+                    {card.title}
+                  </h2>
+                </Link>
+                <div className="mt-1.5 flex items-center justify-center gap-2 text-sm font-bold text-[#111111] sm:justify-start">
+                  <span>{formatMoney(card.price)}</span>
+                  {card.compareAtPrice && card.compareAtPrice > card.price && (
+                    <span className="text-xs font-normal text-zinc-400 line-through">
+                      {formatMoney(card.compareAtPrice)}
+                    </span>
+                  )}
+                </div>
+                {card.description && (
+                  <p className="mt-2 line-clamp-2 text-sm text-zinc-600">
+                    {card.description}
+                  </p>
+                )}
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-3 sm:justify-start">
+                  <Link
+                    href={href(card.href)}
+                    className="inline-flex items-center justify-center rounded-xl bg-[#35C5EF] px-6 py-2.5 text-sm font-semibold text-[#111111] transition hover:bg-[#23b2dc]"
+                  >
+                    {isAr ? "تسوق الآن" : "Shop Now"}
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setQuickViewItem(card)}
+                    className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-zinc-300 bg-white px-5 py-2.5 text-sm font-medium text-[#222222] transition hover:border-[#222222]"
+                  >
+                    {isAr ? "معاينة سريعة" : "Quick View"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* QUICK VIEW MODAL */}
+      {quickViewItem && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]"
+          role="dialog"
+          aria-modal="true"
+          aria-label={quickViewItem.title}
+          onClick={() => setQuickViewItem(null)}
+        >
+          <div
+            className="relative grid w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl sm:grid-cols-2"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setQuickViewItem(null)}
+              aria-label={isAr ? "إغلاق" : "Close"}
+              className="absolute end-3 top-3 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/90 text-zinc-600 shadow-xs transition hover:bg-zinc-100 hover:text-zinc-900"
+            >
+              ✕
+            </button>
+
+            <div className="flex items-center justify-center bg-[#DFF6FD] p-8">
+              <img
+                src={quickViewItem.image}
+                alt={quickViewItem.title}
+                className="max-h-60 w-auto object-contain"
+              />
+            </div>
+
+            <div className="flex flex-col justify-between p-6">
+              <div>
+                <h3 className="text-xl font-bold text-[#222222]">
+                  {quickViewItem.title}
+                </h3>
+                <div className="mt-2 flex items-baseline gap-2">
+                  <span className="text-lg font-extrabold text-[#111111]">
+                    {formatMoney(quickViewItem.price)}
+                  </span>
+                  {quickViewItem.compareAtPrice &&
+                    quickViewItem.compareAtPrice > quickViewItem.price && (
+                      <span className="text-sm text-zinc-400 line-through">
+                        {formatMoney(quickViewItem.compareAtPrice)}
+                      </span>
+                    )}
+                  <span className="text-xs text-zinc-500">
+                    {isAr ? "/ قطعة (ابتداءً من)" : "/ pc starting"}
+                  </span>
+                </div>
+                {quickViewItem.description && (
+                  <p className="mt-3 text-sm leading-relaxed text-zinc-600">
+                    {quickViewItem.description}
+                  </p>
+                )}
+              </div>
+
+              <div className="mt-6 flex flex-col gap-2.5">
+                <Link
+                  href={href(quickViewItem.href)}
+                  onClick={() => setQuickViewItem(null)}
+                  className="inline-flex w-full items-center justify-center rounded-xl bg-[#111111] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#333333]"
+                >
+                  {isAr ? "تخصيص والطلب الآن" : "Customize & Shop Now"}
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

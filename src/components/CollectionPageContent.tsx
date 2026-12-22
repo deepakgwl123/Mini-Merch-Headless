@@ -1,7 +1,10 @@
 import { gql } from "@shopify/hydrogen";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import {
+  CollectionProductGrid,
+  type CollectionCardItem,
+} from "@/components/CollectionProductGrid";
 import { getStorefrontClient } from "@/lib/storefront";
 
 const COLLECTION_QUERY = gql(`
@@ -46,6 +49,11 @@ interface CuratedProductCard {
   titleAr: string;
   href: string;
   image: string;
+  price?: number;
+  compareAtPrice?: number;
+  onSale?: boolean;
+  descriptionEn?: string;
+  descriptionAr?: string;
 }
 
 interface CuratedCollectionConfig {
@@ -102,6 +110,12 @@ const CURATED_COLLECTIONS: Record<string, CuratedCollectionConfig> = {
         href: "/products/soft-enamel-pins",
         image:
           "https://mini-merch.com/cdn/shop/products/CopyofPIC14Resized_360x.png?v=1666651533",
+        price: 4.25,
+        compareAtPrice: 4.68,
+        onSale: true,
+        descriptionEn:
+          "Vibrant colors with raised metal edges for a textured, classic lapel pin finish.",
+        descriptionAr: "ألوان زاهية وحواف معدنية بارزة لمظهر كلاسيكي فاخر.",
       },
       {
         id: "hard-enamel-pin",
@@ -110,6 +124,10 @@ const CURATED_COLLECTIONS: Record<string, CuratedCollectionConfig> = {
         href: "/products/soft-enamel-pins",
         image:
           "https://mini-merch.com/cdn/shop/files/67106CD2-DD4D-45C2-82A7-B4DA673E402C_360x.png?v=1761594879",
+        price: 4.68,
+        descriptionEn:
+          "Smooth, polished jewelry-grade enamel surface built for lasting durability.",
+        descriptionAr: "سطح أملس ومصقول بجودة المجوهرات لمتانة تدوم طويلاً.",
       },
       {
         id: "acrylic-pin",
@@ -118,6 +136,10 @@ const CURATED_COLLECTIONS: Record<string, CuratedCollectionConfig> = {
         href: "/products/soft-enamel-pins",
         image:
           "https://mini-merch.com/cdn/shop/files/IMG-3098_360x.png?v=1761595359",
+        price: 2.0,
+        descriptionEn:
+          "Lightweight, full-color printed acrylic pins with crisp custom die-cut shapes.",
+        descriptionAr: "دبابيس أكريليك خفيفة الوزن بطباعة كاملة الألوان وقص دقيق.",
       },
       {
         id: "pvc-pin",
@@ -126,6 +148,10 @@ const CURATED_COLLECTIONS: Record<string, CuratedCollectionConfig> = {
         href: "/products/soft-enamel-pins",
         image:
           "https://mini-merch.com/cdn/shop/products/Pin_WBResized_360x.png?v=1665476837",
+        price: 6.57,
+        descriptionEn:
+          "Flexible, waterproof soft PVC pins with bold multi-layered 3D detail.",
+        descriptionAr: "دبابيس PVC مرنة ومقاومة للماء بتفاصيل ثلاثية الأبعاد.",
       },
       {
         id: "die-struck-pin",
@@ -134,6 +160,10 @@ const CURATED_COLLECTIONS: Record<string, CuratedCollectionConfig> = {
         href: "/products/soft-enamel-pins",
         image:
           "https://mini-merch.com/cdn/shop/products/die_struck_pinResized_360x.png?v=1665476553",
+        price: 6.57,
+        descriptionEn:
+          "Classic all-metal stamped lapel pins with recessed sandblasted texture.",
+        descriptionAr: "دبابيس معدنية كلاسيكية بتفاصيل محفورة بدقة عالية.",
       },
       {
         id: "led-enamel-pin",
@@ -142,6 +172,10 @@ const CURATED_COLLECTIONS: Record<string, CuratedCollectionConfig> = {
         href: "/products/soft-enamel-pins",
         image:
           "https://mini-merch.com/cdn/shop/files/Untitled_design_360x.png?v=1762784221",
+        price: 5.91,
+        descriptionEn:
+          "Eye-catching custom enamel pins with built-in glowing LED lights.",
+        descriptionAr: "دبابيس مينا مخصصة مزودة بإضاءة LED ملفتة للنظر.",
       },
       {
         id: "printed-pin",
@@ -150,6 +184,10 @@ const CURATED_COLLECTIONS: Record<string, CuratedCollectionConfig> = {
         href: "/products/soft-enamel-pins",
         image:
           "https://mini-merch.com/cdn/shop/products/Printed_Pin1_360x.png?v=1669914282",
+        price: 4.23,
+        descriptionEn:
+          "Offset-printed metal pins ideal for gradients, photos, and intricate artwork.",
+        descriptionAr: "دبابيس معدنية مطبوعة مثالية للتدرجات اللونية والتصاميم الدقيقة.",
       },
     ],
   },
@@ -328,7 +366,6 @@ export async function CollectionPageContent({ handle }: { handle: string }) {
   const locale = storefront.locale;
   const isAr = locale.language === "AR";
   const prefix = locale.pathPrefix;
-  const href = (p: string) => (p === "/" ? prefix || "/" : `${prefix}${p}`);
 
   const normalizedHandle = handle.toLowerCase();
   const curated = CURATED_COLLECTIONS[normalizedHandle];
@@ -374,13 +411,14 @@ export async function CollectionPageContent({ handle }: { handle: string }) {
     (p) => !p.handle.startsWith("addon-"),
   );
 
-  const cards =
+  const cards: CollectionCardItem[] =
     shopifyProducts.length > 0 && !curated
       ? shopifyProducts.map((p) => ({
           id: p.id,
           title: p.title,
           href: `/products/${p.handle}`,
           image: p.featuredImage?.url ?? "",
+          price: Number(p.priceRange.minVariantPrice.amount) || 4.25,
         }))
       : curated
         ? curated.products.map((item) => ({
@@ -388,6 +426,10 @@ export async function CollectionPageContent({ handle }: { handle: string }) {
             title: isAr ? item.titleAr : item.titleEn,
             href: item.href,
             image: item.image,
+            price: item.price ?? 4.25,
+            compareAtPrice: item.compareAtPrice,
+            onSale: item.onSale,
+            description: isAr ? item.descriptionAr : item.descriptionEn,
           }))
         : [];
 
@@ -433,52 +475,13 @@ export async function CollectionPageContent({ handle }: { handle: string }) {
         </div>
       </section>
 
-      {/* Product Grid (Exact match to live mini-merch.com 3-column ice-blue cards + white Shop Now button) */}
-      <section className="mx-auto max-w-6xl px-4 pb-20 pt-8 sm:px-6 lg:pb-24">
-        {cards.length === 0 ? (
-          <p className="py-12 text-center text-sm text-zinc-500">
-            {isAr
-              ? "لا توجد منتجات في هذه المجموعة حالياً."
-              : "No products found in this collection yet."}
-          </p>
-        ) : (
-          <div className="grid grid-cols-1 gap-x-9 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-            {cards.map((card) => (
-              <Link
-                key={card.id}
-                href={href(card.href)}
-                className="group flex flex-col items-center text-center"
-              >
-                {/* Soft ice-blue rounded card container */}
-                <div className="relative flex aspect-[4/3.6] w-full flex-col items-center justify-between overflow-hidden rounded-[22px] bg-[#DFF6FD] px-6 pb-6 pt-6 transition duration-300 group-hover:shadow-md">
-                  <div className="flex flex-1 items-center justify-center overflow-hidden">
-                    {card.image ? (
-                      <img
-                        src={card.image}
-                        alt={card.title}
-                        className="max-h-44 w-auto object-contain transition duration-300 group-hover:scale-105"
-                      />
-                    ) : (
-                      <span className="text-sm font-semibold text-[#117C9B]">
-                        Mini-Merch
-                      </span>
-                    )}
-                  </div>
-
-                  {/* White pill Shop Now button */}
-                  <span className="mt-3 inline-flex items-center justify-center rounded-2xl bg-white px-9 py-3 text-[15px] font-semibold text-[#111111] shadow-[0_2px_10px_rgba(0,0,0,0.05)] transition duration-200 group-hover:bg-[#35C5EF] group-hover:text-white">
-                    {isAr ? "تسوق الآن" : "Shop Now"}
-                  </span>
-                </div>
-
-                {/* Centered Product Title underneath */}
-                <h2 className="mt-4 text-[17px] font-semibold text-[#222222] transition group-hover:text-[#117C9B]">
-                  {card.title}
-                </h2>
-              </Link>
-            ))}
-          </div>
-        )}
+      {/* Product Grid + ChangeView + Sorting + Quick View */}
+      <section className="mx-auto max-w-6xl px-4 pb-20 pt-4 sm:px-6 lg:pb-24">
+        <CollectionProductGrid
+          items={cards}
+          isAr={isAr}
+          pathPrefix={prefix}
+        />
       </section>
     </div>
   );
