@@ -3,7 +3,7 @@
 import { useLocale } from "@shopify/hydrogen/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { useCart } from "@/lib/cart";
 import { CART_DRAWER_ID, openCartDrawer } from "@/lib/cart-drawer";
@@ -26,19 +26,29 @@ function ChevronDown() {
   );
 }
 
+export type HeaderMenuStyle = "dropdown" | "mega";
+
 export interface HeaderSubItem {
   label: string;
   href: string;
-  subItems?: Array<{ label: string; href: string }>;
+  image?: string;
+  subItems?: Array<{ label: string; href: string; image?: string }>;
 }
 
 export interface HeaderNavItem {
   label: string;
   href: string;
+  image?: string;
   subItems?: HeaderSubItem[];
 }
 
-export function Header({ menuItems }: { menuItems?: HeaderNavItem[] }) {
+export function Header({
+  menuItems,
+  defaultMenuStyle = "dropdown",
+}: {
+  menuItems?: HeaderNavItem[];
+  defaultMenuStyle?: HeaderMenuStyle;
+}) {
   const locale = useLocale();
   const pathname = usePathname() || "/";
   const messages = getMessages(locale.language);
@@ -47,6 +57,34 @@ export function Header({ menuItems }: { menuItems?: HeaderNavItem[] }) {
   const totalQuantity = useCart((state) => state.data.totalQuantity);
   const { count: wishlistCount } = useWishlist();
   const [searchOpen, setSearchOpen] = useState(false);
+  const [menuStyle, setMenuStyle] = useState<HeaderMenuStyle>(defaultMenuStyle);
+  const [activeMegaLabel, setActiveMegaLabel] = useState<string | null>(null);
+  const [hoveredPreview, setHoveredPreview] = useState<{
+    label: string;
+    href: string;
+    image?: string;
+  } | null>(null);
+
+  // Allow instant client preview via ?menu=mega or ?menu=dropdown (persisted in session)
+  useEffect(() => {
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const param = sp.get("menu")?.toLowerCase();
+      if (param === "mega" || param === "dropdown") {
+        setMenuStyle(param);
+        window.sessionStorage.setItem("minimerch_menu_style", param);
+      } else {
+        const saved = window.sessionStorage.getItem("minimerch_menu_style");
+        if (saved === "mega" || saved === "dropdown") {
+          setMenuStyle(saved);
+        } else {
+          setMenuStyle(defaultMenuStyle);
+        }
+      }
+    } catch {
+      setMenuStyle(defaultMenuStyle);
+    }
+  }, [defaultMenuStyle, pathname]);
 
   const prefix = locale.pathPrefix;
   const href = (p: string) => (p === "/" ? prefix || "/" : `${prefix}${p}`);
@@ -208,9 +246,24 @@ export function Header({ menuItems }: { menuItems?: HeaderNavItem[] }) {
     );
 
   const navItems = hasMiniMerchMenu ? menuItems : defaultNavItems;
+  const activeMegaItem =
+    menuStyle === "mega" && activeMegaLabel
+      ? navItems.find(
+          (item) =>
+            item.label === activeMegaLabel &&
+            item.subItems &&
+            item.subItems.length > 0,
+        ) ?? null
+      : null;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white">
+    <header
+      className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white"
+      onMouseLeave={() => {
+        setActiveMegaLabel(null);
+        setHoveredPreview(null);
+      }}
+    >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         {/* Left: Brand Logo */}
         <Link href={href("/")} className="inline-flex shrink-0 items-center">
@@ -221,13 +274,40 @@ export function Header({ menuItems }: { menuItems?: HeaderNavItem[] }) {
           />
         </Link>
 
-        {/* Center: Live Mini-Merch Navigation Menu with Hover Dropdowns */}
+        {/* Center: Live Mini-Merch Navigation Menu (Option 1: Classic 3-Level Dropdown OR Option 2: Mega Menu) */}
         <nav
           aria-label="Main navigation"
           className="hidden items-center gap-7 text-[15px] font-medium text-[#222222] lg:flex xl:gap-10"
         >
           {navItems.map((item) =>
             item.subItems && item.subItems.length > 0 ? (
+              menuStyle === "mega" ? (
+                <div
+                  key={item.label}
+                  className="py-2"
+                  onMouseEnter={() => {
+                    setActiveMegaLabel(item.label);
+                    setHoveredPreview({
+                      label: item.label,
+                      href: item.href,
+                      image:
+                        item.image ??
+                        item.subItems?.find((s) => s.image)?.image,
+                    });
+                  }}
+                >
+                  <Link
+                    href={href(item.href)}
+                    onClick={() => setActiveMegaLabel(null)}
+                    className={`inline-flex items-center gap-1 transition hover:text-[#117C9B] ${
+                      activeMegaLabel === item.label ? "text-[#117C9B]" : ""
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    <ChevronDown />
+                  </Link>
+                </div>
+              ) : (
               <div key={item.label} className="group relative py-2">
                 <Link
                   href={href(item.href)}
@@ -294,10 +374,15 @@ export function Header({ menuItems }: { menuItems?: HeaderNavItem[] }) {
                   </ul>
                 </div>
               </div>
+              )
             ) : (
               <Link
                 key={item.label}
                 href={href(item.href)}
+                onMouseEnter={() => {
+                  setActiveMegaLabel(null);
+                  setHoveredPreview(null);
+                }}
                 className="inline-flex items-center gap-1 py-2 transition hover:text-[#117C9B]"
               >
                 <span>{item.label}</span>
@@ -415,6 +500,153 @@ export function Header({ menuItems }: { menuItems?: HeaderNavItem[] }) {
           </a>
         </div>
       </div>
+
+      {/* Option 2: Full-Width Shopify-Driven Mega Menu Panel (Columns + Live Product Photo) */}
+      {activeMegaItem && activeMegaItem.subItems && (() => {
+        const subs = activeMegaItem.subItems;
+        const hasNestedGroups = subs.some(
+          (s) => s.subItems && s.subItems.length > 0,
+        );
+        const preview = hoveredPreview ?? {
+          label: activeMegaItem.label,
+          href: activeMegaItem.href,
+          image: activeMegaItem.image ?? subs.find((s) => s.image)?.image,
+        };
+
+        return (
+          <div className="hidden border-t border-zinc-200/80 bg-white shadow-xl lg:block">
+            <div className="mx-auto grid max-w-7xl grid-cols-12 gap-8 px-6 py-8">
+              {/* Left: Dynamic Multi-Column Menu from Shopify main-menu */}
+              <div className="col-span-9">
+                <div className="mb-4 flex items-center justify-between border-b border-zinc-100 pb-3">
+                  <Link
+                    href={href(activeMegaItem.href)}
+                    onClick={() => setActiveMegaLabel(null)}
+                    className="text-base font-bold text-[#111111] transition hover:text-[#117C9B]"
+                  >
+                    {activeMegaItem.label}
+                  </Link>
+                  <Link
+                    href={href(activeMegaItem.href)}
+                    onClick={() => setActiveMegaLabel(null)}
+                    className="text-xs font-semibold text-[#117C9B] hover:underline"
+                  >
+                    {isAr ? "عرض الكل ←" : "View all →"}
+                  </Link>
+                </div>
+
+                {hasNestedGroups ? (
+                  <div className="grid grid-cols-4 gap-x-6 gap-y-6">
+                    {subs.map((group) => (
+                      <div key={group.label}>
+                        <Link
+                          href={href(group.href)}
+                          onClick={() => setActiveMegaLabel(null)}
+                          onMouseEnter={() =>
+                            setHoveredPreview({
+                              label: group.label,
+                              href: group.href,
+                              image: group.image ?? activeMegaItem.image,
+                            })
+                          }
+                          className="block text-[13.5px] font-bold text-[#111111] transition hover:text-[#117C9B]"
+                        >
+                          {group.label}
+                        </Link>
+                        {group.subItems && group.subItems.length > 0 && (
+                          <ul className="mt-2 space-y-1.5">
+                            {group.subItems.map((nested) => (
+                              <li key={nested.label}>
+                                <Link
+                                  href={href(nested.href)}
+                                  onClick={() => setActiveMegaLabel(null)}
+                                  onMouseEnter={() =>
+                                    setHoveredPreview({
+                                      label: nested.label,
+                                      href: nested.href,
+                                      image:
+                                        nested.image ??
+                                        group.image ??
+                                        activeMegaItem.image,
+                                    })
+                                  }
+                                  className="block text-[13px] text-zinc-600 transition hover:text-[#117C9B]"
+                                >
+                                  {nested.label}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-3 gap-x-6 gap-y-2.5">
+                    {subs.map((sub) => (
+                      <Link
+                        key={sub.label}
+                        href={href(sub.href)}
+                        onClick={() => setActiveMegaLabel(null)}
+                        onMouseEnter={() =>
+                          setHoveredPreview({
+                            label: sub.label,
+                            href: sub.href,
+                            image: sub.image ?? activeMegaItem.image,
+                          })
+                        }
+                        className="group/item flex items-center gap-3 rounded-xl p-2 transition hover:bg-[#DFF6FD]/55"
+                      >
+                        {sub.image && (
+                          <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#DFF6FD] p-1.5">
+                            <img
+                              src={sub.image}
+                              alt={sub.label}
+                              className="h-full w-full object-contain transition group-hover/item:scale-105"
+                            />
+                          </span>
+                        )}
+                        <span className="text-[13.5px] font-medium text-[#222222] group-hover/item:text-[#117C9B]">
+                          {sub.label}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Right: Live Featured Product / Collection Photo Card */}
+              <div className="col-span-3 flex flex-col justify-between rounded-2xl bg-[#DFF6FD] p-5 text-center">
+                <div className="flex flex-1 items-center justify-center py-2">
+                  {preview.image ? (
+                    <img
+                      src={preview.image}
+                      alt={preview.label}
+                      className="max-h-40 w-auto object-contain transition duration-200"
+                    />
+                  ) : (
+                    <span className="text-sm font-semibold text-[#117C9B]">
+                      Mini-Merch
+                    </span>
+                  )}
+                </div>
+                <div className="mt-3">
+                  <p className="text-sm font-bold text-[#111111]">
+                    {preview.label}
+                  </p>
+                  <Link
+                    href={href(preview.href)}
+                    onClick={() => setActiveMegaLabel(null)}
+                    className="mt-3 inline-flex w-full items-center justify-center rounded-xl bg-white px-4 py-2 text-xs font-bold text-[#111111] shadow-xs transition hover:bg-[#35C5EF] hover:text-white"
+                  >
+                    {isAr ? "تسوق الآن" : "Shop Now"}
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Expandable Predictive Search Bar when Search icon is clicked */}
       {searchOpen && (

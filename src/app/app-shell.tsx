@@ -5,7 +5,11 @@ import type { ReactNode } from "react";
 import { AnnouncementBar } from "@/components/AnnouncementBar";
 import { CartDrawer } from "@/components/CartDrawer";
 import { Footer } from "@/components/Footer";
-import { Header, type HeaderNavItem } from "@/components/Header";
+import {
+  Header,
+  type HeaderMenuStyle,
+  type HeaderNavItem,
+} from "@/components/Header";
 import { cartHandlers } from "@/lib/cart-handlers";
 import { shopifyScriptsShop } from "@/lib/config";
 import { getMessages, isRtlLanguage } from "@/lib/messages";
@@ -13,30 +17,105 @@ import { getStorefrontClient } from "@/lib/storefront";
 import { Providers } from "./providers";
 
 const MAIN_MENU_QUERY = gql(`
-  query MainMenu(
+  query MainMenuAndStyle(
     $handle: String!
     $country: CountryCode
     $language: LanguageCode
   ) @inContext(country: $country, language: $language) {
+    shop {
+      headerMenuStyle: metafield(namespace: "custom", key: "header_menu_style") {
+        value
+      }
+    }
     menu(handle: $handle) {
       items {
         id
         title
         url
+        resource {
+          __typename
+          ... on Collection {
+            image {
+              url
+              altText
+            }
+          }
+          ... on Product {
+            featuredImage {
+              url
+              altText
+            }
+          }
+        }
         items {
           id
           title
           url
+          resource {
+            __typename
+            ... on Collection {
+              image {
+                url
+                altText
+              }
+            }
+            ... on Product {
+              featuredImage {
+                url
+                altText
+              }
+            }
+          }
           items {
             id
             title
             url
+            resource {
+              __typename
+              ... on Collection {
+                image {
+                  url
+                  altText
+                }
+              }
+              ... on Product {
+                featuredImage {
+                  url
+                  altText
+                }
+              }
+            }
           }
+        }
+      }
+    }
+    products(first: 20) {
+      nodes {
+        handle
+        featuredImage {
+          url
         }
       }
     }
   }
 `);
+
+const FALLBACK_IMAGES: Record<string, string> = {
+  pins: "https://mini-merch.com/cdn/shop/products/CopyofPIC14Resized_360x.png?v=1666651533",
+  "soft enamel": "https://mini-merch.com/cdn/shop/products/CopyofPIC14Resized_360x.png?v=1666651533",
+  "hard enamel": "https://mini-merch.com/cdn/shop/files/67106CD2-DD4D-45C2-82A7-B4DA673E402C_360x.png?v=1761594879",
+  acrylic: "https://mini-merch.com/cdn/shop/files/IMG-3098_360x.png?v=1761595359",
+  pvc: "https://mini-merch.com/cdn/shop/products/Pin_WBResized_360x.png?v=1665476837",
+  "die struck": "https://mini-merch.com/cdn/shop/products/die_struck_pinResized_360x.png?v=1665476553",
+  led: "https://mini-merch.com/cdn/shop/files/Untitled_design_360x.png?v=1762784221",
+  printed: "https://mini-merch.com/cdn/shop/products/Printed_Pin1_360x.png?v=1669914282",
+  patches: "https://mini-merch.com/cdn/shop/files/Recent_Projects_Patch_800x.png?v=1686664434",
+  leather: "https://mini-merch.com/cdn/shop/files/Denim_Patch_Final_370X420.jpg?v=1665500046",
+  stickers: "https://mini-merch.com/cdn/shop/files/01__2__Updated_370X420.jpg?v=1665418613",
+  keychains: "https://mini-merch.com/cdn/shop/files/Keychain_fixed.png?v=1665418613",
+  magnets: "https://mini-merch.com/cdn/shop/files/67106CD2-DD4D-45C2-82A7-B4DA673E402C_360x.png?v=1761594879",
+  more: "https://cdn.shopify.com/s/files/1/0661/6468/7082/files/3_4.png?v=1747405974",
+};
 
 function toRelativeMenuHref(rawUrl: string | null | undefined): string {
   if (!rawUrl) return "/";
@@ -54,6 +133,48 @@ function toRelativeMenuHref(rawUrl: string | null | undefined): string {
   }
 }
 
+function extractResourceImage(
+  resource:
+    | {
+        __typename?: string;
+        image?: { url: string } | null;
+        featuredImage?: { url: string } | null;
+      }
+    | null
+    | undefined,
+  href: string,
+  title: string,
+  productImageByHandle: Map<string, string>,
+): string | undefined {
+  if (resource?.featuredImage?.url) return resource.featuredImage.url;
+  if (resource?.image?.url) return resource.image.url;
+
+  // Match /products/<handle> to live Shopify product image even for HTTP menu links
+  const prodMatch = href.match(/^\/products\/([^/?#]+)/);
+  if (prodMatch) {
+    const fromStore = productImageByHandle.get(prodMatch[1]);
+    if (fromStore) return fromStore;
+  }
+
+  // Fallback by keyword so every Mega Menu panel always displays a crisp image
+  const lower = title.toLowerCase();
+  for (const [key, url] of Object.entries(FALLBACK_IMAGES)) {
+    if (lower.includes(key)) return url;
+  }
+  return undefined;
+}
+
+function resolveMenuStyle(raw: string | null | undefined): HeaderMenuStyle {
+  const normalized = (
+    raw ||
+    process.env.NEXT_PUBLIC_HEADER_MENU_STYLE ||
+    "dropdown"
+  )
+    .trim()
+    .toLowerCase();
+  return normalized === "mega" ? "mega" : "dropdown";
+}
+
 export async function AppShell({ children }: { children: ReactNode }) {
   await connection();
 
@@ -67,28 +188,67 @@ export async function AppShell({ children }: { children: ReactNode }) {
     .then(({ data }) => data);
 
   let menuItems: HeaderNavItem[] = [];
+  let defaultMenuStyle: HeaderMenuStyle = resolveMenuStyle(undefined);
+
   try {
     const { data } = await storefrontClient.graphql(MAIN_MENU_QUERY, {
       variables: { handle: "main-menu" },
     });
-    menuItems = (data?.menu?.items ?? []).map((item) => ({
-      label: item.title,
-      href: toRelativeMenuHref(item.url),
-      subItems:
-        item.items && item.items.length > 0
-          ? item.items.map((sub) => ({
-              label: sub.title,
-              href: toRelativeMenuHref(sub.url),
-              subItems:
-                sub.items && sub.items.length > 0
-                  ? sub.items.map((nested) => ({
-                      label: nested.title,
-                      href: toRelativeMenuHref(nested.url),
-                    }))
-                  : undefined,
-            }))
-          : undefined,
-    }));
+
+    defaultMenuStyle = resolveMenuStyle(data?.shop?.headerMenuStyle?.value);
+
+    const productImageByHandle = new Map<string, string>();
+    for (const p of data?.products?.nodes ?? []) {
+      if (p.featuredImage?.url) {
+        productImageByHandle.set(p.handle, p.featuredImage.url);
+      }
+    }
+
+    menuItems = (data?.menu?.items ?? []).map((item) => {
+      const itemHref = toRelativeMenuHref(item.url);
+      return {
+        label: item.title,
+        href: itemHref,
+        image: extractResourceImage(
+          item.resource,
+          itemHref,
+          item.title,
+          productImageByHandle,
+        ),
+        subItems:
+          item.items && item.items.length > 0
+            ? item.items.map((sub) => {
+                const subHref = toRelativeMenuHref(sub.url);
+                return {
+                  label: sub.title,
+                  href: subHref,
+                  image: extractResourceImage(
+                    sub.resource,
+                    subHref,
+                    sub.title,
+                    productImageByHandle,
+                  ),
+                  subItems:
+                    sub.items && sub.items.length > 0
+                      ? sub.items.map((nested) => {
+                          const nestedHref = toRelativeMenuHref(nested.url);
+                          return {
+                            label: nested.title,
+                            href: nestedHref,
+                            image: extractResourceImage(
+                              nested.resource,
+                              nestedHref,
+                              nested.title,
+                              productImageByHandle,
+                            ),
+                          };
+                        })
+                      : undefined,
+                };
+              })
+            : undefined,
+      };
+    });
   } catch {
     menuItems = [];
   }
@@ -101,7 +261,7 @@ export async function AppShell({ children }: { children: ReactNode }) {
         className="flex min-h-dvh flex-col"
       >
         <AnnouncementBar messages={messages} />
-        <Header menuItems={menuItems} />
+        <Header menuItems={menuItems} defaultMenuStyle={defaultMenuStyle} />
         <main className="flex-1">{children}</main>
         <Footer messages={messages} pathPrefix={locale.pathPrefix} />
         <CartDrawer />
