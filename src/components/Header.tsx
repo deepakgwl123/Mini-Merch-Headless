@@ -483,7 +483,7 @@ export function Header({
 
           {/* Account Icon */}
           <Link
-            href={href("/cart")}
+            href={href("/account")}
             aria-label="Account"
             className="hidden h-9 w-9 items-center justify-center rounded-full transition hover:bg-zinc-100 sm:inline-flex"
           >
