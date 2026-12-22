@@ -97,6 +97,15 @@ const MAIN_MENU_QUERY = gql(`
         }
       }
     }
+    collections(first: 100) {
+      nodes {
+        handle
+        image {
+          url
+          altText
+        }
+      }
+    }
   }
 `);
 
@@ -208,17 +217,34 @@ export async function AppShell({ children }: { children: ReactNode }) {
       }
     }
 
+    // Shopify collection images, keyed by handle (managed in Shopify Admin → Collections)
+    const collectionImageByHandle = new Map<string, string>();
+    for (const c of data?.collections?.nodes ?? []) {
+      if (c.image?.url) {
+        collectionImageByHandle.set(c.handle, c.image.url);
+      }
+    }
+
     menuItems = (data?.menu?.items ?? []).map((item) => {
       const itemHref = toRelativeMenuHref(item.url);
-      return {
-        label: item.title,
-        href: itemHref,
-        image: extractResourceImage(
+      const collectionMatch = itemHref.match(/^\/collections\/([^/?#]+)/);
+      // Top-level menu items use their linked collection's Shopify image
+      const topLevelImage =
+        (item.resource?.image?.url ??
+          item.resource?.featuredImage?.url ??
+          (collectionMatch
+            ? collectionImageByHandle.get(collectionMatch[1])
+            : undefined)) ??
+        extractResourceImage(
           item.resource,
           itemHref,
           item.title,
           productImageByHandle,
-        ),
+        );
+      return {
+        label: item.title,
+        href: itemHref,
+        image: topLevelImage,
         subItems:
           item.items && item.items.length > 0
             ? item.items.map((sub) => {
