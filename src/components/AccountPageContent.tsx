@@ -47,6 +47,7 @@ export function AccountPageContent() {
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -294,189 +295,246 @@ export function AccountPageContent() {
     );
   }
 
-  /* ── Logged-Out: Mini-Merch Sign In / Create Account / Forgot Password ── */
+  /* ── Logged-Out: Exact Live Mini-Merch Tabbed Card (LOGIN | CREATE ACCOUNT) ── */
   return (
-    <div
-      className="min-h-[78vh] bg-white py-14 sm:py-20"
-      style={{
-        backgroundImage:
-          'url("https://mini-merch.com/cdn/shop/t/66/assets/page-bg.png?v=4510288657607339231792681899")',
-        backgroundRepeat: "repeat",
-      }}
-    >
-      <div className="mx-auto max-w-md px-4">
-        <div className="rounded-[26px] bg-white p-8 shadow-[0_10px_40px_rgba(0,0,0,0.08)] sm:p-10">
-          <div className="text-center">
-            <h1 className="text-2xl font-extrabold tracking-tight text-[#111111] sm:text-3xl">
-              {mode === "login"
-                ? isAr
-                  ? "تسجيل الدخول"
-                  : "Sign In"
-                : mode === "register"
-                  ? isAr
-                    ? "إنشاء حساب"
-                    : "Create Account"
-                  : isAr
-                    ? "استعادة كلمة المرور"
-                    : "Reset Password"}
-            </h1>
-            <p className="mt-2 text-sm text-zinc-500">
-              {mode === "login"
-                ? isAr
-                  ? "سجّل الدخول لعرض طلباتك وحسابك."
-                  : "Sign in to view your Mini-Merch orders and details."
-                : mode === "register"
-                  ? isAr
-                    ? "أنشئ حساباً جديداً لتتبع طلباتك المخصصة بسهولة."
-                    : "Create an account to track your custom merch orders."
-                  : isAr
-                    ? "أدخل بريدك الإلكتروني وسنرسل لك رابط إعادة التعيين."
-                    : "Enter your email and we'll send you a reset link."}
-            </p>
+    <div className="min-h-[75vh] bg-white py-14 sm:py-20">
+      <div className="mx-auto max-w-[540px] px-4">
+        <div className="overflow-hidden border border-zinc-200/90 bg-white shadow-[0_8px_30px_rgba(0,0,0,0.06)]">
+          {/* Top Split Tabs: LOGIN | CREATE ACCOUNT */}
+          <div className="grid grid-cols-2">
+            <button
+              type="button"
+              onClick={() => {
+                setMode("login");
+                setError(null);
+                setNotice(null);
+              }}
+              className={`cursor-pointer py-4 text-center text-xs font-extrabold uppercase tracking-wider transition ${
+                mode === "login" || mode === "recover"
+                  ? "bg-white text-[#111111]"
+                  : "bg-[#EAEAEA] text-[#666666] hover:text-[#111111]"
+              }`}
+            >
+              {isAr ? "تسجيل الدخول" : "LOGIN"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode("register");
+                setError(null);
+                setNotice(null);
+              }}
+              className={`cursor-pointer py-4 text-center text-xs font-extrabold uppercase tracking-wider transition ${
+                mode === "register"
+                  ? "bg-white text-[#111111]"
+                  : "bg-[#EAEAEA] text-[#666666] hover:text-[#111111]"
+              }`}
+            >
+              {isAr ? "إنشاء حساب" : "CREATE ACCOUNT"}
+            </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="mt-7 space-y-4">
-            {mode === "register" && (
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-zinc-700">
-                    {isAr ? "الاسم الأول" : "First Name"}
-                  </label>
+          <div className="px-8 py-10 sm:px-11 sm:py-12">
+            <form onSubmit={handleSubmit} className="space-y-6">
+              {mode === "register" && (
+                <div className="grid grid-cols-2 gap-5">
                   <input
                     type="text"
                     required
+                    placeholder={isAr ? "الاسم الأول" : "First Name"}
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
-                    className="w-full rounded-xl border border-zinc-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-[#35C5EF]"
+                    className="w-full border-b border-zinc-200 bg-transparent pb-2.5 text-[15px] text-[#222222] placeholder:text-zinc-400 outline-none transition focus:border-[#111111]"
                   />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-zinc-700">
-                    {isAr ? "اسم العائلة" : "Last Name"}
-                  </label>
                   <input
                     type="text"
                     required
+                    placeholder={isAr ? "اسم العائلة" : "Last Name"}
                     value={lastName}
                     onChange={(e) => setLastName(e.target.value)}
-                    className="w-full rounded-xl border border-zinc-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-[#35C5EF]"
+                    className="w-full border-b border-zinc-200 bg-transparent pb-2.5 text-[15px] text-[#222222] placeholder:text-zinc-400 outline-none transition focus:border-[#111111]"
                   />
                 </div>
-              </div>
-            )}
+              )}
 
-            <div>
-              <label className="mb-1 block text-xs font-semibold text-zinc-700">
-                {isAr ? "البريد الإلكتروني" : "Email Address"}
-              </label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@example.com"
-                className="w-full rounded-xl border border-zinc-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-[#35C5EF]"
-              />
-            </div>
-
-            {mode !== "recover" && (
               <div>
-                <div className="mb-1 flex items-center justify-between">
-                  <label className="block text-xs font-semibold text-zinc-700">
-                    {isAr ? "كلمة المرور" : "Password"}
-                  </label>
-                  {mode === "login" && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMode("recover");
-                        setError(null);
-                        setNotice(null);
-                      }}
-                      className="cursor-pointer text-xs font-medium text-[#117C9B] hover:underline"
-                    >
-                      {isAr ? "نسيت كلمة المرور؟" : "Forgot password?"}
-                    </button>
-                  )}
-                </div>
                 <input
-                  type="password"
+                  type="email"
                   required
-                  minLength={5}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-200 px-3.5 py-2.5 text-sm outline-none transition focus:border-[#35C5EF]"
+                  placeholder={isAr ? "البريد الإلكتروني" : "Email"}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full border-b border-zinc-200 bg-transparent pb-2.5 text-[15px] text-[#222222] placeholder:text-zinc-400 outline-none transition focus:border-[#111111]"
                 />
               </div>
-            )}
 
-            {error && (
-              <p className="rounded-xl bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-600">
-                {error}
-              </p>
-            )}
-            {notice && (
-              <p className="rounded-xl bg-[#DFF6FD] px-3.5 py-2.5 text-xs font-medium text-[#117C9B]">
-                {notice}
-              </p>
-            )}
+              {mode !== "recover" && (
+                <div>
+                  <div className="flex items-center border-b border-zinc-200 transition focus-within:border-[#111111]">
+                    <input
+                      type={showPassword ? "text" : "password"}
+                      required
+                      minLength={5}
+                      placeholder={isAr ? "كلمة المرور" : "Password"}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="w-full bg-transparent pb-2.5 text-[15px] text-[#222222] placeholder:text-zinc-400 outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      className="mb-1.5 ms-3 shrink-0 cursor-pointer border-s border-zinc-200 ps-4 text-xs font-medium text-zinc-600 transition hover:text-[#111111]"
+                    >
+                      {showPassword
+                        ? isAr
+                          ? "إخفاء"
+                          : "Hide"
+                        : isAr
+                          ? "إظهار"
+                          : "Show"}
+                    </button>
+                  </div>
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="mt-2 w-full cursor-pointer rounded-xl bg-[#35C5EF] px-6 py-3 text-sm font-bold text-[#111111] transition hover:bg-[#22b3de] disabled:opacity-60"
-            >
-              {submitting
-                ? isAr
-                  ? "يرجى الانتظار..."
-                  : "Please wait..."
-                : mode === "login"
+                  {mode === "login" && (
+                    <div className="mt-2.5 text-end">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMode("recover");
+                          setError(null);
+                          setNotice(null);
+                        }}
+                        className="cursor-pointer text-xs text-zinc-500 transition hover:text-[#111111] hover:underline"
+                      >
+                        {isAr ? "نسيت كلمة المرور؟" : "Forgot your password?"}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {mode === "recover" && (
+                <div className="text-end">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMode("login");
+                      setError(null);
+                      setNotice(null);
+                    }}
+                    className="cursor-pointer text-xs text-zinc-500 transition hover:text-[#111111] hover:underline"
+                  >
+                    {isAr ? "العودة لتسجيل الدخول" : "Back to Login"}
+                  </button>
+                </div>
+              )}
+
+              {error && (
+                <p className="rounded bg-red-50 px-3 py-2 text-xs font-medium text-red-600">
+                  {error}
+                </p>
+              )}
+              {notice && (
+                <p className="rounded bg-[#DFF6FD] px-3 py-2 text-xs font-medium text-[#117C9B]">
+                  {notice}
+                </p>
+              )}
+
+              {/* Outlined Black CTA Button (exact live Mini-Merch style) */}
+              <button
+                type="submit"
+                disabled={submitting}
+                className="w-full cursor-pointer border-[1.5px] border-[#111111] bg-white px-6 py-3.5 text-xs font-extrabold uppercase tracking-wider text-[#111111] transition hover:bg-[#111111] hover:text-white disabled:opacity-60"
+              >
+                {submitting
                   ? isAr
-                    ? "تسجيل الدخول"
-                    : "Sign In"
-                  : mode === "register"
+                    ? "يرجى الانتظار..."
+                    : "PLEASE WAIT..."
+                  : mode === "login"
                     ? isAr
-                      ? "إنشاء حساب"
-                      : "Create Account"
-                    : isAr
-                      ? "إرسال رابط الاستعادة"
-                      : "Send Reset Link"}
-            </button>
-          </form>
+                      ? "تسجيل الدخول"
+                      : "SIGN IN"
+                    : mode === "register"
+                      ? isAr
+                        ? "إنشاء حساب"
+                        : "CREATE AN ACCOUNT"
+                      : isAr
+                        ? "إرسال رابط الاستعادة"
+                        : "RESET PASSWORD"}
+              </button>
+            </form>
 
-          {/* Bottom Mode Switcher */}
-          <div className="mt-6 border-t border-zinc-100 pt-5 text-center text-xs text-zinc-600">
-            {mode === "login" ? (
-              <>
-                {isAr ? "ليس لديك حساب؟ " : "Don't have an account? "}
+            {/* OR Divider */}
+            <div className="my-8 flex items-center gap-4">
+              <span className="h-px flex-1 bg-zinc-400" />
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-700">
+                {isAr ? "أو" : "OR"}
+              </span>
+              <span className="h-px flex-1 bg-zinc-400" />
+            </div>
+
+            {/* 2x2 Social Login Buttons (Google, Facebook, Twitter, LinkedIn) */}
+            <div className="grid grid-cols-2 gap-2.5">
+              {[
+                {
+                  name: "Google",
+                  bg: "bg-[#4285F4] hover:bg-[#3374e0]",
+                  icon: (
+                    <span className="text-base font-extrabold leading-none">
+                      G
+                    </span>
+                  ),
+                },
+                {
+                  name: "Facebook",
+                  bg: "bg-[#4A68AD] hover:bg-[#3e5896]",
+                  icon: (
+                    <span className="text-base font-extrabold leading-none">
+                      f
+                    </span>
+                  ),
+                },
+                {
+                  name: "Twitter",
+                  bg: "bg-[#4AA9F0] hover:bg-[#3698e3]",
+                  icon: (
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      className="h-4 w-4"
+                      aria-hidden="true"
+                    >
+                      <path d="M22.46 6c-.77.35-1.6.58-2.46.69a4.3 4.3 0 0 0 1.88-2.38 8.59 8.59 0 0 1-2.72 1.04 4.28 4.28 0 0 0-7.29 3.9A12.14 12.14 0 0 1 3.15 4.9a4.28 4.28 0 0 0 1.32 5.71 4.24 4.24 0 0 1-1.94-.54v.05a4.28 4.28 0 0 0 3.43 4.2 4.3 4.3 0 0 1-1.93.07 4.28 4.28 0 0 0 4 2.97A8.58 8.58 0 0 1 2 19.54a12.1 12.1 0 0 0 6.56 1.92c7.88 0 12.2-6.53 12.2-12.2 0-.19 0-.37-.01-.56A8.72 8.72 0 0 0 22.46 6z" />
+                    </svg>
+                  ),
+                },
+                {
+                  name: "LinkedIn",
+                  bg: "bg-[#3179B1] hover:bg-[#27689b]",
+                  icon: (
+                    <span className="text-sm font-extrabold leading-none">
+                      in
+                    </span>
+                  ),
+                },
+              ].map((social) => (
                 <button
+                  key={social.name}
                   type="button"
-                  onClick={() => {
-                    setMode("register");
-                    setError(null);
-                    setNotice(null);
-                  }}
-                  className="cursor-pointer font-bold text-[#117C9B] hover:underline"
+                  onClick={() =>
+                    setNotice(
+                      isAr
+                        ? `تسجيل الدخول عبر ${social.name} يتطلب تفعيل OAuth. يمكنك التسجيل بالبريد الإلكتروني وكلمة المرور أعلاه.`
+                        : `${social.name} social login requires OAuth keys from the client. Use Email & Password above to sign in right now.`,
+                    )
+                  }
+                  className={`flex cursor-pointer items-center justify-center gap-2.5 rounded-[4px] px-4 py-2.5 text-sm font-medium text-white transition ${social.bg}`}
                 >
-                  {isAr ? "إنشاء حساب" : "Create account"}
+                  {social.icon}
+                  <span>{social.name}</span>
                 </button>
-              </>
-            ) : (
-              <>
-                {isAr ? "لديك حساب بالفعل؟ " : "Already have an account? "}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode("login");
-                    setError(null);
-                    setNotice(null);
-                  }}
-                  className="cursor-pointer font-bold text-[#117C9B] hover:underline"
-                >
-                  {isAr ? "تسجيل الدخول" : "Sign in"}
-                </button>
-              </>
-            )}
+              ))}
+            </div>
           </div>
         </div>
       </div>
