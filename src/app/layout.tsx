@@ -1,17 +1,14 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Noto_Sans_Arabic } from "next/font/google";
+import { Noto_Sans_Arabic, Open_Sans } from "next/font/google";
 import { Suspense } from "react";
 
 import { AppShell } from "./app-shell";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+// Primary site font (matches mini-merch.com). Latin only; Arabic falls back
+// to Noto Sans Arabic below.
+const openSans = Open_Sans({
+  variable: "--font-open-sans",
   subsets: ["latin"],
 });
 
@@ -31,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${notoArabic.variable} h-full antialiased`}
+      className={`${openSans.variable} ${notoArabic.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-white text-zinc-900">
         <Suspense
