@@ -141,8 +141,17 @@ export function Header({ menuItems }: { menuItems?: HeaderNavItem[] }) {
     },
   ];
 
+  const isDefaultShopifyStub =
+    menuItems &&
+    menuItems.length > 0 &&
+    menuItems.every((m) =>
+      ["home", "catalog", "contact"].includes(m.label.trim().toLowerCase()),
+    );
+
   const navItems =
-    menuItems && menuItems.length > 0 ? menuItems : defaultNavItems;
+    menuItems && menuItems.length > 0 && !isDefaultShopifyStub
+      ? menuItems
+      : defaultNavItems;
 
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white">
@@ -159,7 +168,7 @@ export function Header({ menuItems }: { menuItems?: HeaderNavItem[] }) {
         {/* Center: Live Mini-Merch Navigation Menu with Hover Dropdowns */}
         <nav
           aria-label="Main navigation"
-          className="hidden items-center gap-6 text-sm font-medium text-[#222222] lg:flex"
+          className="hidden items-center gap-7 text-[15px] font-medium text-[#222222] lg:flex xl:gap-10"
         >
           {navItems.map((item) =>
             item.subItems && item.subItems.length > 0 ? (
