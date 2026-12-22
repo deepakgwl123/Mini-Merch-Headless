@@ -214,36 +214,47 @@ export function CartLineItem({ line }: { line: CartLineLike }) {
             </button>
           </div>
 
-          <button
-            type="submit"
-            {...register("remove")}
-            onClick={async (e) => {
-              if (linkedAddonIds.length > 0) {
-                e.preventDefault();
+          {linkedAddonIds.length > 0 ? (
+            <button
+              type="button"
+              onClick={async () => {
                 setRemovingWithAddons(true);
                 try {
-                  await fetch(`${locale.pathPrefix}/api/cart`, {
+                  const res = await fetch(`${locale.pathPrefix}/api/cart`, {
                     method: "POST",
                     headers: {
                       "content-type": "application/json",
                       accept: "application/json",
                     },
                     body: JSON.stringify({
-                      intent: "remove",
-                      lineIds: [line.id, ...linkedAddonIds],
+                      lines: [line.id, ...linkedAddonIds].map((id) => ({
+                        id,
+                        quantity: 0,
+                      })),
                     }),
                   });
-                  refresh();
+                  if (res.ok) {
+                    refresh();
+                  }
                 } finally {
                   setRemovingWithAddons(false);
                 }
-              }
-            }}
-            disabled={isPending}
-            className="text-xs font-medium text-zinc-500 transition hover:text-red-600 disabled:opacity-40"
-          >
-            {messages.cart.remove}
-          </button>
+              }}
+              disabled={isPending}
+              className="text-xs font-medium text-zinc-500 transition hover:text-red-600 disabled:opacity-40"
+            >
+              {messages.cart.remove}
+            </button>
+          ) : (
+            <button
+              type="submit"
+              {...register("remove")}
+              disabled={isPending}
+              className="text-xs font-medium text-zinc-500 transition hover:text-red-600 disabled:opacity-40"
+            >
+              {messages.cart.remove}
+            </button>
+          )}
         </form>
       </div>
     </li>
