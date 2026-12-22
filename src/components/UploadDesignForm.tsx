@@ -137,6 +137,17 @@ export function UploadDesignForm() {
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+      setUploadError(
+        isAr
+          ? "حجم الملف كبير جدًا. الحد الأقصى هو 5 ميجابايت."
+          : "File is too large. Maximum allowed size is 5 MB.",
+      );
+      e.target.value = "";
+      return;
+    }
+
     setUploading(true);
     setUploadError(null);
     try {
@@ -147,8 +158,10 @@ export function UploadDesignForm() {
         body: formData,
       });
       if (!res.ok) {
-        const text = await res.text();
-        throw new Error(text || "Upload failed");
+        const errJson = (await res.json().catch(() => null)) as {
+          error?: string;
+        } | null;
+        throw new Error(errJson?.error || "Upload failed. Please try again.");
       }
       const data = (await res.json()) as { url: string; fileName?: string };
       setUploadedFile({
