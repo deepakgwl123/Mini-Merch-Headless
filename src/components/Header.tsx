@@ -284,7 +284,7 @@ export function Header({
               menuStyle === "mega" ? (
                 <div
                   key={item.label}
-                  className="py-2"
+                  className="relative py-2"
                   onMouseEnter={() => {
                     setActiveMegaLabel(item.label);
                     setHoveredPreview({
@@ -300,12 +300,27 @@ export function Header({
                     href={href(item.href)}
                     onClick={() => setActiveMegaLabel(null)}
                     className={`inline-flex items-center gap-1 transition hover:text-[#117C9B] ${
-                      activeMegaLabel === item.label ? "text-[#117C9B]" : ""
+                      activeMegaLabel === item.label
+                        ? "font-semibold text-[#117C9B]"
+                        : ""
                     }`}
                   >
                     <span>{item.label}</span>
-                    <ChevronDown />
+                    <span
+                      className={`inline-flex transition-transform duration-200 ${
+                        activeMegaLabel === item.label ? "rotate-180 text-[#35C5EF]" : ""
+                      }`}
+                    >
+                      <ChevronDown />
+                    </span>
                   </Link>
+                  <span
+                    className={`pointer-events-none absolute inset-x-0 -bottom-[13px] h-[2.5px] rounded-full bg-[#35C5EF] transition-all duration-200 ${
+                      activeMegaLabel === item.label
+                        ? "scale-x-100 opacity-100"
+                        : "scale-x-0 opacity-0"
+                    }`}
+                  />
                 </div>
               ) : (
               <div key={item.label} className="group relative py-2">
@@ -501,7 +516,7 @@ export function Header({
         </div>
       </div>
 
-      {/* Option 2: Full-Width Shopify-Driven Mega Menu Panel (Columns + Live Product Photo) */}
+      {/* Option 2: Premium Floating Full-Width Shopify-Driven Mega Menu */}
       {activeMegaItem && activeMegaItem.subItems && (() => {
         const subs = activeMegaItem.subItems;
         const hasNestedGroups = subs.some(
@@ -514,137 +529,242 @@ export function Header({
         };
 
         return (
-          <div className="hidden border-t border-zinc-200/80 bg-white shadow-xl lg:block">
-            <div className="mx-auto grid max-w-7xl grid-cols-12 gap-8 px-6 py-8">
-              {/* Left: Dynamic Multi-Column Menu from Shopify main-menu */}
-              <div className="col-span-9">
-                <div className="mb-4 flex items-center justify-between border-b border-zinc-100 pb-3">
-                  <Link
-                    href={href(activeMegaItem.href)}
-                    onClick={() => setActiveMegaLabel(null)}
-                    className="text-base font-bold text-[#111111] transition hover:text-[#117C9B]"
-                  >
-                    {activeMegaItem.label}
-                  </Link>
-                  <Link
-                    href={href(activeMegaItem.href)}
-                    onClick={() => setActiveMegaLabel(null)}
-                    className="text-xs font-semibold text-[#117C9B] hover:underline"
-                  >
-                    {isAr ? "عرض الكل ←" : "View all →"}
-                  </Link>
-                </div>
+          <>
+            {/* Frosted backdrop overlay (no page jump!) */}
+            <div
+              className="fixed inset-x-0 bottom-0 top-[88px] z-30 hidden bg-slate-950/20 backdrop-blur-[2px] lg:block"
+              onMouseEnter={() => {
+                setActiveMegaLabel(null);
+                setHoveredPreview(null);
+              }}
+              aria-hidden="true"
+            />
 
-                {hasNestedGroups ? (
-                  <div className="grid grid-cols-4 gap-x-6 gap-y-6">
-                    {subs.map((group) => (
-                      <div key={group.label}>
-                        <Link
-                          href={href(group.href)}
-                          onClick={() => setActiveMegaLabel(null)}
-                          onMouseEnter={() =>
-                            setHoveredPreview({
-                              label: group.label,
-                              href: group.href,
-                              image: group.image ?? activeMegaItem.image,
-                            })
-                          }
-                          className="block text-[13.5px] font-bold text-[#111111] transition hover:text-[#117C9B]"
-                        >
-                          {group.label}
-                        </Link>
-                        {group.subItems && group.subItems.length > 0 && (
-                          <ul className="mt-2 space-y-1.5">
-                            {group.subItems.map((nested) => (
-                              <li key={nested.label}>
-                                <Link
-                                  href={href(nested.href)}
-                                  onClick={() => setActiveMegaLabel(null)}
-                                  onMouseEnter={() =>
-                                    setHoveredPreview({
-                                      label: nested.label,
-                                      href: nested.href,
-                                      image:
-                                        nested.image ??
-                                        group.image ??
-                                        activeMegaItem.image,
-                                    })
-                                  }
-                                  className="block text-[13px] text-zinc-600 transition hover:text-[#117C9B]"
-                                >
-                                  {nested.label}
-                                </Link>
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-3 gap-x-6 gap-y-2.5">
-                    {subs.map((sub) => (
-                      <Link
-                        key={sub.label}
-                        href={href(sub.href)}
-                        onClick={() => setActiveMegaLabel(null)}
-                        onMouseEnter={() =>
-                          setHoveredPreview({
-                            label: sub.label,
-                            href: sub.href,
-                            image: sub.image ?? activeMegaItem.image,
-                          })
-                        }
-                        className="group/item flex items-center gap-3 rounded-xl p-2 transition hover:bg-[#DFF6FD]/55"
-                      >
-                        {sub.image && (
-                          <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#DFF6FD] p-1.5">
-                            <img
-                              src={sub.image}
-                              alt={sub.label}
-                              className="h-full w-full object-contain transition group-hover/item:scale-105"
-                            />
-                          </span>
-                        )}
-                        <span className="text-[13.5px] font-medium text-[#222222] group-hover/item:text-[#117C9B]">
-                          {sub.label}
+            <div className="absolute inset-x-0 top-full z-50 hidden border-t border-zinc-200/80 bg-white shadow-[0_24px_60px_rgba(15,23,42,0.14)] lg:block">
+              <div className="mx-auto max-w-7xl px-6 pb-6 pt-7">
+                <div className="grid grid-cols-12 gap-7">
+                  {/* Left: Dynamic Shopify Menu Content */}
+                  <div className="col-span-9">
+                    {/* Top Category Header Bar */}
+                    <div className="mb-5 flex items-end justify-between border-b border-zinc-100 pb-3.5">
+                      <div>
+                        <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#117C9B]">
+                          {isAr ? "تصفح الفئة" : "Explore Collection"}
                         </span>
+                        <h3 className="mt-0.5 text-xl font-bold tracking-tight text-[#111111]">
+                          <Link
+                            href={href(activeMegaItem.href)}
+                            onClick={() => setActiveMegaLabel(null)}
+                            className="transition hover:text-[#117C9B]"
+                          >
+                            {activeMegaItem.label}
+                          </Link>
+                        </h3>
+                      </div>
+                      <Link
+                        href={href(activeMegaItem.href)}
+                        onClick={() => setActiveMegaLabel(null)}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[#EBF9FE] px-4 py-1.5 text-xs font-bold text-[#117C9B] transition hover:bg-[#35C5EF] hover:text-white"
+                      >
+                        <span>
+                          {isAr ? "عرض الكل" : `Shop All ${activeMegaItem.label}`}
+                        </span>
+                        <span aria-hidden="true">→</span>
                       </Link>
-                    ))}
+                    </div>
+
+                    {hasNestedGroups ? (
+                      /* 3-Level Studio Category Cards Grid (e.g. More) */
+                      <div className="grid grid-cols-4 gap-3.5">
+                        {subs.map((group) => (
+                          <div
+                            key={group.label}
+                            onMouseEnter={() =>
+                              setHoveredPreview({
+                                label: group.label,
+                                href: group.href,
+                                image: group.image ?? activeMegaItem.image,
+                              })
+                            }
+                            className="group/col rounded-2xl border border-zinc-100 bg-zinc-50/70 p-3.5 transition duration-150 hover:border-[#35C5EF]/60 hover:bg-[#F3FCFF] hover:shadow-xs"
+                          >
+                            <Link
+                              href={href(group.href)}
+                              onClick={() => setActiveMegaLabel(null)}
+                              className="flex items-center gap-2 text-[13.5px] font-bold text-[#111111] transition group-hover/col:text-[#117C9B]"
+                            >
+                              <span className="h-2 w-2 shrink-0 rounded-full bg-[#35C5EF]" />
+                              <span>{group.label}</span>
+                            </Link>
+                            {group.subItems && group.subItems.length > 0 ? (
+                              <ul className="mt-2.5 space-y-1 ps-4">
+                                {group.subItems.map((nested) => (
+                                  <li key={nested.label}>
+                                    <Link
+                                      href={href(nested.href)}
+                                      onClick={() => setActiveMegaLabel(null)}
+                                      onMouseEnter={() =>
+                                        setHoveredPreview({
+                                          label: nested.label,
+                                          href: nested.href,
+                                          image:
+                                            nested.image ??
+                                            group.image ??
+                                            activeMegaItem.image,
+                                        })
+                                      }
+                                      className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[12.5px] text-zinc-600 transition hover:bg-white hover:text-[#117C9B]"
+                                    >
+                                      <span>{nested.label}</span>
+                                    </Link>
+                                  </li>
+                                ))}
+                              </ul>
+                            ) : (
+                              <Link
+                                href={href(group.href)}
+                                onClick={() => setActiveMegaLabel(null)}
+                                className="mt-2 inline-flex items-center gap-1 ps-4 text-[12px] font-medium text-[#117C9B]/80 transition hover:text-[#117C9B]"
+                              >
+                                <span>{isAr ? "تصفح" : "Explore"}</span>
+                                <span aria-hidden="true">→</span>
+                              </Link>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      /* 2-Level Interactive Visual Product Cards Grid (Pins, Patches, Stickers, etc.) */
+                      <div className="grid grid-cols-4 gap-3.5">
+                        {subs.map((sub) => {
+                          const isSelected = hoveredPreview?.label === sub.label;
+                          return (
+                            <Link
+                              key={sub.label}
+                              href={href(sub.href)}
+                              onClick={() => setActiveMegaLabel(null)}
+                              onMouseEnter={() =>
+                                setHoveredPreview({
+                                  label: sub.label,
+                                  href: sub.href,
+                                  image: sub.image ?? activeMegaItem.image,
+                                })
+                              }
+                              className={`group/card flex flex-col rounded-2xl border p-3 transition duration-200 ${
+                                isSelected
+                                  ? "border-[#35C5EF] bg-[#F2FCFF] shadow-sm"
+                                  : "border-zinc-100 bg-white hover:border-[#35C5EF]/70 hover:bg-[#F5FCFF] hover:shadow-sm"
+                              }`}
+                            >
+                              <div className="flex h-24 w-full items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-[#EEFAFE] to-[#D7F4FC] p-3">
+                                {sub.image ? (
+                                  <img
+                                    src={sub.image}
+                                    alt={sub.label}
+                                    className="max-h-full max-w-full object-contain drop-shadow-xs transition duration-300 group-hover/card:scale-110"
+                                  />
+                                ) : (
+                                  <span className="text-xs font-bold text-[#117C9B]">
+                                    {sub.label}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="mt-2.5 flex items-center justify-between gap-2 px-0.5">
+                                <span className="line-clamp-1 text-[13px] font-semibold text-[#1A1A1A] transition group-hover/card:text-[#117C9B]">
+                                  {sub.label}
+                                </span>
+                                <span
+                                  aria-hidden="true"
+                                  className="text-xs font-bold text-[#35C5EF] opacity-0 transition group-hover/card:translate-x-0.5 group-hover/card:opacity-100"
+                                >
+                                  →
+                                </span>
+                              </div>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
-                )}
+
+                  {/* Right: Hero Live Spotlight Card */}
+                  <div className="relative col-span-3 flex flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-b from-[#E6F8FE] via-[#D8F4FC] to-[#C8EFFB] p-5 text-center ring-1 ring-[#35C5EF]/25">
+                    <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-white/40 blur-2xl" />
+                    <div className="relative z-10 flex justify-center">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#117C9B] shadow-2xs">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#35C5EF]" />
+                        {isAr ? "تصميم مخصص" : "Custom Made"}
+                      </span>
+                    </div>
+
+                    <div className="relative z-10 my-3 flex flex-1 items-center justify-center py-2">
+                      {preview.image ? (
+                        <img
+                          src={preview.image}
+                          alt={preview.label}
+                          className="max-h-44 w-auto object-contain drop-shadow-[0_12px_20px_rgba(17,124,155,0.22)] transition duration-300"
+                        />
+                      ) : (
+                        <span className="text-base font-bold text-[#117C9B]">
+                          Mini-Merch
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="relative z-10">
+                      <p className="text-base font-bold text-[#111111]">
+                        {preview.label}
+                      </p>
+                      <p className="mt-1 text-[11.5px] font-medium text-[#117C9B]">
+                        {isAr
+                          ? "تصميم مجاني • شحن سريع"
+                          : "Free Artwork • No Minimums"}
+                      </p>
+                      <Link
+                        href={href(preview.href)}
+                        onClick={() => setActiveMegaLabel(null)}
+                        className="mt-3.5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#111111] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#117C9B]"
+                      >
+                        <span>{isAr ? "تسوق الآن" : "Shop Now"}</span>
+                        <span aria-hidden="true">→</span>
+                      </Link>
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              {/* Right: Live Featured Product / Collection Photo Card */}
-              <div className="col-span-3 flex flex-col justify-between rounded-2xl bg-[#DFF6FD] p-5 text-center">
-                <div className="flex flex-1 items-center justify-center py-2">
-                  {preview.image ? (
-                    <img
-                      src={preview.image}
-                      alt={preview.label}
-                      className="max-h-40 w-auto object-contain transition duration-200"
-                    />
-                  ) : (
-                    <span className="text-sm font-semibold text-[#117C9B]">
-                      Mini-Merch
+              {/* Bottom Brand Trust & Instant Quote Bar */}
+              <div className="border-t border-zinc-100 bg-zinc-50/90">
+                <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-3">
+                  <div className="flex flex-wrap items-center gap-6 text-xs font-medium text-zinc-600">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="font-bold text-[#117C9B]">✓</span>
+                      {isAr ? "تصميم رقمي مجاني" : "Free Digital Artwork Proof"}
                     </span>
-                  )}
-                </div>
-                <div className="mt-3">
-                  <p className="text-sm font-bold text-[#111111]">
-                    {preview.label}
-                  </p>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="font-bold text-[#117C9B]">✓</span>
+                      {isAr ? "بدون حد أدنى للطلب" : "No Minimum Order"}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="font-bold text-[#117C9B]">✓</span>
+                      {isAr ? "جودة مضمونة 100%" : "100% Quality Guarantee"}
+                    </span>
+                  </div>
+
                   <Link
-                    href={href(preview.href)}
+                    href={href("/pages/upload-your-design")}
                     onClick={() => setActiveMegaLabel(null)}
-                    className="mt-3 inline-flex w-full items-center justify-center rounded-xl bg-white px-4 py-2 text-xs font-bold text-[#111111] shadow-xs transition hover:bg-[#35C5EF] hover:text-white"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#35C5EF] px-4 py-1.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#117C9B]"
                   >
-                    {isAr ? "تسوق الآن" : "Shop Now"}
+                    <span>
+                      {isAr ? "ارفع تصميمك واحصل على عرض سعر" : "Upload Your Design — Get a Quote"}
+                    </span>
+                    <span aria-hidden="true">→</span>
                   </Link>
                 </div>
               </div>
             </div>
-          </div>
+          </>
         );
       })()}
 

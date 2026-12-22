@@ -101,7 +101,6 @@ const MAIN_MENU_QUERY = gql(`
 `);
 
 const FALLBACK_IMAGES: Record<string, string> = {
-  pins: "https://mini-merch.com/cdn/shop/products/CopyofPIC14Resized_360x.png?v=1666651533",
   "soft enamel": "https://mini-merch.com/cdn/shop/products/CopyofPIC14Resized_360x.png?v=1666651533",
   "hard enamel": "https://mini-merch.com/cdn/shop/files/67106CD2-DD4D-45C2-82A7-B4DA673E402C_360x.png?v=1761594879",
   acrylic: "https://mini-merch.com/cdn/shop/files/IMG-3098_360x.png?v=1761595359",
@@ -109,11 +108,16 @@ const FALLBACK_IMAGES: Record<string, string> = {
   "die struck": "https://mini-merch.com/cdn/shop/products/die_struck_pinResized_360x.png?v=1665476553",
   led: "https://mini-merch.com/cdn/shop/files/Untitled_design_360x.png?v=1762784221",
   printed: "https://mini-merch.com/cdn/shop/products/Printed_Pin1_360x.png?v=1669914282",
-  patches: "https://mini-merch.com/cdn/shop/files/Recent_Projects_Patch_800x.png?v=1686664434",
   leather: "https://mini-merch.com/cdn/shop/files/Denim_Patch_Final_370X420.jpg?v=1665500046",
-  stickers: "https://mini-merch.com/cdn/shop/files/01__2__Updated_370X420.jpg?v=1665418613",
-  keychains: "https://mini-merch.com/cdn/shop/files/Keychain_fixed.png?v=1665418613",
-  magnets: "https://mini-merch.com/cdn/shop/files/67106CD2-DD4D-45C2-82A7-B4DA673E402C_360x.png?v=1761594879",
+  embroidered: "https://mini-merch.com/cdn/shop/files/Recent_Projects_Patch_800x.png?v=1686664434",
+  chenille: "https://mini-merch.com/cdn/shop/files/Recent_Projects_Patch_800x.png?v=1686664434",
+  woven: "https://mini-merch.com/cdn/shop/files/Denim_Patch_Final_370X420.jpg?v=1665500046",
+  patch: "https://mini-merch.com/cdn/shop/files/Recent_Projects_Patch_800x.png?v=1686664434",
+  sticker: "https://mini-merch.com/cdn/shop/files/01__2__Updated_370X420.jpg?v=1665418613",
+  holographic: "https://mini-merch.com/cdn/shop/files/01__2__Updated_370X420.jpg?v=1665418613",
+  keychain: "https://mini-merch.com/cdn/shop/files/Keychain_fixed.png?v=1665418613",
+  magnet: "https://mini-merch.com/cdn/shop/files/67106CD2-DD4D-45C2-82A7-B4DA673E402C_360x.png?v=1761594879",
+  pin: "https://mini-merch.com/cdn/shop/products/CopyofPIC14Resized_360x.png?v=1666651533",
   more: "https://cdn.shopify.com/s/files/1/0661/6468/7082/files/3_4.png?v=1747405974",
 };
 
