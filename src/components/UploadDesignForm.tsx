@@ -1,16 +1,82 @@
 "use client";
 
 import { useLocale } from "@shopify/hydrogen/react";
+import Link from "next/link";
 import { useRef, useState } from "react";
 
 const COUNTRY_CODES = [
   { label: "United States +1", code: "+1" },
-  { label: "Canada +1", code: "+1" },
-  { label: "United Kingdom +44", code: "+44" },
-  { label: "India +91", code: "+91" },
-  { label: "UAE +971", code: "+971" },
-  { label: "Saudi Arabia +966", code: "+966" },
+  { label: "Afghanistan +93", code: "+93" },
+  { label: "Albania +355", code: "+355" },
+  { label: "Algeria +213", code: "+213" },
+  { label: "Argentina +54", code: "+54" },
   { label: "Australia +61", code: "+61" },
+  { label: "Austria +43", code: "+43" },
+  { label: "Bahrain +973", code: "+973" },
+  { label: "Bangladesh +880", code: "+880" },
+  { label: "Belgium +32", code: "+32" },
+  { label: "Brazil +55", code: "+55" },
+  { label: "Bulgaria +359", code: "+359" },
+  { label: "Canada +1", code: "+1" },
+  { label: "Chile +56", code: "+56" },
+  { label: "China +86", code: "+86" },
+  { label: "Colombia +57", code: "+57" },
+  { label: "Croatia +385", code: "+385" },
+  { label: "Czech Republic +420", code: "+420" },
+  { label: "Denmark +45", code: "+45" },
+  { label: "Egypt +20", code: "+20" },
+  { label: "Estonia +372", code: "+372" },
+  { label: "Finland +358", code: "+358" },
+  { label: "France +33", code: "+33" },
+  { label: "Germany +49", code: "+49" },
+  { label: "Ghana +233", code: "+233" },
+  { label: "Greece +30", code: "+30" },
+  { label: "Hong Kong +852", code: "+852" },
+  { label: "Hungary +36", code: "+36" },
+  { label: "Iceland +354", code: "+354" },
+  { label: "India +91", code: "+91" },
+  { label: "Indonesia +62", code: "+62" },
+  { label: "Ireland +353", code: "+353" },
+  { label: "Israel +972", code: "+972" },
+  { label: "Italy +39", code: "+39" },
+  { label: "Japan +81", code: "+81" },
+  { label: "Jordan +962", code: "+962" },
+  { label: "Kenya +254", code: "+254" },
+  { label: "Kuwait +965", code: "+965" },
+  { label: "Lebanon +961", code: "+961" },
+  { label: "Malaysia +60", code: "+60" },
+  { label: "Mexico +52", code: "+52" },
+  { label: "Morocco +212", code: "+212" },
+  { label: "Nepal +977", code: "+977" },
+  { label: "Netherlands +31", code: "+31" },
+  { label: "New Zealand +64", code: "+64" },
+  { label: "Nigeria +234", code: "+234" },
+  { label: "Norway +47", code: "+47" },
+  { label: "Oman +968", code: "+968" },
+  { label: "Pakistan +92", code: "+92" },
+  { label: "Peru +51", code: "+51" },
+  { label: "Philippines +63", code: "+63" },
+  { label: "Poland +48", code: "+48" },
+  { label: "Portugal +351", code: "+351" },
+  { label: "Qatar +974", code: "+974" },
+  { label: "Romania +40", code: "+40" },
+  { label: "Russia +7", code: "+7" },
+  { label: "Saudi Arabia +966", code: "+966" },
+  { label: "Singapore +65", code: "+65" },
+  { label: "Slovakia +421", code: "+421" },
+  { label: "South Africa +27", code: "+27" },
+  { label: "South Korea +82", code: "+82" },
+  { label: "Spain +34", code: "+34" },
+  { label: "Sri Lanka +94", code: "+94" },
+  { label: "Sweden +46", code: "+46" },
+  { label: "Switzerland +41", code: "+41" },
+  { label: "Taiwan +886", code: "+886" },
+  { label: "Thailand +66", code: "+66" },
+  { label: "Turkey +90", code: "+90" },
+  { label: "Ukraine +380", code: "+380" },
+  { label: "United Arab Emirates +971", code: "+971" },
+  { label: "United Kingdom +44", code: "+44" },
+  { label: "Vietnam +84", code: "+84" },
 ];
 
 const PRODUCT_OPTIONS = [
@@ -125,12 +191,12 @@ export function UploadDesignForm() {
         backgroundSize: "auto",
       }}
     >
-      <div className="mx-auto max-w-5xl px-4 sm:px-6">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <h1 className="text-center text-3xl font-semibold tracking-tight text-[#111111] sm:text-4xl">
           {isAr ? "ارفع تصميمك" : "Upload Your Design"}
         </h1>
 
-        <div className="mt-10 grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
+        <div className="mt-10 grid items-start gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Left Column: Quote Form Card */}
           <div className="rounded-sm border border-zinc-300/90 bg-white p-6 shadow-xs sm:p-8 lg:col-span-6">
             {submitted ? (
@@ -416,15 +482,14 @@ export function UploadDesignForm() {
               {isAr
                 ? "إذا لم يكن لديك تصميم، سيقوم فريقنا بإنشاء بعض الخيارات لك. "
                 : "If you don't have a design, our team will create some options for you. "}
-              <button
-                type="button"
-                onClick={handleRequestFreeDesign}
-                className="cursor-pointer font-medium text-[#117C9B] underline decoration-[#117C9B]/50 underline-offset-2 transition hover:text-[#35C5EF]"
+              <Link
+                href={`${locale.pathPrefix}/pages/contact`}
+                className="font-medium text-[#117C9B] underline decoration-[#117C9B]/50 underline-offset-2 transition hover:text-[#35C5EF]"
               >
                 {isAr
                   ? "اضغط هنا لإنشاء تصميم مجاني."
                   : "Click here to create a FREE design."}
-              </button>
+              </Link>
             </p>
 
             <div className="mt-8 flex w-full justify-center">
