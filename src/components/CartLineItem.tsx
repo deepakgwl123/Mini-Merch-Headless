@@ -43,11 +43,21 @@ export function CartLineItem({ line }: { line: CartLineLike }) {
   const merchandise = line.merchandise;
   const productTitle =
     merchandise?.product?.title ?? merchandise?.title ?? "Product";
-  const isAddonLine = (line.attributes ?? []).some(
-    (a) => a.key.trim().toLowerCase() === "add-on for" && Boolean(a.value),
-  );
+  const addonForParent = (line.attributes ?? [])
+    .find((a) => a.key.trim().toLowerCase() === "add-on for")
+    ?.value?.trim();
+  const isAddonLine = Boolean(addonForParent);
 
-  // Find any linked add-on lines (e.g. "Add-on for: Soft Enamel Pin") to remove together
+  const selectedAddonsList = (
+    (line.attributes ?? []).find(
+      (a) => a.key.trim().toLowerCase() === "selected add-ons",
+    )?.value ?? ""
+  )
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+
+  // When removing a main product, find its linked add-on lines to remove together
   const linkedAddonIds = isAddonLine
     ? []
     : (allLines ?? [])
@@ -56,12 +66,86 @@ export function CartLineItem({ line }: { line: CartLineLike }) {
           const addonFor = (other.attributes ?? []).find(
             (a) => a.key.trim().toLowerCase() === "add-on for",
           )?.value;
-          return (
-            Boolean(addonFor) &&
-            addonFor!.trim().toLowerCase() === productTitle.trim().toLowerCase()
+          if (
+            !addonFor ||
+            addonFor.trim().toLowerCase() !== productTitle.trim().toLowerCase()
+          ) {
+            return false;
+          }
+          // If this parent lists Selected Add-ons, only remove matching add-ons
+          if (selectedAddonsList.length > 0) {
+            const otherTitle = (
+              other.merchandise?.product?.title ??
+              other.merchandise?.title ??
+              ""
+            )
+              .trim()
+              .toLowerCase();
+            return selectedAddonsList.includes(otherTitle);
+          }
+          // If this parent has no Selected Add-ons, only remove if no other line has the same title
+          const sameProductLines = (allLines ?? []).filter(
+            (l) =>
+              (l.merchandise?.product?.title ?? l.merchandise?.title ?? "")
+                .trim()
+                .toLowerCase() === productTitle.trim().toLowerCase(),
           );
+          return sameProductLines.length <= 1;
         })
         .map((other) => other.id);
+
+  // When removing an add-on line, find parent line(s) whose "Selected Add-ons" lists this add-on
+  const parentUpdatesForAddon = !isAddonLine
+    ? []
+    : (allLines ?? [])
+        .filter((other) => {
+          if (other.id === line.id) return false;
+          const otherTitle = (
+            other.merchandise?.product?.title ??
+            other.merchandise?.title ??
+            ""
+          )
+            .trim()
+            .toLowerCase();
+          if (otherTitle !== addonForParent!.toLowerCase()) return false;
+          const attr = (other.attributes ?? []).find(
+            (a) => a.key.trim().toLowerCase() === "selected add-ons",
+          );
+          if (!attr?.value) return false;
+          return attr.value
+            .split(",")
+            .map((s) => s.trim().toLowerCase())
+            .includes(productTitle.trim().toLowerCase());
+        })
+        .map((parent) => {
+          const updatedAttrs: Array<{ key: string; value: string }> = [];
+          for (const attr of parent.attributes ?? []) {
+            if (!attr.value) continue;
+            if (attr.key.trim().toLowerCase() === "selected add-ons") {
+              const remaining = attr.value
+                .split(",")
+                .map((s) => s.trim())
+                .filter(
+                  (s) =>
+                    s.length > 0 &&
+                    s.toLowerCase() !== productTitle.trim().toLowerCase(),
+                );
+              if (remaining.length > 0) {
+                updatedAttrs.push({
+                  key: attr.key,
+                  value: remaining.join(", "),
+                });
+              }
+            } else {
+              updatedAttrs.push({ key: attr.key, value: attr.value });
+            }
+          }
+          return {
+            id: parent.id,
+            quantity: parent.quantity,
+            attributes: updatedAttrs,
+          };
+        });
   const handle = merchandise?.product?.handle;
   const minQty = 50;
   const canDecrease = line.quantity > minQty;
@@ -214,7 +298,7 @@ export function CartLineItem({ line }: { line: CartLineLike }) {
             </button>
           </div>
 
-          {linkedAddonIds.length > 0 ? (
+          {linkedAddonIds.length > 0 || parentUpdatesForAddon.length > 0 ? (
             <button
               type="button"
               onClick={async () => {
@@ -233,6 +317,18 @@ export function CartLineItem({ line }: { line: CartLineLike }) {
                       })),
                     }),
                   });
+                  if (res.ok && parentUpdatesForAddon.length > 0) {
+                    await fetch(`${locale.pathPrefix}/api/cart`, {
+                      method: "POST",
+                      headers: {
+                        "content-type": "application/json",
+                        accept: "application/json",
+                      },
+                      body: JSON.stringify({
+                        lines: parentUpdatesForAddon,
+                      }),
+                    });
+                  }
                   if (res.ok) {
                     refresh();
                   }
