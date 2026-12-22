@@ -3,15 +3,24 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import { useCartActions } from "@/lib/cart";
+import { openCartDrawer } from "@/lib/cart-drawer";
+
 export interface CollectionCardItem {
   id: string;
   title: string;
   href: string;
   image: string;
+  gallery?: string[];
   price: number;
   compareAtPrice?: number;
   onSale?: boolean;
   description?: string;
+  sizes?: string[];
+  vendor?: string;
+  sku?: string;
+  availableForSale?: boolean;
+  defaultVariantId?: string;
 }
 
 type ViewMode = "grid" | "list";
@@ -37,6 +46,53 @@ export function CollectionProductGrid({
   const [sortBy, setSortBy] = useState<SortOption>("default");
   const [quickViewItem, setQuickViewItem] =
     useState<CollectionCardItem | null>(null);
+  const [qvImageIdx, setQvImageIdx] = useState(0);
+  const [qvSize, setQvSize] = useState('1.25"');
+  const [qvQty, setQvQty] = useState(50);
+  const [qvAdding, setQvAdding] = useState(false);
+  const { refresh } = useCartActions();
+
+  const openQuickView = (item: CollectionCardItem) => {
+    setQuickViewItem(item);
+    setQvImageIdx(0);
+    setQvSize(item.sizes?.[1] ?? item.sizes?.[0] ?? '1.25"');
+    setQvQty(50);
+  };
+
+  const handleQuickViewAddToCart = async () => {
+    if (!quickViewItem) return;
+    if (!quickViewItem.defaultVariantId) {
+      window.location.href = href(quickViewItem.href);
+      return;
+    }
+    setQvAdding(true);
+    try {
+      const res = await fetch(`${pathPrefix}/api/cart`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          accept: "application/json",
+        },
+        body: JSON.stringify({
+          intent: "add",
+          lines: [
+            {
+              merchandiseId: quickViewItem.defaultVariantId,
+              quantity: Math.max(1, qvQty),
+              attributes: [{ key: "Size", value: qvSize }],
+            },
+          ],
+        }),
+      });
+      if (res.ok) {
+        refresh();
+        setQuickViewItem(null);
+        openCartDrawer();
+      }
+    } finally {
+      setQvAdding(false);
+    }
+  };
 
   const href = (p: string) =>
     p === "/" ? pathPrefix || "/" : `${pathPrefix}${p}`;
@@ -211,7 +267,7 @@ export function CollectionProductGrid({
                 {/* Quick View Button (top-left on hover) */}
                 <button
                   type="button"
-                  onClick={() => setQuickViewItem(card)}
+                  onClick={() => openQuickView(card)}
                   aria-label={
                     isAr ? `معاينة سريعة: ${card.title}` : `Quick view ${card.title}`
                   }
@@ -332,7 +388,7 @@ export function CollectionProductGrid({
                   </Link>
                   <button
                     type="button"
-                    onClick={() => setQuickViewItem(card)}
+                    onClick={() => openQuickView(card)}
                     className="inline-flex cursor-pointer items-center justify-center rounded-xl border border-zinc-300 bg-white px-5 py-2.5 text-sm font-medium text-[#222222] transition hover:border-[#222222]"
                   >
                     {isAr ? "معاينة سريعة" : "Quick View"}
@@ -344,75 +400,238 @@ export function CollectionProductGrid({
         </div>
       )}
 
-      {/* QUICK VIEW MODAL */}
-      {quickViewItem && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]"
-          role="dialog"
-          aria-modal="true"
-          aria-label={quickViewItem.title}
-          onClick={() => setQuickViewItem(null)}
-        >
+      {/* QUICK VIEW MODAL (Matches live mini-merch.com Quick View popup) */}
+      {quickViewItem && (() => {
+        const gallery =
+          quickViewItem.gallery && quickViewItem.gallery.length > 0
+            ? quickViewItem.gallery
+            : [quickViewItem.image];
+        const activeImg = gallery[qvImageIdx] ?? quickViewItem.image;
+        const sizes = quickViewItem.sizes ?? [
+          '1"',
+          '1.25"',
+          '1.5"',
+          '2"',
+          '2.5"',
+          '3"',
+          '4"',
+          '5"',
+          '0.75"',
+        ];
+
+        return (
           <div
-            className="relative grid w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl sm:grid-cols-2"
-            onClick={(e) => e.stopPropagation()}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[1px]"
+            role="dialog"
+            aria-modal="true"
+            aria-label={quickViewItem.title}
+            onClick={() => setQuickViewItem(null)}
           >
-            <button
-              type="button"
-              onClick={() => setQuickViewItem(null)}
-              aria-label={isAr ? "إغلاق" : "Close"}
-              className="absolute end-3 top-3 z-10 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/90 text-zinc-600 shadow-xs transition hover:bg-zinc-100 hover:text-zinc-900"
+            <div
+              className="relative grid max-h-[92vh] w-full max-w-4xl overflow-y-auto bg-white p-6 shadow-2xl sm:grid-cols-12 sm:gap-8 sm:p-8"
+              onClick={(e) => e.stopPropagation()}
             >
-              ✕
-            </button>
+              {/* Top-right Close (×) */}
+              <button
+                type="button"
+                onClick={() => setQuickViewItem(null)}
+                aria-label={isAr ? "إغلاق" : "Close"}
+                className="absolute end-4 top-4 z-10 flex h-8 w-8 cursor-pointer items-center justify-center text-xl text-zinc-600 transition hover:text-zinc-950"
+              >
+                ✕
+              </button>
 
-            <div className="flex items-center justify-center bg-[#DFF6FD] p-8">
-              <img
-                src={quickViewItem.image}
-                alt={quickViewItem.title}
-                className="max-h-60 w-auto object-contain"
-              />
-            </div>
+              {/* Left Column: Ice-Blue Image Box + Thumbnails */}
+              <div className="sm:col-span-5">
+                <div className="flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-[#DFF6FD] p-6">
+                  <img
+                    src={activeImg}
+                    alt={quickViewItem.title}
+                    className="max-h-64 w-auto object-contain"
+                  />
+                </div>
 
-            <div className="flex flex-col justify-between p-6">
-              <div>
-                <h3 className="text-xl font-bold text-[#222222]">
+                {gallery.length > 1 && (
+                  <div className="mt-4 flex items-center gap-3 overflow-x-auto pb-1">
+                    {gallery.map((thumb, idx) => (
+                      <button
+                        key={`${thumb}-${idx}`}
+                        type="button"
+                        onClick={() => setQvImageIdx(idx)}
+                        className={`flex h-16 w-16 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-xl border p-1.5 transition ${
+                          idx === qvImageIdx
+                            ? "border-[#35C5EF] bg-[#DFF6FD]/40"
+                            : "border-transparent hover:border-zinc-300"
+                        }`}
+                      >
+                        <img
+                          src={thumb}
+                          alt={`${quickViewItem.title} ${idx + 1}`}
+                          className="h-full w-full object-contain"
+                        />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Right Column: Title, Description, Size Radios, Price, Qty + Add to Cart, Meta */}
+              <div className="mt-6 flex flex-col sm:col-span-7 sm:mt-0">
+                <Link
+                  href={href(quickViewItem.href)}
+                  onClick={() => setQuickViewItem(null)}
+                  className="text-2xl font-normal text-[#222222] transition hover:text-[#117C9B]"
+                >
                   {quickViewItem.title}
-                </h3>
-                <div className="mt-2 flex items-baseline gap-2">
-                  <span className="text-lg font-extrabold text-[#111111]">
+                </Link>
+
+                {quickViewItem.description && (
+                  <p className="mt-3 text-[13.5px] leading-6 text-[#444444]">
+                    {quickViewItem.description}
+                  </p>
+                )}
+
+                {/* Size Selector with circular cyan-check radios */}
+                <div className="mt-6">
+                  <p className="text-[14px] text-[#222222]">
+                    <span className="font-semibold">
+                      {isAr ? "المقاس:" : "Size:"}
+                    </span>{" "}
+                    <span>{qvSize}</span>
+                  </p>
+                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2.5">
+                    {sizes.map((size) => {
+                      const selected = size === qvSize;
+                      return (
+                        <button
+                          key={size}
+                          type="button"
+                          onClick={() => setQvSize(size)}
+                          className="inline-flex cursor-pointer items-center gap-2 text-[13px] text-[#333333]"
+                        >
+                          <span
+                            className={`flex h-4.5 w-4.5 items-center justify-center rounded-full border transition ${
+                              selected
+                                ? "border-[#35C5EF] bg-[#35C5EF] text-white"
+                                : "border-zinc-400 bg-white"
+                            }`}
+                          >
+                            {selected && (
+                              <svg
+                                viewBox="0 0 12 12"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth={2.2}
+                                className="h-2.5 w-2.5"
+                                aria-hidden="true"
+                              >
+                                <path
+                                  d="m2.5 6.2 2.2 2.2 4.8-4.8"
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                />
+                              </svg>
+                            )}
+                          </span>
+                          <span>{size}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Right-aligned Price */}
+                <div className="mt-6 flex items-baseline justify-end gap-2">
+                  <span className="text-[17px] font-medium text-[#222222]">
                     {formatMoney(quickViewItem.price)}
                   </span>
                   {quickViewItem.compareAtPrice &&
                     quickViewItem.compareAtPrice > quickViewItem.price && (
-                      <span className="text-sm text-zinc-400 line-through">
+                      <span className="text-xs text-zinc-400 line-through">
                         {formatMoney(quickViewItem.compareAtPrice)}
                       </span>
                     )}
-                  <span className="text-xs text-zinc-500">
-                    {isAr ? "/ قطعة (ابتداءً من)" : "/ pc starting"}
-                  </span>
                 </div>
-                {quickViewItem.description && (
-                  <p className="mt-3 text-sm leading-relaxed text-zinc-600">
-                    {quickViewItem.description}
-                  </p>
-                )}
-              </div>
 
-              <div className="mt-6 flex flex-col gap-2.5">
-                <Link
-                  href={href(quickViewItem.href)}
-                  onClick={() => setQuickViewItem(null)}
-                  className="inline-flex w-full items-center justify-center rounded-xl bg-[#111111] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#333333]"
-                >
-                  {isAr ? "تخصيص والطلب الآن" : "Customize & Shop Now"}
-                </Link>
+                {/* Quantity Stepper + Black Add to Cart Button */}
+                <div className="mt-4 flex flex-wrap items-center gap-4">
+                  <div className="inline-flex items-center gap-4 px-2 py-2 text-[15px] text-[#222222]">
+                    <button
+                      type="button"
+                      onClick={() => setQvQty((q) => Math.max(1, q - 1))}
+                      aria-label={isAr ? "تقليل الكمية" : "Decrease quantity"}
+                      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded text-lg text-zinc-700 hover:bg-zinc-100"
+                    >
+                      −
+                    </button>
+                    <input
+                      type="number"
+                      min={1}
+                      value={qvQty}
+                      onChange={(e) =>
+                        setQvQty(Math.max(1, Number(e.target.value) || 1))
+                      }
+                      aria-label={isAr ? "الكمية" : "Quantity"}
+                      className="w-12 bg-transparent text-center text-[15px] font-medium text-[#222222] outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setQvQty((q) => q + 1)}
+                      aria-label={isAr ? "زيادة الكمية" : "Increase quantity"}
+                      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded text-lg text-zinc-700 hover:bg-zinc-100"
+                    >
+                      +
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={qvAdding}
+                    onClick={handleQuickViewAddToCart}
+                    className="inline-flex min-w-[200px] flex-1 cursor-pointer items-center justify-center rounded-xl bg-black px-8 py-3.5 text-[15px] font-bold text-white transition hover:bg-zinc-800 disabled:opacity-60 sm:flex-initial"
+                  >
+                    {qvAdding
+                      ? isAr
+                        ? "جاري الإضافة..."
+                        : "Adding..."
+                      : isAr
+                        ? "أضف إلى السلة"
+                        : "Add to Cart"}
+                  </button>
+                </div>
+
+                {/* Metadata: Availability, Vendor, SKU */}
+                <div className="mt-7 space-y-2.5 text-[13px] text-zinc-500">
+                  <p>
+                    <span>{isAr ? "التوفر:" : "Availability:"}</span>{" "}
+                    <span className="ms-2 text-[#222222]">
+                      {quickViewItem.availableForSale === false
+                        ? isAr
+                          ? "غير متوفر"
+                          : "Out of stock"
+                        : isAr
+                          ? "متوفر"
+                          : "In stock"}
+                    </span>
+                  </p>
+                  <p>
+                    <span>{isAr ? "البائع:" : "Vendor:"}</span>{" "}
+                    <span className="ms-2 text-[#222222]">
+                      {quickViewItem.vendor ?? "miniaturemerchandise"}
+                    </span>
+                  </p>
+                  <p>
+                    <span>SKU:</span>{" "}
+                    <span className="ms-2 text-[#222222]">
+                      {quickViewItem.sku ?? "N/A"}
+                    </span>
+                  </p>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </>
   );
 }

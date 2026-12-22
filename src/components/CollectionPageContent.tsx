@@ -27,6 +27,8 @@ const COLLECTION_QUERY = gql(`
           id
           handle
           title
+          vendor
+          availableForSale
           featuredImage {
             url
             altText
@@ -37,6 +39,42 @@ const COLLECTION_QUERY = gql(`
               currencyCode
             }
           }
+          variants(first: 1) {
+            nodes {
+              id
+              sku
+            }
+          }
+        }
+      }
+    }
+    pinProduct: product(handle: "soft-enamel-pins") {
+      vendor
+      availableForSale
+      images(first: 4) {
+        nodes {
+          url
+        }
+      }
+      variants(first: 1) {
+        nodes {
+          id
+          sku
+        }
+      }
+    }
+    patchProduct: product(handle: "leather-patch") {
+      vendor
+      availableForSale
+      images(first: 4) {
+        nodes {
+          url
+        }
+      }
+      variants(first: 1) {
+        nodes {
+          id
+          sku
         }
       }
     }
@@ -411,6 +449,11 @@ export async function CollectionPageContent({ handle }: { handle: string }) {
     (p) => !p.handle.startsWith("addon-"),
   );
 
+  const pinVariant = data?.pinProduct?.variants.nodes[0];
+  const patchVariant = data?.patchProduct?.variants.nodes[0];
+  const pinGallery = (data?.pinProduct?.images.nodes ?? []).map((i) => i.url);
+  const patchGallery = (data?.patchProduct?.images.nodes ?? []).map((i) => i.url);
+
   const cards: CollectionCardItem[] =
     shopifyProducts.length > 0 && !curated
       ? shopifyProducts.map((p) => ({
@@ -419,18 +462,41 @@ export async function CollectionPageContent({ handle }: { handle: string }) {
           href: `/products/${p.handle}`,
           image: p.featuredImage?.url ?? "",
           price: Number(p.priceRange.minVariantPrice.amount) || 4.25,
+          vendor: p.vendor || "miniaturemerchandise",
+          sku: p.variants.nodes[0]?.sku || "N/A",
+          availableForSale: p.availableForSale,
+          defaultVariantId: p.variants.nodes[0]?.id,
         }))
       : curated
-        ? curated.products.map((item) => ({
-            id: item.id,
-            title: isAr ? item.titleAr : item.titleEn,
-            href: item.href,
-            image: item.image,
-            price: item.price ?? 4.25,
-            compareAtPrice: item.compareAtPrice,
-            onSale: item.onSale,
-            description: isAr ? item.descriptionAr : item.descriptionEn,
-          }))
+        ? curated.products.map((item) => {
+            const isPatch = item.href.includes("leather-patch");
+            const fallbackGallery = isPatch ? patchGallery : pinGallery;
+            const gallery = [
+              item.image,
+              ...fallbackGallery.filter((u) => u !== item.image),
+            ].slice(0, 4);
+            return {
+              id: item.id,
+              title: isAr ? item.titleAr : item.titleEn,
+              href: item.href,
+              image: item.image,
+              gallery,
+              price: item.price ?? 4.25,
+              compareAtPrice: item.compareAtPrice,
+              onSale: item.onSale,
+              description: isAr ? item.descriptionAr : item.descriptionEn,
+              vendor:
+                (isPatch
+                  ? data?.patchProduct?.vendor
+                  : data?.pinProduct?.vendor) || "miniaturemerchandise",
+              sku:
+                (isPatch ? patchVariant?.sku : pinVariant?.sku) || "N/A",
+              availableForSale: isPatch
+                ? (data?.patchProduct?.availableForSale ?? true)
+                : (data?.pinProduct?.availableForSale ?? true),
+              defaultVariantId: isPatch ? patchVariant?.id : pinVariant?.id,
+            };
+          })
         : [];
 
   return (
