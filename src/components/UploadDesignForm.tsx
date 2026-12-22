@@ -478,7 +478,7 @@ export function UploadDesignForm() {
 
           {/* Right Column: Free Design Callout + Mini-Merch Team Illustration */}
           <div className="flex flex-col items-center lg:col-span-6 lg:items-start lg:pt-2">
-            <p className="text-[16px] leading-7 text-[#222222]">
+            <p className="text-[20px] leading-8 text-[#222222] sm:text-[22px] sm:leading-9">
               {isAr
                 ? "إذا لم يكن لديك تصميم، سيقوم فريقنا بإنشاء بعض الخيارات لك. "
                 : "If you don't have a design, our team will create some options for you. "}

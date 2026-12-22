@@ -7,7 +7,8 @@ export function ContactPageContent() {
   const locale = useLocale();
   const isAr = locale.language === "AR";
 
-  const [name, setName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
@@ -20,7 +21,7 @@ export function ContactPageContent() {
 
   return (
     <div
-      className="min-h-[75vh] bg-white py-12 sm:py-16"
+      className="min-h-[80vh] bg-white py-12 sm:py-16"
       style={{
         backgroundImage:
           'url("https://mini-merch.com/cdn/shop/t/66/assets/page-bg.png?v=4510288657607339231792681899")',
@@ -28,171 +29,161 @@ export function ContactPageContent() {
       }}
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="mx-auto max-w-4xl">
-          <h1 className="text-center text-3xl font-semibold tracking-tight text-[#111111] sm:text-4xl">
-            {isAr ? "تواصل معنا" : "Contact Us"}
-          </h1>
-          <p className="mt-3 text-center text-sm text-zinc-600">
-            {isAr
-              ? "ليس لديك تصميم بعد؟ أخبرنا بفكرتك وسيساعدك فريقنا في إنشاء تصميم مجاني."
-              : "Don't have a design yet? Tell us your idea and our team will create free design options for you."}
-          </p>
+        <h1 className="text-center text-3xl font-semibold tracking-tight text-[#222222] sm:text-4xl">
+          {isAr ? "تواصل معنا" : "Get In Touch With Us"}
+        </h1>
 
-          <div className="mt-10 grid gap-8 lg:grid-cols-12">
-            {/* Contact Form */}
-            <div className="rounded-sm border border-zinc-300/90 bg-white p-6 shadow-xs sm:p-8 lg:col-span-7">
-              {submitted ? (
-                <div className="py-8 text-center">
-                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#DFF6FD] text-2xl text-[#117C9B]">
-                    ✓
-                  </div>
-                  <h2 className="mt-4 text-xl font-bold text-[#111111]">
-                    {isAr ? "تم إرسال رسالتك!" : "Message Sent!"}
-                  </h2>
-                  <p className="mt-2 text-sm text-zinc-600">
-                    {isAr
-                      ? `شكراً ${name}! سنتواصل معك قريباً عبر ${email}.`
-                      : `Thanks ${name}! Our team will get back to you shortly at ${email}.`}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSubmitted(false);
-                      setName("");
-                      setEmail("");
-                      setPhone("");
-                      setMessage("");
-                    }}
-                    className="mt-6 inline-flex cursor-pointer items-center justify-center rounded-md bg-[#35C5EF] px-6 py-2.5 text-sm font-bold text-[#111111] transition hover:bg-[#22b3de]"
-                  >
-                    {isAr ? "إرسال رسالة أخرى" : "Send Another Message"}
-                  </button>
+        <div className="mx-auto mt-12 grid max-w-5xl items-center gap-10 lg:grid-cols-12 lg:gap-12">
+          {/* Left Column: Teal Envelope Illustrations (exact live mini-merch.com/pages/contact) */}
+          <div className="relative flex flex-col items-center justify-center lg:col-span-5">
+            <img
+              src="https://mini-merch.com/cdn/shop/files/envelope-large_596x596.png?v=1664875986"
+              alt="Contact Mini-Merch"
+              className="w-64 max-w-full object-contain sm:w-80"
+            />
+            <img
+              src="https://mini-merch.com/cdn/shop/files/envelope-small_292x292.png?v=1664875991"
+              alt=""
+              aria-hidden="true"
+              className="-mt-6 ms-28 w-28 object-contain sm:w-32"
+            />
+          </div>
+
+          {/* Right Column: Soft Elevated White Card with Bottom-Border Underline Inputs */}
+          <div className="rounded-[26px] bg-white p-8 shadow-[0_10px_40px_rgba(0,0,0,0.08)] sm:p-10 lg:col-span-7">
+            {submitted ? (
+              <div className="py-10 text-center">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#DFF6FD] text-2xl text-[#117C9B]">
+                  ✓
                 </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div>
-                    <label
-                      htmlFor="contact-name"
-                      className="block text-[13px] font-medium text-[#333333]"
-                    >
-                      {isAr ? "الاسم*" : "Name*"}
-                    </label>
-                    <input
-                      id="contact-name"
-                      type="text"
-                      required
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      className="mt-1.5 w-full rounded-[3px] border border-zinc-300 bg-white px-3 py-2 text-sm text-[#111111] outline-none transition focus:border-[#35C5EF]"
-                    />
-                  </div>
+                <h2 className="mt-4 text-xl font-bold text-[#111111]">
+                  {isAr ? "تم إرسال رسالتك!" : "Message Sent!"}
+                </h2>
+                <p className="mt-2 text-sm text-zinc-600">
+                  {isAr
+                    ? `شكراً ${firstName}! سيتواصل معك فريق ميني ميرش قريباً عبر ${email}.`
+                    : `Thanks ${firstName}! Our Mini-Merch team will get back to you shortly at ${email}.`}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSubmitted(false);
+                    setFirstName("");
+                    setLastName("");
+                    setEmail("");
+                    setPhone("");
+                    setMessage("");
+                  }}
+                  className="mt-6 inline-flex cursor-pointer items-center justify-center rounded-xl bg-[#35C5EF] px-7 py-3 text-sm font-bold text-white transition hover:bg-[#22b3de]"
+                >
+                  {isAr ? "إرسال رسالة أخرى" : "Send Another Message"}
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <div>
+                  <label
+                    htmlFor="contact-first-name"
+                    className="block text-[15px] font-medium text-[#333333]"
+                  >
+                    {isAr ? "الاسم الأول" : "First Name"}{" "}
+                    <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    id="contact-first-name"
+                    type="text"
+                    required
+                    placeholder={isAr ? "الاسم" : "Name"}
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    className="mt-2 w-full border-b border-zinc-200 bg-transparent pb-2.5 text-[15px] text-[#222222] placeholder:text-zinc-400 outline-none transition focus:border-[#35C5EF]"
+                  />
+                </div>
 
-                  <div>
-                    <label
-                      htmlFor="contact-email"
-                      className="block text-[13px] font-medium text-[#333333]"
-                    >
-                      {isAr ? "البريد الإلكتروني*" : "Email*"}
-                    </label>
-                    <input
-                      id="contact-email"
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="mt-1.5 w-full rounded-[3px] border border-zinc-300 bg-white px-3 py-2 text-sm text-[#111111] outline-none transition focus:border-[#35C5EF]"
-                    />
-                  </div>
+                <div>
+                  <label
+                    htmlFor="contact-last-name"
+                    className="block text-[15px] font-medium text-[#333333]"
+                  >
+                    {isAr ? "اسم العائلة" : "Last Name"}{" "}
+                    <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    id="contact-last-name"
+                    type="text"
+                    required
+                    placeholder={isAr ? "اسم العائلة" : "Last Name"}
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    className="mt-2 w-full border-b border-zinc-200 bg-transparent pb-2.5 text-[15px] text-[#222222] placeholder:text-zinc-400 outline-none transition focus:border-[#35C5EF]"
+                  />
+                </div>
 
-                  <div>
-                    <label
-                      htmlFor="contact-phone"
-                      className="block text-[13px] font-medium text-[#333333]"
-                    >
-                      {isAr ? "رقم الهاتف" : "Phone Number"}
-                    </label>
-                    <input
-                      id="contact-phone"
-                      type="tel"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      className="mt-1.5 w-full rounded-[3px] border border-zinc-300 bg-white px-3 py-2 text-sm text-[#111111] outline-none transition focus:border-[#35C5EF]"
-                    />
-                  </div>
+                <div>
+                  <label
+                    htmlFor="contact-email"
+                    className="block text-[15px] font-medium text-[#333333]"
+                  >
+                    {isAr ? "البريد الإلكتروني" : "Email"}{" "}
+                    <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    id="contact-email"
+                    type="email"
+                    required
+                    placeholder={isAr ? "البريد الإلكتروني" : "Email"}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="mt-2 w-full border-b border-zinc-200 bg-transparent pb-2.5 text-[15px] text-[#222222] placeholder:text-zinc-400 outline-none transition focus:border-[#35C5EF]"
+                  />
+                </div>
 
-                  <div>
-                    <label
-                      htmlFor="contact-message"
-                      className="block text-[13px] font-medium text-[#333333]"
-                    >
-                      {isAr ? "تفاصيل التصميم أو الرسالة*" : "Design Idea / Message*"}
-                    </label>
-                    <textarea
-                      id="contact-message"
-                      rows={4}
-                      required
-                      value={message}
-                      onChange={(e) => setMessage(e.target.value)}
-                      className="mt-1.5 w-full rounded-[3px] border border-zinc-300 bg-white px-3 py-2 text-sm text-[#111111] outline-none transition focus:border-[#35C5EF]"
-                    />
-                  </div>
+                <div>
+                  <label
+                    htmlFor="contact-phone"
+                    className="block text-[15px] font-medium text-[#333333]"
+                  >
+                    {isAr ? "رقم الهاتف" : "Phone"}{" "}
+                    <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    id="contact-phone"
+                    type="tel"
+                    required
+                    placeholder={isAr ? "رقم الهاتف" : "Phone"}
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    className="mt-2 w-full border-b border-zinc-200 bg-transparent pb-2.5 text-[15px] text-[#222222] placeholder:text-zinc-400 outline-none transition focus:border-[#35C5EF]"
+                  />
+                </div>
 
+                <div>
+                  <label
+                    htmlFor="contact-message"
+                    className="block text-[15px] font-medium text-[#333333]"
+                  >
+                    {isAr ? "الرسالة" : "Message"}
+                  </label>
+                  <textarea
+                    id="contact-message"
+                    rows={3}
+                    placeholder={isAr ? "الرسالة" : "Message"}
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    className="mt-2 w-full resize-none border-b border-zinc-200 bg-transparent pb-2.5 text-[15px] text-[#222222] placeholder:text-zinc-400 outline-none transition focus:border-[#35C5EF]"
+                  />
+                </div>
+
+                <div className="pt-2">
                   <button
                     type="submit"
-                    className="w-full cursor-pointer rounded-md bg-[#35C5EF] px-6 py-3 text-sm font-bold text-[#111111] transition hover:bg-[#22b3de]"
+                    className="inline-flex cursor-pointer items-center justify-center rounded-xl bg-[#35C5EF] px-8 py-3.5 text-[15px] font-semibold text-white shadow-xs transition hover:bg-[#22b3de]"
                   >
-                    {isAr ? "إرسال" : "Send Message"}
+                    {isAr ? "إرسال الرسالة" : "Send Message"}
                   </button>
-                </form>
-              )}
-            </div>
-
-            {/* Direct Contact Info */}
-            <div className="flex flex-col justify-between rounded-sm border border-zinc-200 bg-white/95 p-6 shadow-xs sm:p-8 lg:col-span-5">
-              <div className="space-y-5">
-                <h2 className="text-lg font-bold text-[#111111]">
-                  {isAr ? "معلومات التواصل" : "Get in Touch"}
-                </h2>
-                <div className="space-y-3 text-sm text-[#333333]">
-                  <p>
-                    <span className="font-semibold">
-                      {isAr ? "الهاتف:" : "Phone:"}
-                    </span>{" "}
-                    <a
-                      href="tel:6146867309"
-                      className="text-[#117C9B] hover:underline"
-                    >
-                      (614) 686-7309
-                    </a>
-                  </p>
-                  <p>
-                    <span className="font-semibold">
-                      {isAr ? "البريد الإلكتروني:" : "Email:"}
-                    </span>{" "}
-                    <a
-                      href="mailto:hello@mini-merch.com"
-                      className="text-[#117C9B] hover:underline"
-                    >
-                      hello@mini-merch.com
-                    </a>
-                  </p>
-                  <p>
-                    <span className="font-semibold">
-                      {isAr ? "العنوان:" : "Address:"}
-                    </span>{" "}
-                    7156 Weddington Rd. #120 Concord, NC 28027
-                  </p>
                 </div>
-              </div>
-
-              <div className="mt-8 flex justify-center">
-                <img
-                  src="https://cdn.shopify.com/s/files/1/0661/6468/7082/files/quote-image-new.png?v=1664872483"
-                  alt="Mini-Merch Support"
-                  className="max-h-48 w-auto object-contain"
-                />
-              </div>
-            </div>
+              </form>
+            )}
           </div>
         </div>
       </div>
