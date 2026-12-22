@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 
 import { useCartActions } from "@/lib/cart";
 import { openCartDrawer } from "@/lib/cart-drawer";
+import { useWishlist } from "@/lib/wishlist";
 
 export interface CollectionCardItem {
   id: string;
@@ -51,6 +52,7 @@ export function CollectionProductGrid({
   const [qvQty, setQvQty] = useState(50);
   const [qvAdding, setQvAdding] = useState(false);
   const { refresh } = useCartActions();
+  const wishlist = useWishlist();
 
   const openQuickView = (item: CollectionCardItem) => {
     setQuickViewItem(item);
@@ -264,32 +266,87 @@ export function CollectionProductGrid({
                   </span>
                 )}
 
-                {/* Quick View Button (top-left on hover) */}
-                <button
-                  type="button"
-                  onClick={() => openQuickView(card)}
-                  aria-label={
-                    isAr ? `معاينة سريعة: ${card.title}` : `Quick view ${card.title}`
-                  }
-                  title={isAr ? "معاينة سريعة" : "Quick View"}
-                  className="absolute start-3 top-3 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#222222] opacity-0 shadow-sm transition duration-200 hover:bg-[#35C5EF] hover:text-white group-hover:opacity-100 focus:opacity-100"
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={1.8}
-                    className="h-4 w-4"
-                    aria-hidden="true"
+                {/* Quick View & Wishlist Buttons (top-left on card) */}
+                <div className="absolute start-3 top-3 z-10 flex flex-col gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openQuickView(card)}
+                    aria-label={
+                      isAr
+                        ? `معاينة سريعة: ${card.title}`
+                        : `Quick view ${card.title}`
+                    }
+                    title={isAr ? "معاينة سريعة" : "Quick View"}
+                    className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[#222222] opacity-0 shadow-sm transition duration-200 hover:bg-[#35C5EF] hover:text-white group-hover:opacity-100 focus:opacity-100"
                   >
-                    <path
-                      d="M2.25 12s3.75-7.5 9.75-7.5S21.75 12 21.75 12s-3.75 7.5-9.75 7.5S2.25 12 2.25 12Z"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                    <circle cx="12" cy="12" r="3" />
-                  </svg>
-                </button>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={1.8}
+                      className="h-4 w-4"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M2.25 12s3.75-7.5 9.75-7.5S21.75 12 21.75 12s-3.75 7.5-9.75 7.5S2.25 12 2.25 12Z"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      wishlist.toggle({
+                        id: card.id,
+                        title: card.title,
+                        href: card.href,
+                        image: card.image,
+                        price: card.price,
+                      })
+                    }
+                    aria-label={
+                      wishlist.isSaved(card.id)
+                        ? isAr
+                          ? `إزالة من المفضلة: ${card.title}`
+                          : `Remove ${card.title} from wishlist`
+                        : isAr
+                          ? `أضف إلى المفضلة: ${card.title}`
+                          : `Add ${card.title} to wishlist`
+                    }
+                    title={
+                      wishlist.isSaved(card.id)
+                        ? isAr
+                          ? "محفوظ في المفضلة"
+                          : "Saved in Wishlist"
+                        : isAr
+                          ? "أضف إلى المفضلة"
+                          : "Add to Wishlist"
+                    }
+                    className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white/95 shadow-sm transition duration-200 hover:scale-105 ${
+                      wishlist.isSaved(card.id)
+                        ? "text-red-500 opacity-100"
+                        : "text-[#222222] opacity-0 hover:text-red-500 group-hover:opacity-100 focus:opacity-100"
+                    }`}
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill={wishlist.isSaved(card.id) ? "currentColor" : "none"}
+                      stroke="currentColor"
+                      strokeWidth={1.8}
+                      className="h-4 w-4"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M12 20.5s-7-4.5-9-8.8C1.4 8.3 3.3 5 6.8 5c2 0 3.6 1 5.2 2.8C13.6 6 15.2 5 17.2 5c3.5 0 5.4 3.3 3.8 6.7-2 4.3-9 8.8-9 8.8Z"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </button>
+                </div>
 
                 {/* Larger Centered Product Image */}
                 <Link

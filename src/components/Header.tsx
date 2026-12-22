@@ -8,6 +8,7 @@ import { useState } from "react";
 import { useCart } from "@/lib/cart";
 import { CART_DRAWER_ID, openCartDrawer } from "@/lib/cart-drawer";
 import { getMessages, isRtlLanguage } from "@/lib/messages";
+import { useWishlist } from "@/lib/wishlist";
 import { PredictiveSearch } from "./PredictiveSearch";
 
 function ChevronDown() {
@@ -38,6 +39,7 @@ export function Header({ menuItems }: { menuItems?: HeaderNavItem[] }) {
   const rtl = isRtlLanguage(locale.language);
   const isAr = locale.language === "AR";
   const totalQuantity = useCart((state) => state.data.totalQuantity);
+  const { count: wishlistCount } = useWishlist();
   const [searchOpen, setSearchOpen] = useState(false);
 
   const prefix = locale.pathPrefix;
@@ -232,14 +234,16 @@ export function Header({ menuItems }: { menuItems?: HeaderNavItem[] }) {
 
           {/* Wishlist Icon */}
           <Link
-            href={href("/products/soft-enamel-pins")}
-            aria-label="Wishlist"
-            className="hidden h-9 w-9 items-center justify-center rounded-full transition hover:bg-zinc-100 sm:inline-flex"
+            href={href("/wishlist")}
+            aria-label={
+              wishlistCount > 0 ? `Wishlist (${wishlistCount})` : "Wishlist"
+            }
+            className="relative hidden h-9 w-9 items-center justify-center rounded-full transition hover:bg-zinc-100 sm:inline-flex"
           >
             <svg
               viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
+              fill={wishlistCount > 0 ? "#ef4444" : "none"}
+              stroke={wishlistCount > 0 ? "#ef4444" : "currentColor"}
               strokeWidth={1.8}
               className="h-5 w-5"
               aria-hidden="true"
@@ -249,6 +253,11 @@ export function Header({ menuItems }: { menuItems?: HeaderNavItem[] }) {
                 strokeLinejoin="round"
               />
             </svg>
+            {wishlistCount > 0 && (
+              <span className="absolute -end-0.5 -top-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-[#35C5EF] px-1 text-[10px] font-bold text-white">
+                {wishlistCount}
+              </span>
+            )}
           </Link>
 
           {/* Cart Icon with Superscript Badge -> opens <dialog#cart-drawer> */}
