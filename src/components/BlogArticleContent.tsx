@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 
 import {
   MINI_MERCH_BLOG_POSTS,
-  MINI_MERCH_BLOG_TAGS,
   type BlogArticleItem,
 } from "@/lib/mini-merch-blogs";
 import { getStorefrontClient } from "@/lib/storefront";
@@ -40,6 +39,27 @@ const BLOG_ARTICLE_QUERY = gql(`
   }
 `);
 
+const SIDEBAR_CATEGORIES = [
+  { label: "Stickers", href: "/collections/stickers" },
+  { label: "Pins", href: "/collections/pins" },
+  { label: "Patches", href: "/collections/patches" },
+  { label: "Keychains", href: "/collections/keychains" },
+  { label: "Magnets", href: "/collections/magnets" },
+];
+
+const POPULAR_TAGS = [
+  "Apparel",
+  "Clog Charms",
+  "croc charms",
+  "custom acrylic keychain",
+  "custom acrylic magnet",
+  "custom acrylic pin",
+  "custom acrylic pins",
+  "Custom enamel jewelry",
+  "Custom gloss stickers",
+  "custom hard enamel jewelry",
+];
+
 export async function BlogArticleContent({
   blogHandle,
   articleHandle,
@@ -58,9 +78,11 @@ export async function BlogArticleContent({
   });
 
   const shopifyArticle = data?.blog?.articleByHandle;
-  const fallbackArticle = MINI_MERCH_BLOG_POSTS.find(
+  const fallbackIndex = MINI_MERCH_BLOG_POSTS.findIndex(
     (p) => p.handle === articleHandle,
   );
+  const fallbackArticle =
+    fallbackIndex >= 0 ? MINI_MERCH_BLOG_POSTS[fallbackIndex] : null;
 
   const article: BlogArticleItem | null = shopifyArticle
     ? {
@@ -75,14 +97,19 @@ export async function BlogArticleContent({
         imageAlt: shopifyArticle.image?.altText || shopifyArticle.title,
         tags: shopifyArticle.tags ?? [],
       }
-    : (fallbackArticle ?? null);
+    : fallbackArticle;
 
   if (!article) {
     notFound();
   }
 
-  const blogTitle = data?.blog?.title || "News";
-  const recentArticles = MINI_MERCH_BLOG_POSTS;
+  const recentArticles = MINI_MERCH_BLOG_POSTS.slice(0, 4);
+  const olderPost =
+    fallbackIndex >= 0 && fallbackIndex < MINI_MERCH_BLOG_POSTS.length - 1
+      ? MINI_MERCH_BLOG_POSTS[fallbackIndex + 1]
+      : null;
+  const newerPost =
+    fallbackIndex > 0 ? MINI_MERCH_BLOG_POSTS[fallbackIndex - 1] : null;
 
   const formatDate = (iso: string) =>
     new Date(iso).toLocaleDateString(isAr ? "ar-US" : "en-US", {
@@ -91,30 +118,15 @@ export async function BlogArticleContent({
       day: "2-digit",
     });
 
+  const displayTags =
+    article.tags.length > 0 ? article.tags : POPULAR_TAGS.slice(0, 8);
+
   return (
     <div className="min-h-[75vh] bg-white py-10 sm:py-14">
       <div className="mx-auto max-w-[1220px] px-4 sm:px-6">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-          {/* LEFT MAIN ARTICLE COLUMN */}
+          {/* LEFT MAIN ARTICLE COLUMN — matches live mini-merch.com detail page */}
           <article className="lg:col-span-8">
-            <nav
-              aria-label="Breadcrumb"
-              className="mb-6 flex flex-wrap items-center gap-2 text-xs text-zinc-500"
-            >
-              <Link href={href("/")} className="hover:text-[#117C9B]">
-                {isAr ? "الرئيسية" : "Home"}
-              </Link>
-              <span>/</span>
-              <Link
-                href={href(`/blogs/${blogHandle}`)}
-                className="hover:text-[#117C9B]"
-              >
-                {blogTitle}
-              </Link>
-              <span>/</span>
-              <span className="truncate text-zinc-800">{article.title}</span>
-            </nav>
-
             {article.imageUrl && (
               <div className="mb-6 overflow-hidden bg-zinc-100">
                 <img
@@ -125,11 +137,11 @@ export async function BlogArticleContent({
               </div>
             )}
 
-            <h1 className="text-2xl font-bold leading-tight text-[#222222] sm:text-3xl">
+            <h1 className="text-xl font-bold uppercase leading-snug tracking-tight text-[#222222] sm:text-2xl">
               {article.title}
             </h1>
 
-            <p className="mt-2.5 text-xs text-zinc-500">
+            <p className="mt-2 text-xs text-zinc-500">
               {article.author ? (
                 <>
                   {isAr ? "بواسطة" : "By"}{" "}
@@ -140,35 +152,130 @@ export async function BlogArticleContent({
             </p>
 
             <div
-              className="mt-7 space-y-4 text-[15px] leading-[1.8] text-[#444444] [&_a]:font-semibold [&_a]:text-[#117C9B] [&_a]:underline [&_h2]:mt-7 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-[#111111] [&_h3]:mt-5 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-[#111111] [&_img]:my-5 [&_li]:ms-5 [&_li]:list-disc [&_p]:mb-3 [&_strong]:font-semibold [&_strong]:text-[#111111]"
+              className="mt-6 space-y-4 text-[14.5px] leading-[1.8] text-[#444444] [&_a]:font-semibold [&_a]:text-[#117C9B] [&_a]:underline [&_h2]:mt-6 [&_h2]:text-[15px] [&_h2]:font-bold [&_h2]:text-[#222222] [&_h3]:mt-5 [&_h3]:text-[14.5px] [&_h3]:font-bold [&_h3]:text-[#222222] [&_img]:my-5 [&_li]:ms-5 [&_li]:list-disc [&_p]:mb-3 [&_strong]:font-semibold [&_strong]:text-[#222222]"
               dangerouslySetInnerHTML={{ __html: article.contentHtml }}
             />
 
-            {article.tags.length > 0 && (
-              <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-zinc-100 pt-6">
-                {article.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="rounded bg-zinc-100 px-2.5 py-1 text-xs text-zinc-600"
+            {/* Tags row */}
+            <div className="mt-10 border-t border-zinc-200 pt-5 text-xs leading-relaxed text-zinc-500">
+              <span className="font-bold text-[#222222]">
+                {isAr ? "الوسوم:" : "Tags:"}{" "}
+              </span>
+              {displayTags.map((tag, idx) => (
+                <span key={tag}>
+                  <Link
+                    href={href(
+                      `/blogs/${blogHandle}?tag=${encodeURIComponent(tag)}`,
+                    )}
+                    className="text-zinc-500 transition hover:text-[#117C9B]"
                   >
                     {tag}
-                  </span>
-                ))}
-              </div>
-            )}
+                  </Link>
+                  {idx < displayTags.length - 1 ? " , " : ""}
+                </span>
+              ))}
+            </div>
 
-            <div className="mt-8 border-t border-zinc-100 pt-6">
-              <Link
-                href={href(`/blogs/${blogHandle}`)}
-                className="inline-block rounded border border-zinc-300 bg-white px-5 py-2 text-xs font-semibold text-[#222222] transition hover:border-[#111111] hover:bg-[#111111] hover:text-white"
+            {/* SHARE row */}
+            <div className="mt-3 flex items-center gap-4 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+              <span>{isAr ? "مشاركة:" : "SHARE:"}</span>
+              <a
+                href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(article.title)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Share on Twitter"
+                className="text-zinc-500 transition hover:text-[#111111]"
               >
-                ← {isAr ? `العودة إلى ${blogTitle}` : `Back to ${blogTitle}`}
-              </Link>
+                𝕏
+              </a>
+              <a
+                href="https://www.facebook.com/sharer/sharer.php"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Share on Facebook"
+                className="text-zinc-500 transition hover:text-[#111111]"
+              >
+                f
+              </a>
+              <a
+                href="https://pinterest.com/pin/create/button/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Share on Pinterest"
+                className="text-zinc-500 transition hover:text-[#111111]"
+              >
+                P
+              </a>
+            </div>
+
+            {/* Older / Newer Post buttons */}
+            <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+              {olderPost ? (
+                <Link
+                  href={href(`/blogs/${blogHandle}/${olderPost.handle}`)}
+                  className="inline-block rounded bg-zinc-100 px-4 py-2 text-xs font-semibold text-[#333333] transition hover:bg-zinc-200"
+                >
+                  ← {isAr ? "المقال الأقدم" : "Older Post"}
+                </Link>
+              ) : (
+                <Link
+                  href={href(`/blogs/${blogHandle}`)}
+                  className="inline-block rounded bg-zinc-100 px-4 py-2 text-xs font-semibold text-[#333333] transition hover:bg-zinc-200"
+                >
+                  ← {isAr ? "كل المقالات" : "All Posts"}
+                </Link>
+              )}
+
+              {newerPost && (
+                <Link
+                  href={href(`/blogs/${blogHandle}/${newerPost.handle}`)}
+                  className="inline-block rounded bg-zinc-100 px-4 py-2 text-xs font-semibold text-[#333333] transition hover:bg-zinc-200"
+                >
+                  {isAr ? "المقال الأحدث" : "Newer Post"} →
+                </Link>
+              )}
             </div>
           </article>
 
-          {/* RIGHT SIDEBAR — matches live mini-merch.com blog sidebar */}
-          <aside className="space-y-9 lg:col-span-4 lg:border-s lg:border-zinc-100 lg:ps-8">
+          {/* RIGHT SIDEBAR — Mini-Merch Blogs, Search, Recent Articles, Categories, Popular Tags */}
+          <aside className="space-y-8 lg:col-span-4 lg:border-s lg:border-zinc-100 lg:ps-8">
+            {/* Mini-Merch Blogs + Search */}
+            <div>
+              <h2 className="mb-3 text-sm font-bold text-[#111111]">
+                {isAr ? "مدونة ميني ميرش" : "Mini-Merch Blogs"}
+              </h2>
+              <form
+                action={href(`/blogs/${blogHandle}`)}
+                method="GET"
+                className="relative"
+              >
+                <input
+                  type="search"
+                  name="q"
+                  placeholder={isAr ? "ابحث في المدونة" : "Search our blogs"}
+                  className="w-full rounded border border-zinc-200 bg-white py-2.5 pe-10 ps-3.5 text-sm text-zinc-800 placeholder:text-zinc-400 focus:border-[#35C5EF] focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  aria-label="Search blogs"
+                  className="absolute end-3 top-1/2 -translate-y-1/2 text-zinc-600 hover:text-[#111111]"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    className="h-4 w-4"
+                  >
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                </button>
+              </form>
+            </div>
+
+            {/* Recent Articles */}
             <div>
               <h3 className="border-b border-zinc-200 pb-2 text-sm font-bold text-[#111111]">
                 {isAr ? "أحدث المقالات" : "Recent Articles"}
@@ -194,15 +301,38 @@ export async function BlogArticleContent({
               </ul>
             </div>
 
+            {/* Categories */}
             <div>
               <h3 className="border-b border-zinc-200 pb-2 text-sm font-bold text-[#111111]">
-                {isAr ? "وسوم المقالات" : "Articles Tags"}
+                {isAr ? "التصنيفات" : "Categories"}
+              </h3>
+              <ul className="mt-3 divide-y divide-zinc-100 text-[13px] text-zinc-600">
+                {SIDEBAR_CATEGORIES.map((cat) => (
+                  <li key={cat.label}>
+                    <Link
+                      href={href(cat.href)}
+                      className="flex items-center justify-between py-2.5 transition hover:text-[#117C9B]"
+                    >
+                      <span>{cat.label}</span>
+                      <span className="text-xs text-zinc-400">›</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Popular Tags */}
+            <div>
+              <h3 className="border-b border-zinc-200 pb-2 text-sm font-bold text-[#111111]">
+                {isAr ? "الوسوم الشائعة" : "Popular Tags"}
               </h3>
               <div className="mt-3 flex flex-wrap gap-2">
-                {MINI_MERCH_BLOG_TAGS.map((tag) => (
+                {POPULAR_TAGS.map((tag) => (
                   <Link
                     key={tag}
-                    href={href(`/blogs/${blogHandle}`)}
+                    href={href(
+                      `/blogs/${blogHandle}?tag=${encodeURIComponent(tag)}`,
+                    )}
                     className="rounded bg-zinc-100 px-2.5 py-1 text-[12px] text-zinc-600 transition hover:bg-zinc-200 hover:text-zinc-900"
                   >
                     {tag}

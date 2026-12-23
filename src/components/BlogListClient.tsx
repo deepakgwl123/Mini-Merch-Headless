@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
 
 import type { BlogArticleItem } from "@/lib/mini-merch-blogs";
 
@@ -22,9 +23,19 @@ export function BlogListClient({
   prefix: string;
   isAr: boolean;
 }) {
-  const [search, setSearch] = useState("");
-  const [activeTag, setActiveTag] = useState<string | null>(null);
+  const searchParams = useSearchParams();
+  const [search, setSearch] = useState(() => searchParams.get("q") ?? "");
+  const [activeTag, setActiveTag] = useState<string | null>(
+    () => searchParams.get("tag"),
+  );
   const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    const q = searchParams.get("q");
+    const t = searchParams.get("tag");
+    if (q !== null) setSearch(q);
+    if (t !== null) setActiveTag(t);
+  }, [searchParams]);
 
   const href = (p: string) => (p === "/" ? prefix || "/" : `${prefix}${p}`);
 
