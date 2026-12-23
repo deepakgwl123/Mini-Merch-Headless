@@ -89,7 +89,7 @@ export function ProductInfoTabs({
         )}
 
         {activeTab === "shipping" && (
-          <div className="max-h-[380px] max-w-4xl space-y-6 overflow-y-auto pe-2 text-[16px] leading-[1.85] text-zinc-700">
+          <div className="max-h-[380px] w-full space-y-6 overflow-y-auto pe-2 text-[16px] leading-[1.85] text-zinc-700">
             <div className="space-y-3">
               <h4 className="text-lg font-bold text-[#222222]">
                 {isAr ? "الشحن" : "Shipping"}
