@@ -77,6 +77,37 @@ function safeParseJson<T>(raw: string | null | undefined, fallback: T): T {
   }
 }
 
+type PackedQuantityBreaks = {
+  tiers?: QuantityBreakTier[];
+  variants?: Record<string, QuantityBreakTier[]>;
+};
+
+// custom.quantity_breaks is either the legacy tier array or { tiers, variants }
+// where variants maps each Shopify variant GID to its size-specific ITORIS tiers.
+function resolveQuantityBreaks(
+  rawProductTiers: string | null | undefined,
+  rawLegacyVariantTiers: string | null | undefined,
+): {
+  quantityBreaks: QuantityBreakTier[];
+  variantQuantityBreaks: Record<string, QuantityBreakTier[]>;
+} {
+  const parsed = safeParseJson<unknown>(rawProductTiers, []);
+  const packed: PackedQuantityBreaks = Array.isArray(parsed)
+    ? { tiers: parsed as QuantityBreakTier[] }
+    : (parsed as PackedQuantityBreaks);
+  const legacyVariants = safeParseJson<Record<string, QuantityBreakTier[]>>(
+    rawLegacyVariantTiers,
+    {},
+  );
+  return {
+    quantityBreaks: packed.tiers ?? [],
+    variantQuantityBreaks:
+      packed.variants && Object.keys(packed.variants).length > 0
+        ? packed.variants
+        : legacyVariants,
+  };
+}
+
 export async function ProductPageContent({
   handle,
   searchParams,
@@ -118,13 +149,9 @@ export async function ProductPageContent({
         values: o.optionValues.map((v) => v.name),
       })),
     variants: rawProduct.variants.nodes,
-    quantityBreaks: safeParseJson<QuantityBreakTier[]>(
+    ...resolveQuantityBreaks(
       rawProduct.quantityBreaks?.value,
-      [],
-    ),
-    variantQuantityBreaks: safeParseJson<Record<string, QuantityBreakTier[]>>(
       rawProduct.variantQuantityBreaks?.value,
-      {},
     ),
     addons: safeParseJson<ProductAddonDTO[]>(rawProduct.addons?.value, []),
   };
@@ -143,11 +170,24 @@ export async function ProductPageContent({
       v.selectedOptions.every((opt) => searchParams[opt.name] === opt.value),
     );
 
-  if (!initialVariant && handle === "soft-enamel-pins") {
+  // Live Mini-Merch pins open on Size 1.5" (+ default plating); mirror that
+  const LIVE_PIN_DEFAULT_PLATING: Record<string, string | null> = {
+    "soft-enamel-pins": "Black",
+    "hard-enamel-pins": "Black",
+    "acrylic-pin": null,
+    "pvc-pin": null,
+    "die-struck-pin": "Antique Silver",
+    "led-enamel-pins": "Black",
+    "printed-pin": "Black",
+  };
+
+  if (!initialVariant && handle in LIVE_PIN_DEFAULT_PLATING) {
+    const plating = LIVE_PIN_DEFAULT_PLATING[handle];
     initialVariant = product.variants.find(
       (v) =>
         v.selectedOptions.some((o) => o.name === "Size" && o.value === '1.5"') &&
-        v.selectedOptions.some((o) => o.name === "Plating" && o.value === "Black"),
+        (plating === null ||
+          v.selectedOptions.some((o) => o.name === "Plating" && o.value === plating)),
     );
   } else if (!initialVariant && handle === "leather-patch") {
     initialVariant = product.variants.find(
