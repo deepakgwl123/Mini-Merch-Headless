@@ -1,11 +1,7 @@
 import { gql } from "@shopify/hydrogen";
 
 import { BlogListClient } from "@/components/BlogListClient";
-import {
-  MINI_MERCH_BLOG_POSTS,
-  MINI_MERCH_BLOG_TAGS,
-  type BlogArticleItem,
-} from "@/lib/mini-merch-blogs";
+import { isDummyBlogArticle, type BlogArticleItem } from "@/lib/blog";
 import { getStorefrontClient } from "@/lib/storefront";
 
 const BLOG_LIST_QUERY = gql(`
@@ -41,8 +37,6 @@ const BLOG_LIST_QUERY = gql(`
   }
 `);
 
-const DUMMY_PATTERNS = /^(first blog post|what is lorem ipsum|test blog|testing)/i;
-
 export async function BlogListContent({ handle }: { handle: string }) {
   const storefront = await getStorefrontClient();
   const locale = storefront.locale;
@@ -54,10 +48,8 @@ export async function BlogListContent({ handle }: { handle: string }) {
   });
 
   const blog = data?.blog;
-  const shopifyNodes = blog?.articles?.nodes ?? [];
-
-  const realShopifyArticles: BlogArticleItem[] = shopifyNodes
-    .filter((a) => !DUMMY_PATTERNS.test(a.title.trim()))
+  const articles: BlogArticleItem[] = (blog?.articles?.nodes ?? [])
+    .filter((a) => !isDummyBlogArticle(a.title))
     .map((a) => ({
       id: a.id,
       handle: a.handle,
@@ -71,22 +63,7 @@ export async function BlogListContent({ handle }: { handle: string }) {
       tags: a.tags ?? [],
     }));
 
-  // For the `news` blog, always include the exact Mini-Merch articles if the dev store only has dummy/test posts
-  const articles =
-    handle === "news" && realShopifyArticles.length === 0
-      ? MINI_MERCH_BLOG_POSTS
-      : handle === "news"
-        ? [
-            ...realShopifyArticles,
-            ...MINI_MERCH_BLOG_POSTS.filter(
-              (m) => !realShopifyArticles.some((s) => s.handle === m.handle),
-            ),
-          ]
-        : realShopifyArticles;
-
-  const tagSet = new Set<string>(
-    handle === "news" ? MINI_MERCH_BLOG_TAGS : [],
-  );
+  const tagSet = new Set<string>();
   for (const a of articles) {
     for (const t of a.tags) tagSet.add(t);
   }

@@ -2,10 +2,7 @@ import { gql } from "@shopify/hydrogen";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import {
-  MINI_MERCH_BLOG_POSTS,
-  type BlogArticleItem,
-} from "@/lib/mini-merch-blogs";
+import { isDummyBlogArticle, type BlogArticleItem } from "@/lib/blog";
 import { getStorefrontClient } from "@/lib/storefront";
 
 const BLOG_ARTICLE_QUERY = gql(`
@@ -19,6 +16,14 @@ const BLOG_ARTICLE_QUERY = gql(`
       id
       handle
       title
+      articles(first: 24, sortKey: PUBLISHED_AT, reverse: true) {
+        nodes {
+          id
+          handle
+          title
+          publishedAt
+        }
+      }
       articleByHandle(handle: $articleHandle) {
         id
         handle
@@ -78,38 +83,32 @@ export async function BlogArticleContent({
   });
 
   const shopifyArticle = data?.blog?.articleByHandle;
-  const fallbackIndex = MINI_MERCH_BLOG_POSTS.findIndex(
-    (p) => p.handle === articleHandle,
-  );
-  const fallbackArticle =
-    fallbackIndex >= 0 ? MINI_MERCH_BLOG_POSTS[fallbackIndex] : null;
 
-  const article: BlogArticleItem | null = shopifyArticle
-    ? {
-        id: shopifyArticle.id,
-        handle: shopifyArticle.handle,
-        title: shopifyArticle.title,
-        author: shopifyArticle.authorV2?.name || "Mini-Merch",
-        publishedAt: shopifyArticle.publishedAt,
-        excerpt: shopifyArticle.excerpt || "",
-        contentHtml: shopifyArticle.contentHtml || "",
-        imageUrl: shopifyArticle.image?.url || "",
-        imageAlt: shopifyArticle.image?.altText || shopifyArticle.title,
-        tags: shopifyArticle.tags ?? [],
-      }
-    : fallbackArticle;
-
-  if (!article) {
+  if (!shopifyArticle || isDummyBlogArticle(shopifyArticle.title)) {
     notFound();
   }
 
-  const recentArticles = MINI_MERCH_BLOG_POSTS.slice(0, 4);
-  const olderPost =
-    fallbackIndex >= 0 && fallbackIndex < MINI_MERCH_BLOG_POSTS.length - 1
-      ? MINI_MERCH_BLOG_POSTS[fallbackIndex + 1]
-      : null;
-  const newerPost =
-    fallbackIndex > 0 ? MINI_MERCH_BLOG_POSTS[fallbackIndex - 1] : null;
+  const article: BlogArticleItem = {
+    id: shopifyArticle.id,
+    handle: shopifyArticle.handle,
+    title: shopifyArticle.title,
+    author: shopifyArticle.authorV2?.name || "Mini-Merch",
+    publishedAt: shopifyArticle.publishedAt,
+    excerpt: shopifyArticle.excerpt || "",
+    contentHtml: shopifyArticle.contentHtml || "",
+    imageUrl: shopifyArticle.image?.url || "",
+    imageAlt: shopifyArticle.image?.altText || shopifyArticle.title,
+    tags: shopifyArticle.tags ?? [],
+  };
+
+  // Same ordering as the blog list (newest first), dummy posts excluded
+  const sortedArticles = (data?.blog?.articles?.nodes ?? []).filter(
+    (a) => !isDummyBlogArticle(a.title),
+  );
+  const currentIndex = sortedArticles.findIndex((a) => a.handle === article.handle);
+  const recentArticles = sortedArticles.slice(0, 4);
+  const olderPost = currentIndex >= 0 ? (sortedArticles[currentIndex + 1] ?? null) : null;
+  const newerPost = currentIndex > 0 ? sortedArticles[currentIndex - 1] : null;
 
   const formatDate = (iso: string) =>
     new Date(iso).toLocaleDateString(isAr ? "ar-US" : "en-US", {

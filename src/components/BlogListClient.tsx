@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
-import type { BlogArticleItem } from "@/lib/mini-merch-blogs";
+import type { BlogArticleItem } from "@/lib/blog";
 
 const PAGE_SIZE = 6;
 
