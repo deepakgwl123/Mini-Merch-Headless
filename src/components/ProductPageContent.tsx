@@ -183,10 +183,13 @@ export async function ProductPageContent({
 
   if (!initialVariant && handle in LIVE_PIN_DEFAULT_PLATING) {
     const plating = LIVE_PIN_DEFAULT_PLATING[handle];
+    // Plating is only a real variant option on some pins; ignore it otherwise
+    const hasPlatingOption = product.options.some((o) => o.name === "Plating");
     initialVariant = product.variants.find(
       (v) =>
         v.selectedOptions.some((o) => o.name === "Size" && o.value === '1.5"') &&
         (plating === null ||
+          !hasPlatingOption ||
           v.selectedOptions.some((o) => o.name === "Plating" && o.value === plating)),
     );
   } else if (!initialVariant && handle === "leather-patch") {
