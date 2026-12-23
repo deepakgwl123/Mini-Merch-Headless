@@ -66,7 +66,7 @@ export function ClientReviewsSlider({
     setStartIndex((prev) => (prev + 1) % total);
 
   return (
-    <section className={compact ? "bg-white py-6" : "bg-white py-16"}>
+    <section className={compact ? "bg-transparent py-6" : "bg-white py-16"}>
       <div className={compact ? "mx-auto" : "mx-auto max-w-7xl px-6"}>
         <h2 className="text-center text-3xl font-bold tracking-tight text-[#222222] sm:text-4xl">
           {title}
