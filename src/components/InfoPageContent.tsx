@@ -57,7 +57,7 @@ export async function InfoPageContent({ handle }: { handle: string }) {
         backgroundPosition: "top center",
       }}
     >
-      <div className="mx-auto max-w-[1140px] px-4 sm:px-6">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
         {/* Centered Cyan-to-Ocean-Blue Gradient Card — matches live mini-merch.com/pages/privacy-policy */}
         <div className="bg-gradient-to-br from-[#47C7F4] via-[#2799C7] to-[#1D7CA6] px-7 py-10 shadow-[0_12px_36px_rgba(17,124,155,0.18)] sm:px-14 sm:py-14">
           <h1 className="text-3xl font-extrabold tracking-tight text-[#111111] sm:text-[42px]">
