@@ -8,9 +8,11 @@ import { getMessages, type Messages } from "@/lib/messages";
 export function Footer({
   messages: propMessages,
   pathPrefix: propPrefix,
+  usefulLinks,
 }: {
   messages?: Messages;
   pathPrefix?: string;
+  usefulLinks?: { label: string; href: string }[];
 } = {}) {
   const locale = useLocale();
   const isAr = locale.language === "AR";
@@ -136,47 +138,48 @@ export function Footer({
           </ul>
         </div>
 
-        {/* Col 3: Useful Links */}
+        {/* Col 3: Useful Links — Shopify Footer Menu driven with Mini-Merch defaults */}
         <div>
           <h3 className="text-sm font-bold text-[#222222]">
             {isAr ? "روابط مفيدة" : "Useful Links"}
           </h3>
           <ul className="mt-3 space-y-2 text-xs text-zinc-600">
-            <li>
-              <Link href={href("/")} className="hover:text-[#117C9B]">
-                {isAr ? "المدونة" : "Blog"}
-              </Link>
-            </li>
-            <li>
-              <Link href={href("/")} className="hover:text-[#117C9B]">
-                {isAr ? "سياسة الخصوصية" : "Privacy Policy"}
-              </Link>
-            </li>
-            <li>
-              <Link href={href("/")} className="hover:text-[#117C9B]">
-                {isAr ? "الشحن والإرجاع" : "Shipping + Returns"}
-              </Link>
-            </li>
-            <li>
-              <Link href={href("/")} className="hover:text-[#117C9B]">
-                {isAr ? "سياسة الاسترداد" : "Return & Refund Policy"}
-              </Link>
-            </li>
-            <li>
-              <Link href={href("/")} className="hover:text-[#117C9B]">
-                {isAr ? "الشروط والأحكام" : "Terms & Conditions"}
-              </Link>
-            </li>
-            <li>
-              <Link href={href("/")} className="hover:text-[#117C9B]">
-                {isAr ? "اتصل بنا" : "Contact Us"}
-              </Link>
-            </li>
-            <li>
-              <Link href={href("/")} className="hover:text-[#117C9B]">
-                {isAr ? "الأسئلة الشائعة" : "FAQs"}
-              </Link>
-            </li>
+            {(usefulLinks && usefulLinks.length > 0
+              ? usefulLinks
+              : [
+                  { label: isAr ? "المدونة" : "Blog", href: "/blogs/news" },
+                  {
+                    label: isAr ? "سياسة الخصوصية" : "Privacy Policy",
+                    href: "/pages/privacy-policy",
+                  },
+                  {
+                    label: isAr ? "الشحن والإرجاع" : "Shipping + Returns",
+                    href: "/pages/shipping-returns",
+                  },
+                  {
+                    label: isAr ? "سياسة الاسترداد" : "Return & Refund Policy",
+                    href: "/pages/return-refund-policy",
+                  },
+                  {
+                    label: isAr ? "الشروط والأحكام" : "Terms & Conditions",
+                    href: "/pages/terms-conditions",
+                  },
+                  {
+                    label: isAr ? "اتصل بنا" : "Contact Us",
+                    href: "/pages/contact",
+                  },
+                  {
+                    label: isAr ? "الأسئلة الشائعة" : "FAQs",
+                    href: "/pages/faqs",
+                  },
+                ]
+            ).map((item) => (
+              <li key={`${item.label}-${item.href}`}>
+                <Link href={href(item.href)} className="hover:text-[#117C9B]">
+                  {item.label}
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
 

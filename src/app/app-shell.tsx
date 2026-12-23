@@ -37,6 +37,13 @@ const MAIN_MENU_QUERY = gql(`
         value
       }
     }
+    footerMenu: menu(handle: "footer") {
+      items {
+        id
+        title
+        url
+      }
+    }
     menu(handle: $handle) {
       title
       items {
@@ -327,6 +334,17 @@ export async function AppShell({ children }: { children: ReactNode }) {
     menuItems = [];
   }
 
+  let usefulLinks: { label: string; href: string }[] = [];
+  const rawFooterItems = menuRes?.data?.footerMenu?.items ?? [];
+  if (rawFooterItems.length > 0) {
+    usefulLinks = rawFooterItems
+      .filter((item) => item?.title && item?.url)
+      .map((item) => ({
+        label: item.title,
+        href: toRelativePath(item.url),
+      }));
+  }
+
   return (
     <Providers locale={locale} shop={shopifyScriptsShop} cartData={cartData}>
       <div
@@ -337,7 +355,11 @@ export async function AppShell({ children }: { children: ReactNode }) {
         <AnnouncementBar messages={messages} />
         <Header menuItems={menuItems} defaultMenuStyle={defaultMenuStyle} />
         <main className="flex-1">{children}</main>
-        <Footer messages={messages} pathPrefix={locale.pathPrefix} />
+        <Footer
+          messages={messages}
+          pathPrefix={locale.pathPrefix}
+          usefulLinks={usefulLinks}
+        />
         <CartDrawer />
       </div>
     </Providers>
