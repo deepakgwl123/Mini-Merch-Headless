@@ -13,6 +13,28 @@ import type { cartHandlers } from "@/lib/cart-handlers";
 import { isRtlLanguage } from "@/lib/messages";
 import { routeTemplates } from "@/lib/route-templates";
 
+// Guard against Next.js 16 Turbopack dev-mode negative-timestamp TypeError on `[Prefetch]` performance.measure calls
+if (
+  process.env.NODE_ENV === "development" &&
+  typeof window !== "undefined" &&
+  typeof window.performance?.measure === "function"
+) {
+  const origMeasure = window.performance.measure.bind(window.performance);
+  window.performance.measure = ((...args: Parameters<Performance["measure"]>) => {
+    try {
+      return origMeasure(...args);
+    } catch (err) {
+      if (
+        err instanceof TypeError &&
+        String(err.message).includes("cannot have a negative time stamp")
+      ) {
+        return undefined as unknown as PerformanceMeasure;
+      }
+      throw err;
+    }
+  }) as Performance["measure"];
+}
+
 type CartData = Awaited<ReturnType<typeof cartHandlers.get>>["data"];
 
 export function Providers({
