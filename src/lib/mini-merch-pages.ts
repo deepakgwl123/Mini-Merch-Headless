@@ -12,20 +12,22 @@ export const MINI_MERCH_PAGES: Record<string, MiniMerchPageData> = {
     title: "Privacy Policy",
     titleAr: "سياسة الخصوصية",
     bodyHtml: `
-      <p>Mini-Merch ("we," "our," or "us") respects your privacy and is committed to protecting the personal information you share with us when you visit our website, request a custom quote, or place an order.</p>
-      <h2>Information We Collect</h2>
-      <p>When you place an order, upload artwork, or submit a contact or quote form, we may collect your name, email address, phone number, shipping and billing addresses, payment details (processed securely via Shopify Payments / PayPal / Shop Pay), and uploaded design files.</p>
-      <h2>How We Use Your Information</h2>
-      <ul>
-        <li>To process, manufacture, and ship your custom merchandise orders.</li>
-        <li>To send digital artwork proofs, production updates, and tracking numbers.</li>
-        <li>To respond to customer service inquiries and custom quote requests.</li>
-        <li>To prevent fraud and improve our storefront experience.</li>
-      </ul>
-      <h2>Data Sharing & Security</h2>
-      <p>We never sell your personal data. We share information only with trusted fulfillment, payment, and shipping partners required to complete your order. All transactions are encrypted via industry-standard SSL/TLS.</p>
-      <h2>Contact Us</h2>
-      <p>For privacy questions or data deletion requests, contact us at <strong>7156 Weddington Rd. #120, Concord, NC 28027</strong> or call <strong>(614) 686-7309</strong>.</p>
+      <p>This Privacy Policy governs how Mini Merch collects, uses, maintains, and discloses user information of the website - http://mini-merch.com/. This privacy policy applies to the entire website and all products and services offered by Mini Merch.</p>
+      <h4>Web Browser Cookies</h4>
+      <p>If you leave a comment on our site you may opt-in to saving your name, email address, and website in cookies. These are for your convenience so that you do not have to fill in your details again when you leave another comment. These cookies will last for one year. If you visit our login page, we will set a temporary cookie to determine if your browser accepts cookies. This cookie contains no personal data and is discarded when you close your browser.</p>
+      <p>When you log in, we will also set up several cookies to save your login information and your screen display choices. Login cookies last for two days, and screen options cookies last for a year. If you select “Remember Me”, your login will persist for two weeks. If you log out of your account, the login cookies will be removed. If you edit or publish an article, an additional cookie will be saved in your browser. This cookie includes no personal data and simply indicates the post ID of the article you just edited. It expires after 1 day.</p>
+      <h4>Embedded content from other websites</h4>
+      <p>Articles on this site may include embedded content (e.g. videos, images, articles, etc.). Embedded content from other websites behaves in the same way as if the visitor has visited the other website. These websites may collect data about you, use cookies, embed additional third-party tracking, and monitor your interaction with that embedded content, including tracking your interaction with the embedded content if you have an account and are logged in to that website.</p>
+      <p>If you request a password reset, your IP address will be included in the reset email.</p>
+      <h4>Analytics</h4>
+      <h4>How long do we retain your data</h4>
+      <p>For users that register on our website (if any), we also store the personal information they provide in their user profiles. All users can see, edit, or delete their personal information at any time (except they cannot change their username). Website administrators can also see and edit that information.</p>
+      <h4>What rights do you have over your data</h4>
+      <p>If you have an account on this site, you can request to receive an exported file of the personal data we hold about you, including any data you have provided to us. You can also request that we erase any personal data we hold about you. This does not include any data we are obliged to keep for administrative, legal, or security purposes.</p>
+      <h4>Changes to this privacy policy</h4>
+      <p>Made by Mini Merch, has the discretion to alter or update this privacy policy at any time. All changes made will be updated at the bottom of this page. Users are requested to frequently check this page for any changes to stay updated. By acknowledging and agreeing to the privacy policy, you take responsibility to review this privacy policy periodically and become aware of alterations.</p>
+      <h4>Your acceptance of these terms</h4>
+      <p>By using this website, you indicate your acceptance of this policy. If you do not agree to this policy, please do not use our website. Your continued use of the website - http://mini-merch.com/ following the posting of changes to this policy will be deemed your acceptance of any alteration.</p>
     `,
   },
   "shipping-returns": {
@@ -84,33 +86,29 @@ export const MINI_MERCH_PAGES: Record<string, MiniMerchPageData> = {
   },
   faqs: {
     handle: "faqs",
-    title: "Frequently Asked Questions",
+    title: "FAQs",
     titleAr: "الأسئلة الشائعة",
     bodyHtml: "",
     faqs: [
       {
-        q: "What is the minimum order quantity (MOQ)?",
-        a: "Most custom stickers and magnets start at just 50 pieces, while custom enamel pins, patches, keychains, and PVC charms typically start at 50–100 pieces depending on the style.",
+        q: "Do you accept returns?",
+        a: "Mini Merch does not accept returns on custom merchandise. However, if you have a concern about your order, please send us an email and we’ll make it right.",
       },
       {
-        q: "Do I get to see a proof before production starts?",
-        a: "Yes! Every custom order includes a free digital artwork proof with exact dimensions, plating/material details, and Pantone color callouts. Nothing goes into production until you approve it.",
+        q: "How long does it take to ship my order?",
+        a: "Your order shipment and delivery vary based on the product ordered. On average, custom products ship in 3-4 weeks. Rush shipping options are available.",
       },
       {
-        q: "What file formats do you accept for artwork?",
-        a: "Vector files (.AI, .EPS, .SVG, .PDF) are ideal, but high-resolution .PNG or .JPG files (300 DPI+) also work great. Our art team will help prep your file for production.",
+        q: "Can I cancel my order?",
+        a: "Mini-Merch does not accept cancellations for orders. If you want to change the design or layout of your custom order, please send us an email or give us a call.",
       },
       {
-        q: "How long does production and shipping take?",
-        a: "Custom vinyl stickers ship in 5–7 business days after proof approval. Custom enamel pins, embroidered/PVC/leather patches, keychains, and shoe charms typically take 12–16 business days.",
+        q: "What’s your refund policy?",
+        a: "Refund shall be made under the following conditions: • You didn’t receive the order, or the product is damaged. • The quality of the product being delivered is not up to the mark. Mini-Merch will inquire about the defect, and if it is found to be true you will receive a full refund, or the product will be replaced. Please note that you can only request a refund if you witness a service failure. Our customer support will evaluate if your order qualifies for a refund.",
       },
       {
-        q: "Do you offer free shipping?",
-        a: "Yes! Use code FREE_SHIPPING at checkout for free standard shipping within the USA on qualifying orders.",
-      },
-      {
-        q: "Can I add custom backings, packaging, or special finishes?",
-        a: "Absolutely! You can customize rubber clutches, magnet backs, deluxe clutches, glitter enamel, glow-in-the-dark, epoxy domes, and custom backing cards directly on the product page or via our Upload Your Design quote form.",
+        q: "How can Mini-Merch be contacted?",
+        a: "Please call (614) 686-7309 or email us at hello@mini-merch.com",
       },
     ],
   },
