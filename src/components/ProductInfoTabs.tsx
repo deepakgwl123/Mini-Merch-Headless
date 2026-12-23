@@ -67,7 +67,7 @@ export function ProductInfoTabs({
               role="tab"
               aria-selected={isActive}
               onClick={() => setActiveTab(tab.id)}
-              className={`-mb-px pb-3 text-sm font-semibold transition ${
+              className={`-mb-px pb-3 text-[15px] font-semibold transition ${
                 isActive
                   ? "border-b-2 border-[#117C9B] text-[#117C9B]"
                   : "text-zinc-600 hover:text-[#222222]"
@@ -83,15 +83,15 @@ export function ProductInfoTabs({
       <div className="pt-6 text-start">
         {activeTab === "description" && (
           <div
-            className="prose prose-sm max-w-none space-y-3 leading-relaxed text-zinc-700 [&_a]:font-semibold [&_a]:text-[#117C9B] [&_a]:underline [&_ol]:mt-2 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:ps-5 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:ps-5"
+            className="prose prose-base max-w-none space-y-4 text-[16px] leading-[1.85] text-zinc-700 [&_a]:font-semibold [&_a]:text-[#117C9B] [&_a]:underline [&_ol]:mt-2 [&_ol]:list-decimal [&_ol]:space-y-2.5 [&_ol]:ps-5 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:ps-5"
             dangerouslySetInnerHTML={{ __html: resolvedDescriptionHtml }}
           />
         )}
 
         {activeTab === "shipping" && (
-          <div className="max-w-4xl space-y-5 text-sm leading-[1.8] text-zinc-700">
+          <div className="max-w-4xl space-y-6 text-[16px] leading-[1.85] text-zinc-700">
             <div className="space-y-3">
-              <h4 className="text-base font-bold text-[#222222]">
+              <h4 className="text-lg font-bold text-[#222222]">
                 {isAr ? "الشحن" : "Shipping"}
               </h4>
               <p>
@@ -127,7 +127,7 @@ export function ProductInfoTabs({
             </div>
 
             <div className="space-y-3">
-              <h4 className="text-base font-bold text-[#222222]">
+              <h4 className="text-lg font-bold text-[#222222]">
                 {isAr ? "سياسة الإرجاع" : "Returns Policy"}
               </h4>
               <p>
