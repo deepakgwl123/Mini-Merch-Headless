@@ -236,6 +236,7 @@ export async function AppShell({ children }: { children: ReactNode }) {
     .then(({ data }) => data);
 
   let menuItems: HeaderNavItem[] = [];
+  let usefulLinks: { label: string; href: string }[] = [];
   let defaultMenuStyle: HeaderMenuStyle = resolveMenuStyle(undefined);
 
   try {
@@ -330,19 +331,17 @@ export async function AppShell({ children }: { children: ReactNode }) {
             : undefined,
       };
     });
+    const rawFooterItems = data?.footerMenu?.items ?? [];
+    if (rawFooterItems.length > 0) {
+      usefulLinks = rawFooterItems
+        .filter((item) => item?.title && item?.url)
+        .map((item) => ({
+          label: item.title,
+          href: toRelativeMenuHref(item.url),
+        }));
+    }
   } catch {
     menuItems = [];
-  }
-
-  let usefulLinks: { label: string; href: string }[] = [];
-  const rawFooterItems = menuRes?.data?.footerMenu?.items ?? [];
-  if (rawFooterItems.length > 0) {
-    usefulLinks = rawFooterItems
-      .filter((item) => item?.title && item?.url)
-      .map((item) => ({
-        label: item.title,
-        href: toRelativePath(item.url),
-      }));
   }
 
   return (
