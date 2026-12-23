@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 
 import { ClientReviewsSlider } from "./ClientReviewsSlider";
@@ -90,38 +89,61 @@ export function ProductInfoTabs({
         )}
 
         {activeTab === "shipping" && (
-          <div className="max-w-3xl space-y-4 text-sm leading-relaxed text-zinc-700">
-            <div>
-              <h4 className="mb-1.5 text-base font-bold text-[#222222]">
+          <div className="max-w-4xl space-y-5 text-sm leading-[1.8] text-zinc-700">
+            <div className="space-y-3">
+              <h4 className="text-base font-bold text-[#222222]">
                 {isAr ? "الشحن" : "Shipping"}
               </h4>
               <p>
-                {isAr
-                  ? "مدة تجهيز الملصقات من 1 إلى 2 أسبوع. مدة تجهيز المنتجات المعدنية والباتشات من 3 إلى 4 أسابيع."
-                  : "Turnaround time on stickers is 1-2 weeks. Turnaround time on metal products and patches is 3-4 weeks."}
+                {isAr ? (
+                  <>
+                    مدة تجهيز الملصقات من 1 إلى 2 أسبوع.
+                    <br />
+                    مدة تجهيز المنتجات المعدنية والباتشات من 3 إلى 4 أسابيع.
+                  </>
+                ) : (
+                  <>
+                    Turnaround time on stickers is 1-2 weeks.
+                    <br />
+                    Turnaround time on metal products and patches is 3-4 weeks.
+                  </>
+                )}
               </p>
-              <p className="mt-2">
+              <p>
                 {isAr
-                  ? "عند تقديم الطلب، سنقدر مواعيد الشحن والتسليم بناءً على توفر المنتجات وخيارات الشحن المختارة."
+                  ? "يمكننا الشحن إلى أي عنوان تقريباً في العالم. يرجى ملاحظة أن هناك قيوداً على بعض المنتجات، ولا يمكن شحن بعض المنتجات إلى وجهات دولية."
+                  : "We can ship to virtually any address in the world. Note that there are restrictions on some products, and some products cannot be shipped to international destinations."}
+              </p>
+              <p>
+                {isAr
+                  ? "عند تقديم الطلب، سنقدر مواعيد الشحن والتسليم لك بناءً على توفر العناصر الخاصة بك وخيارات الشحن التي تختارها. بناءً على شركة الشحن التي تختارها، قد تظهر تقديرات تاريخ الشحن في صفحة عروض أسعار الشحن."
                   : "When you place an order, we will estimate shipping and delivery dates for you based on the availability of your items and the shipping options you choose. Depending on the shipping provider you choose, shipping date estimates may appear on the shipping quotes page."}
               </p>
+              <p>
+                {isAr
+                  ? "يرجى أيضاً ملاحظة أن أسعار الشحن للعديد من العناصر التي نبيعها تعتمد على الوزن. يمكن العثور على وزن أي عنصر في صفحة تفاصيله. لتعكس سياسات شركات الشحن التي نستخدمها، سيتم تقريب جميع الأوزان إلى الرطل الكامل التالي."
+                  : "Please also note that the shipping rates for many items we sell are weight-based. The weight of any such item can be found on its detail page. To reflect the policies of the shipping companies we use, all weights will be rounded up to the next full pound."}
+              </p>
             </div>
-            <div>
-              <h4 className="mb-1.5 text-base font-bold text-[#222222]">
-                {isAr ? "الإرجاع" : "Returns"}
+
+            <div className="space-y-3">
+              <h4 className="text-base font-bold text-[#222222]">
+                {isAr ? "سياسة الإرجاع" : "Returns Policy"}
               </h4>
               <p>
                 {isAr
-                  ? "توفر ميني ميرش خيار إرجاع لمدة 30 يوماً. في حال استلام منتج تالف أو غير مطابق للطلب، سنتحمل المسؤولية الكاملة."
-                  : "Mini-Merch offers you a 30 day no-questions-asked return option. In case you received damaged merch, wrong or not as described with your order, we will take full responsibility, and we will resolve it in the most convenient way for you."}
+                  ? "يمكنك إرجاع معظم العناصر الجديدة غير المفتوحة خلال 30 يوماً من التسليم لاسترداد كامل المبلغ. سندفع أيضاً تكاليف شحن الإرجاع إذا كان الإرجاع ناتجاً عن خطأ منا (تلقيت عنصراً غير صحيح أو معيباً، إلخ)."
+                  : "You may return most new, unopened items within 30 days of delivery for a full refund. We'll also pay the return shipping costs if the return is a result of our error (you received an incorrect or defective item, etc.)."}
               </p>
-              <p className="mt-2">
-                <Link
-                  href="/pages/returns"
-                  className="font-semibold text-[#117C9B] underline"
-                >
-                  {isAr ? "اقرأ سياسة الإرجاع الكاملة" : "View full Returns Policy"}
-                </Link>
+              <p>
+                {isAr
+                  ? "يجب أن تتوقع استلام المبلغ المسترد خلال أربعة أسابيع من تسليم الطرد لشركة شحن الإرجاع، ومع ذلك ستستلم المبلغ بشكل أسرع في كثير من الحالات. تشمل هذه الفترة وقت النقل لاستلام الإرجاع (5 إلى 10 أيام عمل)، ووقت معالجة الإرجاع لدينا (3 إلى 5 أيام عمل)، ووقت البنك لمعالجة طلب الاسترداد (5 إلى 10 أيام عمل)."
+                  : "You should expect to receive your refund within four weeks of giving your package to the return shipper, however, in many cases you will receive a refund more quickly. This time period includes the transit time for us to receive your return from the shipper (5 to 10 business days), the time it takes us to process your return once we receive it (3 to 5 business days), and the time it takes your bank to process our refund request (5 to 10 business days)."}
+              </p>
+              <p>
+                {isAr
+                  ? "إذا كنت بحاجة إلى إرجاع عنصر، قم ببساطة بتسجيل الدخول إلى حسابك وعرض الطلب باستخدام رابط 'Complete Orders' ضمن قائمة حسابي ثم انقر على زر Return Item(s). سنخطرك عبر البريد الإلكتروني باسترداد أموالك بمجرد استلام ومعالجة العنصر المرتجع."
+                  : "If you need to return an item, simply login to your account, view the order using the 'Complete Orders' link under the My Account menu and click the Return Item(s) button. We'll notify you via e-mail of your refund once we've received and processed the returned item."}
               </p>
             </div>
           </div>
