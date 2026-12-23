@@ -55,6 +55,12 @@ const PRODUCT_DETAIL_QUERY = gql(`
       quantityBreaks: metafield(namespace: "custom", key: "quantity_breaks") {
         value
       }
+      variantQuantityBreaks: metafield(
+        namespace: "custom"
+        key: "quantity_breaks_by_variant"
+      ) {
+        value
+      }
       addons: metafield(namespace: "custom", key: "addons") {
         value
       }
@@ -115,6 +121,10 @@ export async function ProductPageContent({
     quantityBreaks: safeParseJson<QuantityBreakTier[]>(
       rawProduct.quantityBreaks?.value,
       [],
+    ),
+    variantQuantityBreaks: safeParseJson<Record<string, QuantityBreakTier[]>>(
+      rawProduct.variantQuantityBreaks?.value,
+      {},
     ),
     addons: safeParseJson<ProductAddonDTO[]>(rawProduct.addons?.value, []),
   };

@@ -47,6 +47,7 @@ export interface ProductDetailDTO {
   options: ProductOptionDTO[];
   variants: ProductVariantDTO[];
   quantityBreaks: QuantityBreakTier[];
+  variantQuantityBreaks?: Record<string, QuantityBreakTier[]>;
   addons: ProductAddonDTO[];
 }
 
@@ -140,20 +141,25 @@ export function ProductConfigurator({
 
   const baseUnitPrice = Number(selectedVariant?.price.amount ?? 0);
 
+  // Tiers are per-size on live Mini-Merch (ITORIS); fall back to product-level tiers
+  const activeBreaks = useMemo<QuantityBreakTier[]>(
+    () =>
+      (selectedVariant &&
+        product.variantQuantityBreaks?.[selectedVariant.id]) ||
+      product.quantityBreaks,
+    [product.variantQuantityBreaks, product.quantityBreaks, selectedVariant],
+  );
+
   // Active quantity break tier
   const activeTier = useMemo(() => {
-    const sorted = [...product.quantityBreaks].sort(
-      (a, b) => b.minQty - a.minQty,
-    );
+    const sorted = [...activeBreaks].sort((a, b) => b.minQty - a.minQty);
     return (
-      sorted.find((t) => quantity >= t.minQty) ??
-      product.quantityBreaks[0] ??
-      null
+      sorted.find((t) => quantity >= t.minQty) ?? activeBreaks[0] ?? null
     );
-  }, [product.quantityBreaks, quantity]);
+  }, [activeBreaks, quantity]);
 
   const firstTierUnitPrice =
-    product.quantityBreaks[0]?.unitPrice ?? baseUnitPrice;
+    activeBreaks[0]?.unitPrice ?? baseUnitPrice;
   const discountPercent = activeTier?.discountPercent ?? 0;
   const discountedUnitPrice =
     activeTier?.unitPrice !== undefined
@@ -548,7 +554,7 @@ export function ProductConfigurator({
             {messages.pdp.quantityBreaks}
           </h2>
 
-          {product.quantityBreaks.length > 0 && (
+          {activeBreaks.length > 0 && (
             <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xs">
               <table className="w-full text-start text-sm">
                 <thead className="border-b border-zinc-200 text-xs font-bold text-[#222222]">
@@ -566,7 +572,7 @@ export function ProductConfigurator({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-200/70">
-                  {product.quantityBreaks.map((tier) => {
+                  {activeBreaks.map((tier) => {
                     const isSelected = activeTier?.minQty === tier.minQty;
                     const tierUnitPrice =
                       tier.unitPrice !== undefined
