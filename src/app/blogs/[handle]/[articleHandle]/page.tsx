@@ -1,0 +1,22 @@
+import { Suspense } from "react";
+
+import { BlogArticleContent } from "@/components/BlogArticleContent";
+
+export default async function BlogArticlePage({
+  params,
+}: {
+  params: Promise<{ handle: string; articleHandle: string }>;
+}) {
+  const { handle, articleHandle } = await params;
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-4xl px-6 py-24 text-center text-sm text-zinc-500">
+          Loading article…
+        </div>
+      }
+    >
+      <BlogArticleContent blogHandle={handle} articleHandle={articleHandle} />
+    </Suspense>
+  );
+}
