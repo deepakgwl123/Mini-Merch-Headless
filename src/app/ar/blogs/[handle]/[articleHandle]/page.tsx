@@ -2,12 +2,20 @@ import { Suspense } from "react";
 
 import { BlogArticleContent } from "@/components/BlogArticleContent";
 
-export default async function ArBlogArticlePage({
+async function ArBlogArticleRoute({
   params,
 }: {
   params: Promise<{ handle: string; articleHandle: string }>;
 }) {
   const { handle, articleHandle } = await params;
+  return <BlogArticleContent blogHandle={handle} articleHandle={articleHandle} />;
+}
+
+export default function ArBlogArticlePage({
+  params,
+}: {
+  params: Promise<{ handle: string; articleHandle: string }>;
+}) {
   return (
     <Suspense
       fallback={
@@ -16,7 +24,7 @@ export default async function ArBlogArticlePage({
         </div>
       }
     >
-      <BlogArticleContent blogHandle={handle} articleHandle={articleHandle} />
+      <ArBlogArticleRoute params={params} />
     </Suspense>
   );
 }

@@ -2,12 +2,16 @@ import { Suspense } from "react";
 
 import { BlogListContent } from "@/components/BlogListContent";
 
-export default async function BlogListPage({
+async function BlogListRoute({ params }: { params: Promise<{ handle: string }> }) {
+  const { handle } = await params;
+  return <BlogListContent handle={handle} />;
+}
+
+export default function BlogListPage({
   params,
 }: {
   params: Promise<{ handle: string }>;
 }) {
-  const { handle } = await params;
   return (
     <Suspense
       fallback={
@@ -16,7 +20,7 @@ export default async function BlogListPage({
         </div>
       }
     >
-      <BlogListContent handle={handle} />
+      <BlogListRoute params={params} />
     </Suspense>
   );
 }
