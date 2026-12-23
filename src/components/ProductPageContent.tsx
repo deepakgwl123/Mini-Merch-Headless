@@ -150,7 +150,8 @@ export async function ProductPageContent({
   const initialVariantId = initialVariant?.id ?? product.variants[0]?.id ?? "";
 
   return (
-    <div className="mx-auto max-w-7xl px-6 py-10">
+    <div className="bg-[#F3F8FB]">
+      <div className="mx-auto max-w-7xl px-6 py-10">
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="mb-6 text-xs text-zinc-500">
         <Link href={prefix || "/"} className="hover:text-zinc-900">
@@ -168,6 +169,7 @@ export async function ProductPageContent({
 
       {/* 1. Product Info Tabs (Description | Shipping & Return | Reviews) */}
       <ProductInfoTabs
+        productHandle={product.handle}
         descriptionHtml={product.descriptionHtml}
         shippingText={messages.pdp.shippingText}
         isAr={locale.language === "AR"}
@@ -186,7 +188,7 @@ export async function ProductPageContent({
           />
           {["1", "2", "3"].map((num) => (
             <div key={num} className="relative z-10 flex flex-col items-center">
-              <span className="bg-white px-4 text-lg font-bold text-[#222222]">
+              <span className="bg-[#F3F8FB] px-4 text-lg font-bold text-[#222222]">
                 {num}
               </span>
               <span className="mt-1 text-xs font-medium text-zinc-500">
@@ -356,6 +358,7 @@ export async function ProductPageContent({
           ))}
         </div>
       </section>
+      </div>
     </div>
   );
 }
