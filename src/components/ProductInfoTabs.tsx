@@ -83,7 +83,7 @@ export function ProductInfoTabs({
       <div className="pt-6 text-start">
         {activeTab === "description" && (
           <div
-            className="prose prose-base max-w-none space-y-4 text-[16px] leading-[1.85] text-zinc-700 [&_a]:font-semibold [&_a]:text-[#117C9B] [&_a]:underline [&_ol]:mt-2 [&_ol]:list-decimal [&_ol]:space-y-2.5 [&_ol]:ps-5 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:ps-5"
+            className="prose prose-base max-h-[380px] max-w-none space-y-4 overflow-y-auto pe-2 text-[16px] leading-[1.85] text-zinc-700 [&_a]:font-semibold [&_a]:text-[#117C9B] [&_a]:underline [&_ol]:mt-2 [&_ol]:list-decimal [&_ol]:space-y-2.5 [&_ol]:ps-5 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:ps-5"
             dangerouslySetInnerHTML={{ __html: resolvedDescriptionHtml }}
           />
         )}
