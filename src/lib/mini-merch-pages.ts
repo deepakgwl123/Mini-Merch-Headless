@@ -32,56 +32,104 @@ export const MINI_MERCH_PAGES: Record<string, MiniMerchPageData> = {
   },
   "shipping-returns": {
     handle: "shipping-returns",
-    title: "Shipping + Returns",
+    title: "Returns Policy",
     titleAr: "الشحن والإرجاع",
     bodyHtml: `
-      <h2>Production & Turnaround Times</h2>
-      <p>Because every Mini-Merch order is custom-made to your artwork specifications, production begins once you approve your free digital proof:</p>
+      <p>Mini-Merch offers you a 30 day no-questions-asked return option. Our supplies are of the best quality and highly customizable. In case you received damaged merch, wrong or not as described with your order, we will take full responsibility, and we will resolve it in the most convenient way for you.</p>
+      <p>To return your product, write us an email at <a href="mailto:hello@mini-merch.com">hello@mini-merch.com</a> and send us a receipt or proof of purchase.</p>
+      <p>We accept returns for packed/unused items.</p>
+      <p>Write us an email or call us at <a href="tel:+16146867309">(614) 686-7309</a> and one of our customer representatives will be in touch with you within 24-48 hours with a prepaid shipping label. We make sure that the sticker, pins, patches, or any other products are delivered to you in the best condition possible. However, if you receive wrong or damaged merch, send in your return request on the return request page, and we will get back to you with instructions and a prepaid label for your return.</p>
+      <p>To be eligible for a return, the items must be packed or unused and in the same condition that you received them. If they are unpacked, repack the item in the original packaging.</p>
+      <p>Please make sure that:</p>
       <ul>
-        <li><strong>Custom Vinyl Stickers & Magnets:</strong> 5–7 business days production + shipping.</li>
-        <li><strong>Custom Enamel Pins, Patches, Keychains & PVC Charms:</strong> 12–16 business days production + shipping.</li>
+        <li>The items were purchased in the last 30 days</li>
+        <li>The items are unused</li>
+        <li>The product itself or the final product is different than the one you ordered.</li>
       </ul>
-      <h2>Free Shipping (USA Only)</h2>
-      <p>We offer <strong>Free Standard Shipping</strong> on qualifying U.S. orders using promo code <strong>FREE_SHIPPING</strong> at checkout. Expedited air shipping options are available upon request for rush event deadlines.</p>
-      <h2>Tracking Your Order</h2>
-      <p>As soon as your custom merchandise leaves our facility, you will receive an automated email with your carrier tracking number.</p>
-      <h2>Returns & Replacements</h2>
-      <p>Custom-manufactured products cannot be returned for buyer's remorse once production has started. However, if your order arrives damaged, misprinted, or different from your approved digital proof, contact us within <strong>14 days of delivery</strong> and we will remake or refund it promptly.</p>
+      <h4>Please Pay Attention</h4>
+      <p>Please note that shipping costs are non-refundable. Depending on your residential area, the time it may take for your return product to reach us may vary. Consider using a trackable shipping service or purchasing shipping insurance as we don’t guarantee that we will receive your returned item.</p>
+      <h4>Refunds</h4>
+      <p>You are eligible for getting a full refund for your order if you don’t receive the shipment updates in 30 days after you place your order with us. Credit card refunds can take a longer time, probably one to three weeks.</p>
+      <p>If you still haven’t received a refund after a few weeks of payment processing, please let us know via email or telephone, and we’ll do everything we can to resolve that for you.</p>
+      <h4>Late or Missing Refunds</h4>
+      <p>In case you haven’t received your refund amount, please check your bank account before sending in a new request. Contact your credit card company as it might take some time before your refund is officially reflected in your bank account. If you’ve done all of this and you still have not received the amount, please contact us at <a href="mailto:hello@mini-merch.com">hello@mini-merch.com</a> or <a href="tel:+16146867309">(614) 686-7309</a>.</p>
+    `,
+  },
+  returns: {
+    handle: "returns",
+    title: "Returns Policy",
+    titleAr: "سياسة الإرجاع",
+    bodyHtml: `
+      <p>Mini-Merch offers you a 30 day no-questions-asked return option. Our supplies are of the best quality and highly customizable. In case you received damaged merch, wrong or not as described with your order, we will take full responsibility, and we will resolve it in the most convenient way for you.</p>
+      <p>To return your product, write us an email at <a href="mailto:hello@mini-merch.com">hello@mini-merch.com</a> and send us a receipt or proof of purchase.</p>
+      <p>We accept returns for packed/unused items.</p>
+      <p>Write us an email or call us at <a href="tel:+16146867309">(614) 686-7309</a> and one of our customer representatives will be in touch with you within 24-48 hours with a prepaid shipping label. We make sure that the sticker, pins, patches, or any other products are delivered to you in the best condition possible. However, if you receive wrong or damaged merch, send in your return request on the return request page, and we will get back to you with instructions and a prepaid label for your return.</p>
+      <p>To be eligible for a return, the items must be packed or unused and in the same condition that you received them. If they are unpacked, repack the item in the original packaging.</p>
+      <p>Please make sure that:</p>
+      <ul>
+        <li>The items were purchased in the last 30 days</li>
+        <li>The items are unused</li>
+        <li>The product itself or the final product is different than the one you ordered.</li>
+      </ul>
+      <h4>Please Pay Attention</h4>
+      <p>Please note that shipping costs are non-refundable. Depending on your residential area, the time it may take for your return product to reach us may vary. Consider using a trackable shipping service or purchasing shipping insurance as we don’t guarantee that we will receive your returned item.</p>
+      <h4>Refunds</h4>
+      <p>You are eligible for getting a full refund for your order if you don’t receive the shipment updates in 30 days after you place your order with us. Credit card refunds can take a longer time, probably one to three weeks.</p>
+      <p>If you still haven’t received a refund after a few weeks of payment processing, please let us know via email or telephone, and we’ll do everything we can to resolve that for you.</p>
+      <h4>Late or Missing Refunds</h4>
+      <p>In case you haven’t received your refund amount, please check your bank account before sending in a new request. Contact your credit card company as it might take some time before your refund is officially reflected in your bank account. If you’ve done all of this and you still have not received the amount, please contact us at <a href="mailto:hello@mini-merch.com">hello@mini-merch.com</a> or <a href="tel:+16146867309">(614) 686-7309</a>.</p>
     `,
   },
   "return-refund-policy": {
     handle: "return-refund-policy",
-    title: "Return & Refund Policy",
+    title: "Returns Policy",
     titleAr: "سياسة الاسترداد والإرجاع",
     bodyHtml: `
-      <p>At Mini-Merch, we stand behind the quality of every pin, patch, sticker, keychain, and magnet we produce.</p>
-      <h2>Custom Order Guarantee</h2>
-      <p>Every custom order includes a <strong>free digital artwork proof</strong> before production begins. Because custom items are made specifically for your brand or event, orders cannot be cancelled or refunded once you approve the proof and production starts.</p>
-      <h2>Damaged or Defective Items</h2>
-      <p>If your items arrive damaged in transit or have a manufacturing defect that differs from your approved proof:</p>
+      <p>Mini-Merch offers you a 30 day no-questions-asked return option. Our supplies are of the best quality and highly customizable. In case you received damaged merch, wrong or not as described with your order, we will take full responsibility, and we will resolve it in the most convenient way for you.</p>
+      <p>To return your product, write us an email at <a href="mailto:hello@mini-merch.com">hello@mini-merch.com</a> and send us a receipt or proof of purchase.</p>
+      <p>We accept returns for packed/unused items.</p>
+      <p>Write us an email or call us at <a href="tel:+16146867309">(614) 686-7309</a> and one of our customer representatives will be in touch with you within 24-48 hours with a prepaid shipping label. We make sure that the sticker, pins, patches, or any other products are delivered to you in the best condition possible. However, if you receive wrong or damaged merch, send in your return request on the return request page, and we will get back to you with instructions and a prepaid label for your return.</p>
+      <p>To be eligible for a return, the items must be packed or unused and in the same condition that you received them. If they are unpacked, repack the item in the original packaging.</p>
+      <p>Please make sure that:</p>
       <ul>
-        <li>Email or contact us within <strong>14 days of receiving your order</strong> with your order number and clear photos of the issue.</li>
-        <li>Our quality team will review your claim within 1–2 business days.</li>
-        <li>Approved claims will be resolved with a <strong>free rush replacement</strong> or a <strong>full/partial refund</strong> to your original payment method.</li>
+        <li>The items were purchased in the last 30 days</li>
+        <li>The items are unused</li>
+        <li>The product itself or the final product is different than the one you ordered.</li>
       </ul>
-      <h2>Refund Processing</h2>
-      <p>Approved refunds are processed back to your original payment method within 5–7 business days depending on your bank or card issuer.</p>
+      <h4>Please Pay Attention</h4>
+      <p>Please note that shipping costs are non-refundable. Depending on your residential area, the time it may take for your return product to reach us may vary. Consider using a trackable shipping service or purchasing shipping insurance as we don’t guarantee that we will receive your returned item.</p>
+      <h4>Refunds</h4>
+      <p>You are eligible for getting a full refund for your order if you don’t receive the shipment updates in 30 days after you place your order with us. Credit card refunds can take a longer time, probably one to three weeks.</p>
+      <p>If you still haven’t received a refund after a few weeks of payment processing, please let us know via email or telephone, and we’ll do everything we can to resolve that for you.</p>
+      <h4>Late or Missing Refunds</h4>
+      <p>In case you haven’t received your refund amount, please check your bank account before sending in a new request. Contact your credit card company as it might take some time before your refund is officially reflected in your bank account. If you’ve done all of this and you still have not received the amount, please contact us at <a href="mailto:hello@mini-merch.com">hello@mini-merch.com</a> or <a href="tel:+16146867309">(614) 686-7309</a>.</p>
     `,
   },
   "terms-conditions": {
     handle: "terms-conditions",
-    title: "Terms & Conditions",
+    title: "Terms and Conditions",
     titleAr: "الشروط والأحكام",
     bodyHtml: `
-      <p>Welcome to Mini-Merch. By accessing or purchasing from our website, you agree to be bound by the following Terms & Conditions.</p>
-      <h2>Artwork & Intellectual Property</h2>
-      <p>By uploading artwork or logos to Mini-Merch, you confirm that you own the rights or have permission to reproduce the design. Mini-Merch reserves the right to decline orders that infringe on third-party copyrights or trademarks.</p>
-      <h2>Digital Proofs & Color Matching</h2>
-      <p>We provide digital proofs for your approval prior to manufacturing. While we match Pantone colors as closely as possible, slight variations may occur between digital screens and physical materials such as enamel, PVC, leather, or vinyl.</p>
-      <h2>Pricing & Payment</h2>
-      <p>All prices are listed in USD unless otherwise selected. Full payment is required before custom production begins. Promotional codes (such as <code>FREE_SHIPPING</code>) apply only to eligible orders.</p>
-      <h2>Limitation of Liability</h2>
-      <p>Mini-Merch is not liable for indirect or consequential damages resulting from shipping carrier delays beyond our control. If you have an event deadline, please notify our team when placing your order.</p>
+      <p>The content on this page is a legal agreement between you, the User, and the entity providing Mini Merch. This document governs the use of the online properties and for the use of the services provided. “Legal agreement” indicated that the terms of this agreement are obligatory on the relationship between the user and the company once the user has accepted the terms.</p>
+      <h4>User Registration</h4>
+      <p>In order to use the Service or any part of the website http://mini-merch.com/, Users must register truthfully and completely by providing the required data in the relevant registration form. The Users are asked to accept the Privacy Policy and the Terms and Conditions in full. Login credentials are confidential to the users.</p>
+      <p>Please note that the owner shall not be held responsible under any circumstances in case of disclosure, loss, theft, or unauthorized use by third parties, for whatever reason, of the User's access credential.</p>
+      <p>By submitting, posting, or displaying content on or through Mini Merch, the User grants a license to the Owner deprived of territorial limits, non-exclusive, royalty-free, and with the right to sublicense, to use, copy, reproduce, process, adapt, modify, publish, transmit, display, and distribute such content in any media or via distribution methods currently available or developed later.</p>
+      <h4>Terms and conditions of sale</h4>
+      <h4>Purchase</h4>
+      <h4>Paid services</h4>
+      <p>Mini Merch provides for additional services or subscriptions available upon payment of a fee. The fees, duration, and conditions for the accounts and paid services are mentioned in the relevant section of Mini Merch.</p>
+      <h4>Methods of payment</h4>
+      <p>Mini Merch uses third-party tools for its payment processing and is not in touch with any of the provided payment information, like a credit card, in any way.</p>
+      <h4>Refunds</h4>
+      <p>Mini Merch accepts requests for cancellation and refund by the Users only for damaged goods provided and within 30 days after receipt of the merchandise. The fees paid are non-refundable if the service has already been provided at the time of payment, or the user has not disabled automatic renewals before the expiration date.</p>
+      <h4>Delivery</h4>
+      <p>Deliveries are made during normal business days and hours at the address indicated by the User while placing their orders, and in the manner specified in the order summary. In case the User is unable to collect the products by the deadline, the package will be returned to the owner and the price will be refunded. Mini Merch is not responsible for errors in delivery due to inaccuracies or incompleteness in the completion of the purchase order by the User.</p>
+      <h4>Contacts</h4>
+      <p>All communications relating to Mini Merch must be sent using the contacts stated in this document.</p>
+      <p><strong>Email Id –</strong> <a href="mailto:hello@mini-merch.com">hello@mini-merch.com</a></p>
+      <p><strong>Contact Number –</strong> <a href="tel:+16146867309">(614) 686-7309</a></p>
+      <p><strong>Address –</strong> PO Box 269, New Albany, OH 43054</p>
     `,
   },
   faqs: {
