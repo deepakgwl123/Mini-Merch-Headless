@@ -499,14 +499,6 @@ export function Header({
               <path d="M5 19.5c1.5-3.2 4.2-4.5 7-4.5s5.5 1.3 7 4.5" strokeLinecap="round" />
             </svg>
           </Link>
-
-          {/* Compact Language Switcher (EN / العربية) */}
-          <a
-            href={switchLocaleHref}
-            className="inline-flex items-center gap-1 rounded-full border border-zinc-300 px-2.5 py-1 text-[11px] font-semibold text-zinc-700 transition hover:border-[#222222] hover:bg-zinc-50"
-          >
-            <span>{messages.nav.switchLang}</span>
-          </a>
         </div>
       </div>
 
