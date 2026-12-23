@@ -150,30 +150,37 @@ export async function ProductPageContent({
   const initialVariantId = initialVariant?.id ?? product.variants[0]?.id ?? "";
 
   return (
-    <div className="bg-[#F3F8FB]">
-      <div className="mx-auto max-w-7xl px-6 py-10">
-      {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="mb-6 text-xs text-zinc-500">
-        <Link href={prefix || "/"} className="hover:text-zinc-900">
-          {messages.pdp.breadcrumbHome}
-        </Link>
-        <span className="mx-2">/</span>
-        <span className="font-semibold text-zinc-900">{product.title}</span>
-      </nav>
+    <div>
+      {/* Top Product Section — soft #F3F8FB background matching live mini-merch.com */}
+      <div className="bg-[#F3F8FB]">
+        <div className="mx-auto max-w-7xl px-6 py-10">
+          {/* Breadcrumb */}
+          <nav aria-label="Breadcrumb" className="mb-6 text-xs text-zinc-500">
+            <Link href={prefix || "/"} className="hover:text-zinc-900">
+              {messages.pdp.breadcrumbHome}
+            </Link>
+            <span className="mx-2">/</span>
+            <span className="font-semibold text-zinc-900">{product.title}</span>
+          </nav>
 
-      {/* Main Configurator */}
-      <ProductConfigurator
-        product={product}
-        initialVariantId={initialVariantId}
-      />
+          {/* Main Configurator */}
+          <ProductConfigurator
+            product={product}
+            initialVariantId={initialVariantId}
+          />
+        </div>
+      </div>
 
-      {/* 1. Product Info Tabs (Description | Shipping & Return | Reviews) */}
-      <ProductInfoTabs
-        productHandle={product.handle}
-        descriptionHtml={product.descriptionHtml}
-        shippingText={messages.pdp.shippingText}
-        isAr={locale.language === "AR"}
-      />
+      {/* Lower Sections (Tabs, Steps, Events) — clean white background */}
+      <div className="bg-white">
+        <div className="mx-auto max-w-7xl px-6 pb-10">
+          {/* 1. Product Info Tabs (Description | Shipping & Return | Reviews) */}
+          <ProductInfoTabs
+            productHandle={product.handle}
+            descriptionHtml={product.descriptionHtml}
+            shippingText={messages.pdp.shippingText}
+            isAr={locale.language === "AR"}
+          />
 
       {/* 2. How to place your order? — Pixel-matched to live mini-merch.com */}
       <section className="mt-16 pt-4">
@@ -188,7 +195,7 @@ export async function ProductPageContent({
           />
           {["1", "2", "3"].map((num) => (
             <div key={num} className="relative z-10 flex flex-col items-center">
-              <span className="bg-[#F3F8FB] px-4 text-lg font-bold text-[#222222]">
+              <span className="bg-white px-4 text-lg font-bold text-[#222222]">
                 {num}
               </span>
               <span className="mt-1 text-xs font-medium text-zinc-500">
@@ -358,6 +365,7 @@ export async function ProductPageContent({
           ))}
         </div>
       </section>
+        </div>
       </div>
     </div>
   );
