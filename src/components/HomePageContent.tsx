@@ -259,10 +259,11 @@ export async function HomePageContent() {
     { value?: string | null; imageUrl?: string; imageAlt?: string | null }
   >();
   for (const f of data?.homeHero?.fields ?? []) {
+    const img = f.reference && "image" in f.reference ? f.reference.image : undefined;
     heroFields.set(f.key, {
       value: f.value,
-      imageUrl: f.reference?.image?.url,
-      imageAlt: f.reference?.image?.altText,
+      imageUrl: img?.url,
+      imageAlt: img?.altText,
     });
   }
 
@@ -296,9 +297,10 @@ export async function HomePageContent() {
     .map((node, index) => {
       const m = new Map<string, { value?: string | null; imageUrl?: string }>();
       for (const f of node.fields ?? []) {
+        const img = f.reference && "image" in f.reference ? f.reference.image : undefined;
         m.set(f.key, {
           value: f.value,
-          imageUrl: f.reference?.image?.url,
+          imageUrl: img?.url,
         });
       }
       const fallback = RECENT_PROJECTS[index] ?? RECENT_PROJECTS[0];

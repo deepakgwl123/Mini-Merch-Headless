@@ -137,8 +137,11 @@ async function fetchCollectionImagesByHandle(
     variables: {},
   });
 
+  const dataRecord = data as unknown as
+    | Record<string, { image?: { url?: string } | null } | null>
+    | undefined;
   handles.forEach((handle, i) => {
-    const url = data?.[`c${i}`]?.image?.url;
+    const url = dataRecord?.[`c${i}`]?.image?.url;
     if (url) map.set(handle, url);
   });
   return map;
@@ -281,9 +284,13 @@ export async function AppShell({ children }: { children: ReactNode }) {
       const itemHref = toRelativeMenuHref(item.url);
       const collectionMatch = itemHref.match(/^\/collections\/([^/?#]+)/);
       // Top-level menu items use their linked collection's Shopify image
+      const res = item.resource as
+        | { image?: { url?: string } | null; featuredImage?: { url?: string } | null }
+        | null
+        | undefined;
       const topLevelImage =
-        (item.resource?.image?.url ??
-          item.resource?.featuredImage?.url ??
+        (res?.image?.url ??
+          res?.featuredImage?.url ??
           (collectionMatch
             ? collectionImageByHandle.get(collectionMatch[1])
             : undefined)) ??

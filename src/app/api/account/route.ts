@@ -12,7 +12,7 @@ async function storefrontGraphql<T = Record<string, unknown>>(
   variables: Record<string, unknown> = {},
 ): Promise<{ data?: T; errors?: Array<{ message: string }> }> {
   const domain = storefrontConfig.storeDomain;
-  const token = storefrontConfig.publicAccessToken;
+  const token = storefrontConfig.publicStorefrontToken;
   if (!domain || !token) {
     throw new Error("Storefront API is not configured.");
   }
