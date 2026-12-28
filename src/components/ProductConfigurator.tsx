@@ -2,7 +2,7 @@
 
 import { useLocale } from "@shopify/hydrogen/react";
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useCartActions } from "@/lib/cart";
 import { openCartDrawer } from "@/lib/cart-drawer";
@@ -128,6 +128,19 @@ export function ProductConfigurator({
   // Add-to-cart state
   const [submitting, setSubmitting] = useState(false);
   const [cartError, setCartError] = useState<string | null>(null);
+
+  // Mobile sticky add-to-cart: shown while the main button is off-screen
+  const addToCartRef = useRef<HTMLButtonElement>(null);
+  const [showStickyBar, setShowStickyBar] = useState(false);
+  useEffect(() => {
+    const el = addToCartRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) =>
+      setShowStickyBar(!entry.isIntersecting),
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const selectedVariant = useMemo(() => {
     return (
@@ -426,7 +439,7 @@ export function ProductConfigurator({
       </div>
 
       {/* Right: Live Mini-Merch Style Interactive Configurator Form */}
-      <form onSubmit={handleAddToCart} className="space-y-6 text-start">
+      <form id="pdp-add-to-cart" onSubmit={handleAddToCart} className="space-y-6 text-start">
         {/* Title & Short Intro */}
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-[#222222] sm:text-4xl">
@@ -909,6 +922,7 @@ export function ProductConfigurator({
           )}
 
           <button
+            ref={addToCartRef}
             type="submit"
             disabled={submitting || uploading || !selectedVariant?.availableForSale}
             className="inline-flex min-w-52 items-center justify-center gap-2 rounded-lg bg-[#111111] px-8 py-3.5 text-sm font-bold text-white shadow-xs transition hover:bg-[#35C5EF] hover:text-[#111111] disabled:cursor-not-allowed disabled:opacity-60"
@@ -934,6 +948,37 @@ export function ProductConfigurator({
           </button>
         </div>
       </form>
+
+      <div
+        aria-hidden={!showStickyBar}
+        inert={!showStickyBar}
+        className={`fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200 bg-white/95 px-4 py-3 shadow-[0_-6px_20px_rgba(0,0,0,0.08)] backdrop-blur-sm transition-transform duration-200 lg:hidden ${
+          showStickyBar ? "translate-y-0" : "translate-y-full"
+        }`}
+      >
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
+          <div className="min-w-0 text-start">
+            <p className="truncate text-xs font-medium text-zinc-600">{product.title}</p>
+            <p className="text-base font-extrabold text-[#222222]">
+              {formatMoney(estimatedTotal)}
+              <span className="ms-1.5 text-[11px] font-medium text-zinc-600">
+                {quantity} × {formatMoney(discountedUnitPrice)}
+              </span>
+            </p>
+            {cartError && (
+              <p className="truncate text-[11px] text-red-600">{cartError}</p>
+            )}
+          </div>
+          <button
+            type="submit"
+            form="pdp-add-to-cart"
+            disabled={submitting || uploading || !selectedVariant?.availableForSale}
+            className="inline-flex shrink-0 items-center justify-center rounded-lg bg-[#111111] px-5 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-[#35C5EF] hover:text-[#111111] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {submitting ? messages.pdp.adding : messages.pdp.addToCart}
+          </button>
+        </div>
+      </div>
 
       {/* Lightbox Modal: Product Image Zoom */}
       {zoomOpen && activeImageUrl && (
