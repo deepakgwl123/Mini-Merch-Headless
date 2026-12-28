@@ -2,7 +2,9 @@ import { gql } from "@shopify/hydrogen";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { FaqAccordion } from "@/components/FaqAccordion";
 import { JsonLd } from "@/components/JsonLd";
+import { parseFaqSections } from "@/lib/faq";
 import { getMessages } from "@/lib/messages";
 import { SITE_NAME, SITE_URL, toDescription } from "@/lib/site";
 import { getStorefrontClient } from "@/lib/storefront";
@@ -69,6 +71,9 @@ const PRODUCT_DETAIL_QUERY = gql(`
       addons: metafield(namespace: "custom", key: "addons") {
         value
       }
+    }
+    faqPage: page(handle: "faqs") {
+      body
     }
   }
 `);
@@ -160,6 +165,7 @@ export async function ProductPageContent({
     ),
     addons: safeParseJson<ProductAddonDTO[]>(rawProduct.addons?.value, []),
   };
+  const faqs = parseFaqSections(data?.faqPage?.body ?? "");
 
   // Resolve initial variant from ?variant= or option query params, or sensible default
   const variantParam =
@@ -209,6 +215,9 @@ export async function ProductPageContent({
 
   const productUrl = `${SITE_URL}${prefix}/products/${product.handle}`;
   const priceValidUntil = `${new Date().getUTCFullYear() + 1}-12-31`;
+  // Most variants have no SKU in Shopify; the variant ID is a stable identifier in its place
+  const skuOf = (v: { id: string; sku?: string | null }) =>
+    v.sku || `MM-${v.id.split("/").pop()}`;
   const productLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -220,13 +229,13 @@ export async function ProductPageContent({
         description: toDescription(rawProduct.description, 5000) || undefined,
         image: product.images.map((i) => i.url),
         brand: { "@type": "Brand", name: rawProduct.vendor || SITE_NAME },
-        sku: rawProduct.variants.nodes[0]?.sku || undefined,
+        sku: rawProduct.variants.nodes[0] ? skuOf(rawProduct.variants.nodes[0]) : undefined,
         productID: rawProduct.id.split("/").pop(),
         offers: rawProduct.variants.nodes.map((v) => ({
           "@type": "Offer",
           url: `${productUrl}?variant=${v.id.split("/").pop()}`,
           name: v.title,
-          sku: v.sku || undefined,
+          sku: skuOf(v),
           price: v.price.amount,
           priceCurrency: v.price.currencyCode,
           availability: v.availableForSale
@@ -286,6 +295,17 @@ export async function ProductPageContent({
             shippingText={messages.pdp.shippingText}
             isAr={locale.language === "AR"}
           />
+
+          {faqs.length > 0 && (
+            <section className="mt-16">
+              <h2 className="mb-8 text-center text-3xl font-bold tracking-tight text-[#222222] sm:text-4xl">
+                {locale.language === "AR" ? "الأسئلة الشائعة" : "Frequently Asked Questions"}
+              </h2>
+              <div className="mx-auto max-w-4xl">
+                <FaqAccordion items={faqs} />
+              </div>
+            </section>
+          )}
 
       {/* 2. How to place your order? — Pixel-matched to live mini-merch.com */}
       <section className="mt-16 pt-4">

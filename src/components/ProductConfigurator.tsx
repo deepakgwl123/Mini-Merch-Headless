@@ -363,6 +363,21 @@ export function ProductConfigurator({
     return [...product.options].sort((a, b) => priority(a.name) - priority(b.name));
   }, [product.options]);
 
+  const imageAlt = (url: string | null | undefined) => {
+    const index = product.images.findIndex((img) => img.url === url);
+    const shopifyAlt = (
+      index >= 0 ? product.images[index].altText : selectedVariant?.image?.altText
+    )?.trim();
+    if (
+      shopifyAlt &&
+      shopifyAlt.length >= 5 &&
+      shopifyAlt.toLowerCase() !== product.title.trim().toLowerCase()
+    ) {
+      return shopifyAlt;
+    }
+    return `Custom ${product.title} made by Mini-Merch${index > 0 ? ` – view ${index + 1}` : ""}`;
+  };
+
   const shortIntro = useMemo(() => {
     const plain = product.descriptionHtml.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
     const firstSentence = plain.split(/(?<=[.!])\s+/).slice(0, 2).join(" ");
@@ -377,7 +392,7 @@ export function ProductConfigurator({
           {activeImageUrl ? (
             <img
               src={activeImageUrl}
-              alt={selectedVariant?.image?.altText ?? product.title}
+              alt={imageAlt(activeImageUrl)}
               onClick={() => setZoomOpen(true)}
               className="h-full w-full cursor-zoom-in object-contain transition duration-300"
             />
@@ -428,7 +443,7 @@ export function ProductConfigurator({
                 >
                   <img
                     src={img.url}
-                    alt={img.altText ?? product.title}
+                    alt={imageAlt(img.url)}
                     className="h-full w-full object-contain"
                   />
                 </button>
@@ -1003,7 +1018,7 @@ export function ProductConfigurator({
             </button>
             <img
               src={activeImageUrl}
-              alt={selectedVariant?.image?.altText ?? product.title}
+              alt={imageAlt(activeImageUrl)}
               className="max-h-[78vh] w-auto object-contain"
             />
           </div>
