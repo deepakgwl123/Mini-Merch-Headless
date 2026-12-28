@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Noto_Sans_Arabic, Open_Sans } from "next/font/google";
 import { Suspense } from "react";
 
+import { StoreJsonLd } from "@/components/StoreJsonLd";
 import { SITE_DESCRIPTION, SITE_LOGO, SITE_NAME, SITE_URL } from "@/lib/site";
 import { AppShell } from "./app-shell";
 import "./globals.css";
@@ -42,6 +43,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${openSans.variable} ${notoArabic.variable} h-full antialiased`}
     >
+      <head>
+        <link rel="preconnect" href="https://mini-merch.com" />
+        <link rel="preconnect" href="https://cdn.shopify.com" />
+        <StoreJsonLd />
+      </head>
       <body className="min-h-full bg-white text-zinc-900">
         <Suspense
           fallback={

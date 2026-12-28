@@ -49,17 +49,19 @@ export async function InfoPageContent({ handle }: { handle: string }) {
     if (faqs.length > 0) {
       return (
         <div className="min-h-[65vh] bg-white py-10 sm:py-14">
-          <JsonLd
-            data={{
-              "@context": "https://schema.org",
-              "@type": "FAQPage",
-              mainEntity: faqs.map((item) => ({
-                "@type": "Question",
-                name: item.q,
-                acceptedAnswer: { "@type": "Answer", text: toDescription(item.aHtml, 1000) },
-              })),
-            }}
-          />
+          {handle !== "faqs" && (
+            <JsonLd
+              data={{
+                "@context": "https://schema.org",
+                "@type": "FAQPage",
+                mainEntity: faqs.map((item) => ({
+                  "@type": "Question",
+                  name: item.q,
+                  acceptedAnswer: { "@type": "Answer", text: toDescription(item.aHtml, 1000) },
+                })),
+              }}
+            />
+          )}
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <h1 className="mb-8 text-3xl font-extrabold tracking-tight text-[#111111] sm:text-4xl">
               {title}

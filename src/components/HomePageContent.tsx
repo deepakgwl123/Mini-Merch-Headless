@@ -2,10 +2,7 @@ import { gql } from "@shopify/hydrogen";
 import Link from "next/link";
 
 import { ClientReviewsSlider } from "@/components/ClientReviewsSlider";
-import { JsonLd } from "@/components/JsonLd";
-import { parseFaqSections } from "@/lib/faq";
 import { getMessages } from "@/lib/messages";
-import { SITE_NAME, SITE_URL, toDescription } from "@/lib/site";
 import { getStorefrontClient } from "@/lib/storefront";
 
 const HOME_CATALOG_QUERY = gql(`
@@ -57,8 +54,6 @@ const HOME_CATALOG_QUERY = gql(`
       handle
       title
       description
-      vendor
-      availableForSale
       featuredImage {
         url
         altText
@@ -75,8 +70,6 @@ const HOME_CATALOG_QUERY = gql(`
       handle
       title
       description
-      vendor
-      availableForSale
       featuredImage {
         url
         altText
@@ -94,8 +87,6 @@ const HOME_CATALOG_QUERY = gql(`
         handle
         title
         description
-        vendor
-        availableForSale
         featuredImage {
           url
           altText
@@ -107,9 +98,6 @@ const HOME_CATALOG_QUERY = gql(`
           }
         }
       }
-    }
-    faqPage: page(handle: "faqs") {
-      body
     }
   }
 `);
@@ -366,65 +354,6 @@ export async function HomePageContent() {
     (p) => !p.handle.startsWith("addon-"),
   );
 
-  const ldProducts = [data?.pin, data?.patch, ...bestSellers].filter(
-    (p, i, all): p is NonNullable<typeof p> =>
-      !!p && all.findIndex((o) => o?.id === p.id) === i,
-  );
-  const faqs = parseFaqSections(data?.faqPage?.body ?? "");
-  const homeLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      ...(ldProducts.length > 0
-        ? [
-            {
-              "@type": "ItemList",
-              name: messages.home.bestSellers,
-              itemListElement: ldProducts.map((p, i) => {
-                const url = `${SITE_URL}${prefix}/products/${p.handle}`;
-                return {
-                  "@type": "ListItem",
-                  position: i + 1,
-                  url,
-                  item: {
-                    "@type": "Product",
-                    "@id": `${url}#product`,
-                    name: p.title,
-                    url,
-                    description: toDescription(p.description, 300) || undefined,
-                    image: p.featuredImage?.url,
-                    brand: { "@type": "Brand", name: p.vendor || SITE_NAME },
-                    offers: {
-                      "@type": "Offer",
-                      url,
-                      price: p.priceRange.minVariantPrice.amount,
-                      priceCurrency: p.priceRange.minVariantPrice.currencyCode,
-                      availability: p.availableForSale
-                        ? "https://schema.org/InStock"
-                        : "https://schema.org/OutOfStock",
-                      itemCondition: "https://schema.org/NewCondition",
-                    },
-                  },
-                };
-              }),
-            },
-          ]
-        : []),
-      ...(faqs.length > 0
-        ? [
-            {
-              "@type": "FAQPage",
-              url: `${SITE_URL}${prefix}/pages/faqs`,
-              mainEntity: faqs.map((item) => ({
-                "@type": "Question",
-                name: item.q,
-                acceptedAnswer: { "@type": "Answer", text: toDescription(item.aHtml, 1000) },
-              })),
-            },
-          ]
-        : []),
-    ],
-  };
-
   const formatMoney = (amount: string) =>
     new Intl.NumberFormat(isAr ? "ar-US" : "en-US", {
       style: "currency",
@@ -433,7 +362,6 @@ export async function HomePageContent() {
 
   return (
     <div className="bg-white text-[#222222]">
-      {homeLd["@graph"].length > 0 && <JsonLd data={homeLd} />}
       {/* 1 & 2. Hero Banner + Overlapping Recent Projects — Pixel-matched to live mini-merch.com */}
       <section className="relative">
         {/* Cyan background band extending behind Hero + top half of Recent Projects */}
