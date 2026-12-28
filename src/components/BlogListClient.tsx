@@ -247,11 +247,11 @@ export function BlogListClient({
                   <li key={item.id} className="py-3">
                     <Link
                       href={href(`/blogs/${blogHandle}/${item.handle}`)}
-                      className="block text-[13px] font-medium leading-snug text-[#333333] transition hover:text-[#117C9B]"
+                      className="-my-1 block py-1 text-[13px] font-medium leading-snug text-[#333333] transition hover:text-[#117C9B]"
                     >
                       {item.title}
                     </Link>
-                    <p className="mt-1 text-[11px] text-zinc-400">
+                    <p className="mt-1 text-[11px] text-[#68686f]">
                       {formatDate(item.publishedAt)}
                     </p>
                   </li>
@@ -273,7 +273,7 @@ export function BlogListClient({
                       setSearch("");
                       setPage(1);
                     }}
-                    className="transition hover:text-[#117C9B]"
+                    className="-my-1 py-1 transition hover:text-[#117C9B]"
                   >
                     {blogTitle} ({articles.length})
                   </button>

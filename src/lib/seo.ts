@@ -2,9 +2,10 @@ import "server-only";
 
 import { gql } from "@shopify/hydrogen";
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 
 import { SITE_DESCRIPTION, SITE_LOGO, SITE_NAME, toDescription } from "./site";
-import { getStorefrontClient } from "./storefront";
+import { createLocaleStorefrontClient, getStorefrontClient } from "./storefront";
 
 const PRODUCT_SEO_QUERY = gql(`
   query ProductSeo($handle: String!, $country: CountryCode, $language: LanguageCode)
@@ -149,13 +150,24 @@ export function pageMetadata({
   };
 }
 
+/** Metadata only depends on the handle and the locale, so it's cached per pair instead of fetched per request. */
+async function localePrefix() {
+  return (await getStorefrontClient()).locale.pathPrefix;
+}
+
 export async function productMetadata(handle: string): Promise<Metadata> {
-  const storefront = await getStorefrontClient();
+  return cachedProductMetadata(handle, await localePrefix());
+}
+
+async function cachedProductMetadata(handle: string, prefix: string): Promise<Metadata> {
+  "use cache";
+  cacheLife("hours");
+  const storefront = createLocaleStorefrontClient(prefix);
   const { data } = await storefront.graphql(PRODUCT_SEO_QUERY, { variables: { handle } });
   const p = data?.product;
   return pageMetadata({
     path: `/products/${handle}`,
-    prefix: storefront.locale.pathPrefix,
+    prefix,
     title: p?.seo?.title || p?.title,
     description: p?.seo?.description || toDescription(p?.description),
     image: p?.featuredImage,
@@ -163,12 +175,18 @@ export async function productMetadata(handle: string): Promise<Metadata> {
 }
 
 export async function collectionMetadata(handle: string): Promise<Metadata> {
-  const storefront = await getStorefrontClient();
+  return cachedCollectionMetadata(handle, await localePrefix());
+}
+
+async function cachedCollectionMetadata(handle: string, prefix: string): Promise<Metadata> {
+  "use cache";
+  cacheLife("hours");
+  const storefront = createLocaleStorefrontClient(prefix);
   const { data } = await storefront.graphql(COLLECTION_SEO_QUERY, { variables: { handle } });
   const c = data?.collection;
   return pageMetadata({
     path: `/collections/${handle}`,
-    prefix: storefront.locale.pathPrefix,
+    prefix,
     title: c?.seo?.title || c?.title,
     description:
       c?.seo?.description ||
@@ -179,25 +197,37 @@ export async function collectionMetadata(handle: string): Promise<Metadata> {
 }
 
 export async function infoPageMetadata(handle: string): Promise<Metadata> {
-  const storefront = await getStorefrontClient();
+  return cachedInfoPageMetadata(handle, await localePrefix());
+}
+
+async function cachedInfoPageMetadata(handle: string, prefix: string): Promise<Metadata> {
+  "use cache";
+  cacheLife("hours");
+  const storefront = createLocaleStorefrontClient(prefix);
   const { data } = await storefront.graphql(PAGE_SEO_QUERY, { variables: { handle } });
   const p = data?.page;
   return pageMetadata({
     path: `/pages/${handle}`,
-    prefix: storefront.locale.pathPrefix,
+    prefix,
     title: p?.seo?.title || p?.title,
     description: p?.seo?.description || toDescription(p?.bodySummary),
   });
 }
 
 export async function blogMetadata(handle: string): Promise<Metadata> {
-  const storefront = await getStorefrontClient();
+  return cachedBlogMetadata(handle, await localePrefix());
+}
+
+async function cachedBlogMetadata(handle: string, prefix: string): Promise<Metadata> {
+  "use cache";
+  cacheLife("hours");
+  const storefront = createLocaleStorefrontClient(prefix);
   const { data } = await storefront.graphql(BLOG_SEO_QUERY, { variables: { handle } });
   const b = data?.blog;
   const title = b?.seo?.title || b?.title || "Blog";
   return pageMetadata({
     path: `/blogs/${handle}`,
-    prefix: storefront.locale.pathPrefix,
+    prefix,
     title,
     description:
       b?.seo?.description ||
@@ -206,14 +236,20 @@ export async function blogMetadata(handle: string): Promise<Metadata> {
 }
 
 export async function articleMetadata(blogHandle: string, articleHandle: string): Promise<Metadata> {
-  const storefront = await getStorefrontClient();
+  return cachedArticleMetadata(blogHandle, articleHandle, await localePrefix());
+}
+
+async function cachedArticleMetadata(blogHandle: string, articleHandle: string, prefix: string): Promise<Metadata> {
+  "use cache";
+  cacheLife("hours");
+  const storefront = createLocaleStorefrontClient(prefix);
   const { data } = await storefront.graphql(ARTICLE_SEO_QUERY, {
     variables: { blogHandle, articleHandle },
   });
   const a = data?.blog?.articleByHandle;
   return pageMetadata({
     path: `/blogs/${blogHandle}/${articleHandle}`,
-    prefix: storefront.locale.pathPrefix,
+    prefix,
     title: a?.seo?.title || a?.title,
     description: a?.seo?.description || toDescription(a?.excerpt || a?.content),
     image: a?.image,

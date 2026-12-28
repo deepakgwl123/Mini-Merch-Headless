@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { isDummyBlogArticle, type BlogArticleItem } from "@/lib/blog";
+import { fixHeadingOrder } from "@/lib/headings";
 import { getStorefrontClient } from "@/lib/storefront";
 
 const BLOG_ARTICLE_QUERY = gql(`
@@ -151,8 +152,8 @@ export async function BlogArticleContent({
             </p>
 
             <div
-              className="mt-6 space-y-4 text-[14.5px] leading-[1.8] text-[#444444] [&_a]:font-semibold [&_a]:text-[#117C9B] [&_a]:underline [&_h2]:mt-6 [&_h2]:text-[15px] [&_h2]:font-bold [&_h2]:text-[#222222] [&_h3]:mt-5 [&_h3]:text-[14.5px] [&_h3]:font-bold [&_h3]:text-[#222222] [&_img]:my-5 [&_li]:ms-5 [&_li]:list-disc [&_p]:mb-3 [&_strong]:font-semibold [&_strong]:text-[#222222]"
-              dangerouslySetInnerHTML={{ __html: article.contentHtml }}
+              className="mt-6 space-y-4 text-[14.5px] leading-[1.8] text-[#444444] [&_a]:py-1 [&_a]:font-semibold [&_a]:text-[#117C9B] [&_a]:underline [&_h2]:mt-6 [&_h2]:text-[15px] [&_h2]:font-bold [&_h2]:text-[#222222] [&_h3]:mt-5 [&_h3]:text-[14.5px] [&_h3]:font-bold [&_h3]:text-[#222222] [&_img]:my-5 [&_li]:ms-5 [&_li]:list-disc [&_p]:mb-3 [&_strong]:font-semibold [&_strong]:text-[#222222]"
+              dangerouslySetInnerHTML={{ __html: fixHeadingOrder(article.contentHtml) }}
             />
 
             {/* Tags row */}
@@ -166,7 +167,7 @@ export async function BlogArticleContent({
                     href={href(
                       `/blogs/${blogHandle}?tag=${encodeURIComponent(tag)}`,
                     )}
-                    className="text-zinc-500 transition hover:text-[#117C9B]"
+                    className="py-1 text-zinc-500 transition hover:text-[#117C9B]"
                   >
                     {tag}
                   </Link>
@@ -176,14 +177,14 @@ export async function BlogArticleContent({
             </div>
 
             {/* SHARE row */}
-            <div className="mt-3 flex items-center gap-4 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            <div className="mt-3 flex items-center gap-4 text-[11px] font-semibold uppercase tracking-wider text-[#68686f]">
               <span>{isAr ? "مشاركة:" : "SHARE:"}</span>
               <a
                 href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(article.title)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Share on Twitter"
-                className="text-zinc-500 transition hover:text-[#111111]"
+                className="-mx-2 -my-1 inline-flex h-6 w-6 items-center justify-center text-zinc-500 transition hover:text-[#111111]"
               >
                 𝕏
               </a>
@@ -192,7 +193,7 @@ export async function BlogArticleContent({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Share on Facebook"
-                className="text-zinc-500 transition hover:text-[#111111]"
+                className="-mx-2 -my-1 inline-flex h-6 w-6 items-center justify-center text-zinc-500 transition hover:text-[#111111]"
               >
                 f
               </a>
@@ -201,7 +202,7 @@ export async function BlogArticleContent({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Share on Pinterest"
-                className="text-zinc-500 transition hover:text-[#111111]"
+                className="-mx-2 -my-1 inline-flex h-6 w-6 items-center justify-center text-zinc-500 transition hover:text-[#111111]"
               >
                 P
               </a>
@@ -257,7 +258,7 @@ export async function BlogArticleContent({
                 <button
                   type="submit"
                   aria-label="Search blogs"
-                  className="absolute end-3 top-1/2 -translate-y-1/2 text-zinc-600 hover:text-[#111111]"
+                  className="absolute end-3 top-1/2 -me-1 -translate-y-1/2 p-1 text-zinc-600 hover:text-[#111111]"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -284,7 +285,7 @@ export async function BlogArticleContent({
                   <li key={item.id} className="py-3">
                     <Link
                       href={href(`/blogs/${blogHandle}/${item.handle}`)}
-                      className={`block text-[13px] font-medium leading-snug transition hover:text-[#117C9B] ${
+                      className={`-my-1 block py-1 text-[13px] font-medium leading-snug transition hover:text-[#117C9B] ${
                         item.handle === article.handle
                           ? "text-[#117C9B]"
                           : "text-[#333333]"
@@ -292,7 +293,7 @@ export async function BlogArticleContent({
                     >
                       {item.title}
                     </Link>
-                    <p className="mt-1 text-[11px] text-zinc-400">
+                    <p className="mt-1 text-[11px] text-[#68686f]">
                       {formatDate(item.publishedAt)}
                     </p>
                   </li>

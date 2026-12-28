@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  // Put page titles/descriptions in the initial <head> for every client instead of streaming
+  // them into <body>; SEO tools like Lighthouse only read <head>.
+  htmlLimitedBots: /.*/,
   async headers() {
     return [
       {

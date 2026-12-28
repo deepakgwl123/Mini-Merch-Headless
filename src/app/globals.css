@@ -33,6 +33,12 @@ body {
   font-family: var(--font-open-sans), var(--font-noto-arabic), ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Glyphs like ◎ and ★ aren't in the web fonts and render from a system font anyway;
+   skipping the web fonts stops the browser downloading four unused subset files for them. */
+.font-symbol {
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+
 /* Native <dialog id="cart-drawer"> shell & RTL-aware slide animations */
 dialog#cart-drawer {
   position: fixed;

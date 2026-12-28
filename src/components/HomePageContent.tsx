@@ -423,7 +423,7 @@ export async function HomePageContent() {
         {/* Overlapping white rounded wrapper containing 3 horizontal project cards */}
         <div className="mx-auto -mt-28 max-w-7xl px-6 pb-16 lg:-mt-32">
           <div className="rounded-3xl bg-white p-4 shadow-sm sm:p-5">
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid gap-4 lg:grid-cols-3">
               {recentProjects.map((project) => (
                 <Link
                   key={project.key}
@@ -444,7 +444,7 @@ export async function HomePageContent() {
                     </span>
                   </div>
 
-                  <div className="h-36 w-24 shrink-0 overflow-hidden rounded-2xl bg-zinc-200 min-[400px]:h-44 min-[400px]:w-32 sm:w-36">
+                  <div className="h-36 w-24 shrink-0 overflow-hidden rounded-2xl bg-zinc-200 min-[400px]:h-44 min-[400px]:w-32 sm:w-36 lg:w-28 xl:w-36">
                     <img
                       src={project.image}
                       alt={`${project.title} – ${project.subtitle}`}

@@ -1,4 +1,5 @@
 import { gql } from "@shopify/hydrogen";
+import { cacheLife } from "next/cache";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
 
@@ -13,7 +14,7 @@ import {
 import { cartHandlers } from "@/lib/cart-handlers";
 import { shopifyScriptsShop } from "@/lib/config";
 import { getMessages, isRtlLanguage } from "@/lib/messages";
-import { getStorefrontClient } from "@/lib/storefront";
+import { createLocaleStorefrontClient, getStorefrontClient } from "@/lib/storefront";
 import { Providers } from "./providers";
 
 const MAIN_MENU_QUERY = gql(`
@@ -226,17 +227,12 @@ function resolveMenuStyle(raw: string | null | undefined): HeaderMenuStyle {
   return normalized.includes("mega") ? "mega" : "dropdown";
 }
 
-export async function AppShell({ children }: { children: ReactNode }) {
-  await connection();
+/** Menus are the same for every visitor of a locale, so they're cached instead of fetched per request. */
+async function getShellNavigation(pathPrefix: string) {
+  "use cache";
+  cacheLife("hours");
 
-  const storefrontClient = await getStorefrontClient();
-  const locale = storefrontClient.locale;
-  const messages = getMessages(locale.language);
-  const rtl = isRtlLanguage(locale.language);
-
-  const cartData = cartHandlers
-    .get({ storefrontClient })
-    .then(({ data }) => data);
+  const storefrontClient = createLocaleStorefrontClient(pathPrefix);
 
   let menuItems: HeaderNavItem[] = [];
   let usefulLinks: { label: string; href: string }[] = [];
@@ -350,6 +346,25 @@ export async function AppShell({ children }: { children: ReactNode }) {
   } catch {
     menuItems = [];
   }
+
+  return { menuItems, usefulLinks, defaultMenuStyle };
+}
+
+export async function AppShell({ children }: { children: ReactNode }) {
+  await connection();
+
+  const storefrontClient = await getStorefrontClient();
+  const locale = storefrontClient.locale;
+  const messages = getMessages(locale.language);
+  const rtl = isRtlLanguage(locale.language);
+
+  const cartData = cartHandlers
+    .get({ storefrontClient })
+    .then(({ data }) => data);
+
+  const { menuItems, usefulLinks, defaultMenuStyle } = await getShellNavigation(
+    locale.pathPrefix,
+  );
 
   return (
     <Providers locale={locale} shop={shopifyScriptsShop} cartData={cartData}>

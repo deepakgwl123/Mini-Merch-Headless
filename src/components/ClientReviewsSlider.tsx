@@ -101,7 +101,7 @@ export function ClientReviewsSlider({
                       </p>
                       <div className="mt-0.5 flex items-center gap-1.5">
                         <span
-                          className="text-xs tracking-tight text-[#F5B400]"
+                          className="font-symbol text-xs tracking-tight text-[#F5B400]"
                           role="img"
                           aria-label="5 out of 5 stars"
                         >
@@ -169,19 +169,23 @@ export function ClientReviewsSlider({
         </div>
 
         {/* Interactive Pagination Dots */}
-        <div className="mt-6 flex items-center justify-center gap-2">
+        <div className="mt-6 flex items-center justify-center gap-4">
           {ALL_REVIEWS.map((r, idx) => (
             <button
               key={r.author}
               type="button"
               onClick={() => setStartIndex(idx)}
               aria-label={`Go to review ${idx + 1}`}
-              className={`h-2 w-2 rounded-full transition ${
-                startIndex === idx
-                  ? "bg-[#222222] scale-110"
-                  : "bg-zinc-300 hover:bg-zinc-400"
-              }`}
-            />
+              className="group -m-2 flex h-6 w-6 items-center justify-center rounded-full"
+            >
+              <span
+                className={`h-2 w-2 rounded-full transition ${
+                  startIndex === idx
+                    ? "bg-[#222222] scale-110"
+                    : "bg-zinc-300 group-hover:bg-zinc-400"
+                }`}
+              />
+            </button>
           ))}
         </div>
       </div>

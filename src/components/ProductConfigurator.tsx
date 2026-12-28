@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useCartActions } from "@/lib/cart";
 import { openCartDrawer } from "@/lib/cart-drawer";
+import { shopifyImageUrl } from "@/lib/image";
 import { getMessages, isRtlLanguage } from "@/lib/messages";
 
 export interface ProductVariantDTO {
@@ -391,8 +392,13 @@ export function ProductConfigurator({
         <div className="relative aspect-square overflow-hidden rounded-2xl bg-[#E3F6FC] p-6">
           {activeImageUrl ? (
             <img
-              src={activeImageUrl}
+              src={shopifyImageUrl(activeImageUrl, { width: 1000 })}
+              srcSet={[500, 800, 1000, 1400]
+                .map((w) => `${shopifyImageUrl(activeImageUrl, { width: w })} ${w}w`)
+                .join(", ")}
+              sizes="(min-width: 1280px) 592px, (min-width: 1024px) 45vw, 100vw"
               alt={imageAlt(activeImageUrl)}
+              fetchPriority="high"
               onClick={() => setZoomOpen(true)}
               className="h-full w-full cursor-zoom-in object-contain transition duration-300"
             />
@@ -442,8 +448,10 @@ export function ProductConfigurator({
                   }`}
                 >
                   <img
-                    src={img.url}
+                    src={shopifyImageUrl(img.url, { width: 300 })}
                     alt={imageAlt(img.url)}
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-contain"
                   />
                 </button>
@@ -524,9 +532,11 @@ export function ProductConfigurator({
                         })
                       }
                       aria-label="About Plating Options"
-                      className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-zinc-400 text-[10px] font-bold text-zinc-500 transition hover:border-[#117C9B] hover:text-[#117C9B]"
+                      className="group -m-1 inline-flex h-6 w-6 items-center justify-center rounded-full"
                     >
-                      ?
+                      <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-zinc-400 text-[10px] font-bold text-zinc-500 transition group-hover:border-[#117C9B] group-hover:text-[#117C9B]">
+                        ?
+                      </span>
                     </button>
                   )}
                 </div>
@@ -540,7 +550,7 @@ export function ProductConfigurator({
                         type="button"
                         onClick={() => handleOptionSelect(option.name, val)}
                         aria-pressed={active}
-                        className="inline-flex items-center gap-2 text-sm text-zinc-700 transition hover:text-[#222222]"
+                        className="-my-1 inline-flex items-center gap-2 py-1 text-sm text-zinc-700 transition hover:text-[#222222]"
                       >
                         <span
                           className={`inline-flex h-5 w-5 items-center justify-center rounded-full border transition ${
@@ -786,7 +796,7 @@ export function ProductConfigurator({
           <div className="mt-2.5 text-center">
             <Link
               href={`${locale.pathPrefix}/cart`}
-              className="text-xs font-medium text-[#117C9B] underline transition hover:text-[#222222]"
+              className="py-1.5 text-xs font-medium text-[#0e6c88] underline transition hover:text-[#222222]"
             >
               {rtl
                 ? "أو أرسل لنا تصميمك عبر البريد الإلكتروني لاحقاً"
@@ -830,13 +840,28 @@ export function ProductConfigurator({
                   return (
                     <div key={addon.variantId} className="space-y-2">
                       <div className="flex items-center gap-2">
-                        <label className="flex cursor-pointer items-center gap-2 text-xs text-zinc-700 hover:text-[#222222] sm:text-sm">
+                        <label className="relative -my-1 flex cursor-pointer items-center gap-2 py-1 text-xs text-zinc-700 hover:text-[#222222] sm:text-sm">
+                          {/* The real checkbox spans the whole label so the tap target isn't just the 16px box */}
                           <input
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleAddon(addon.variantId)}
-                            className="h-4 w-4 shrink-0 rounded border-zinc-400 accent-[#2C7DA0]"
+                            className="peer absolute inset-0 m-0 h-full w-full cursor-pointer opacity-0"
                           />
+                          <span
+                            aria-hidden="true"
+                            className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] border peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[#117c9b] ${
+                              checked
+                                ? "border-[#2C7DA0] bg-[#2C7DA0]"
+                                : "border-[#767676] bg-white"
+                            }`}
+                          >
+                            {checked && (
+                              <svg viewBox="0 0 16 16" className="h-3 w-3 text-white" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M3.5 8.5l3 3 6-7" />
+                              </svg>
+                            )}
+                          </span>
                           <span className="leading-snug">
                             {label} -{" "}
                             <span className="font-semibold text-[#222222]">
@@ -858,9 +883,11 @@ export function ProductConfigurator({
                             })
                           }
                           aria-label={`About ${addon.title}`}
-                          className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-zinc-400 text-[10px] font-bold text-zinc-500 transition hover:border-[#117C9B] hover:text-[#117C9B]"
+                          className="group -m-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full"
                         >
-                          ?
+                          <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-zinc-400 text-[10px] font-bold text-zinc-500 transition group-hover:border-[#117C9B] group-hover:text-[#117C9B]">
+                            ?
+                          </span>
                         </button>
                       </div>
 

@@ -514,6 +514,7 @@ export async function CollectionPageContent({ handle }: { handle: string }) {
             <img
               src={heroImage}
               alt={title}
+              fetchPriority="high"
               className="max-h-72 w-auto object-contain sm:max-h-80"
             />
           </div>

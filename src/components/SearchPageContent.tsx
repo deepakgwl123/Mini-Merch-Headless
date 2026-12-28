@@ -1,6 +1,7 @@
 import { gql } from "@shopify/hydrogen";
 import Link from "next/link";
 
+import { shopifyImageUrl } from "@/lib/image";
 import { getMessages } from "@/lib/messages";
 import { getStorefrontClient } from "@/lib/storefront";
 
@@ -71,7 +72,8 @@ export async function SearchPageContent({ term }: { term: string }) {
               <div className="aspect-square overflow-hidden bg-zinc-100 p-4">
                 {product.featuredImage ? (
                   <img
-                    src={product.featuredImage.url}
+                    src={shopifyImageUrl(product.featuredImage.url, { width: 600 })}
+                    decoding="async"
                     alt={product.featuredImage.altText ?? product.title}
                     className="h-full w-full object-contain transition duration-300 group-hover:scale-105"
                   />

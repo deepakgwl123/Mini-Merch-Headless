@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { useCart, useCartActions, useCartForm } from "@/lib/cart";
 import { closeCartDrawer } from "@/lib/cart-drawer";
+import { shopifyImageUrl } from "@/lib/image";
 import { getMessages } from "@/lib/messages";
 import { getCartLinePricing } from "@/lib/quantity-breaks";
 
@@ -191,7 +192,7 @@ export function CartLineItem({ line }: { line: CartLineLike }) {
       <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50">
         {merchandise?.image ? (
           <img
-            src={merchandise.image.url}
+            src={shopifyImageUrl(merchandise.image.url, { width: 200 })}
             alt={merchandise.image.altText ?? productTitle}
             className="h-full w-full object-cover"
           />

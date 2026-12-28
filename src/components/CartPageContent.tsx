@@ -22,7 +22,7 @@ export function CartPageContent() {
         </h1>
         <Link
           href={locale.pathPrefix || "/"}
-          className="text-sm font-semibold text-[#117C9B] transition hover:text-[#222222]"
+          className="py-1 text-sm font-semibold text-[#117C9B] transition hover:text-[#222222]"
         >
           ← {messages.cart.continueShopping}
         </Link>
@@ -54,7 +54,7 @@ function CartPageBody() {
     return (
       <div className="mt-10 rounded-3xl border border-zinc-200 bg-[#F5F5F5] p-14 text-center">
         <p className="text-xl font-bold text-[#222222]">{messages.cart.empty}</p>
-        <p className="mt-2 text-sm text-zinc-500">{messages.cart.emptySub}</p>
+        <p className="mt-2 text-sm text-[#68686f]">{messages.cart.emptySub}</p>
         <Link
           href={locale.pathPrefix || "/"}
           className="mt-6 inline-flex rounded-full bg-[#35C5EF] px-7 py-3 text-sm font-bold text-[#111111] transition hover:bg-[#5cd2f3]"

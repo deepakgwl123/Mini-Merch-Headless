@@ -12,14 +12,14 @@ export function AnnouncementBar({ messages }: { messages: Messages }) {
         <div className="hidden items-center gap-2.5 md:flex" dir="ltr">
           <a
             href="tel:+16146867309"
-            className="transition hover:text-[#117C9B]"
+            className="-my-1 py-1 transition hover:text-[#117C9B]"
           >
             (614) 686-7309
           </a>
           <span className="text-zinc-500" aria-hidden="true">|</span>
           <a
             href="mailto:hello@mini-merch.com"
-            className="transition hover:text-[#117C9B]"
+            className="-my-1 py-1 transition hover:text-[#117C9B]"
           >
             hello@mini-merch.com
           </a>
@@ -56,7 +56,7 @@ export function AnnouncementBar({ messages }: { messages: Messages }) {
             rel="noopener noreferrer"
             className="transition hover:text-[#35C5EF]"
           >
-            <span aria-hidden="true">◎</span>
+            <span aria-hidden="true" className="font-symbol">◎</span>
             <span className="sr-only">Instagram</span>
           </a>
           <a

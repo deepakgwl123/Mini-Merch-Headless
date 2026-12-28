@@ -47,8 +47,10 @@ export function Footer({
         <div>
           <Link href={href("/")} className="inline-flex items-center">
             <img
-              src="/minimerch-logo.png"
+              src="/minimerch-logo-192.png"
               alt="Mini-Merch"
+              width={195}
+              height={192}
               loading="lazy"
               decoding="async"
               className="h-14 w-auto object-contain"
@@ -84,7 +86,7 @@ export function Footer({
               rel="noopener noreferrer"
               className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-200/90 text-sm font-bold text-zinc-700 transition hover:bg-[#35C5EF] hover:text-white"
             >
-              <span aria-hidden="true">◎</span>
+              <span aria-hidden="true" className="font-symbol">◎</span>
               <span className="sr-only">Instagram</span>
             </a>
           </div>
@@ -97,14 +99,14 @@ export function Footer({
           </h2>
           <ul className="mt-5 space-y-3 text-[15px] text-zinc-600">
             <li>
-              <Link href={href("/search?q=")} className="transition hover:text-[#117C9B]">
+              <Link href={href("/search?q=")} className="py-1 transition hover:text-[#117C9B]">
                 {messages.nav.stickers}
               </Link>
             </li>
             <li>
               <Link
                 href={href("/products/soft-enamel-pins")}
-                className="transition hover:text-[#117C9B]"
+                className="py-1 transition hover:text-[#117C9B]"
               >
                 {messages.nav.pins}
               </Link>
@@ -112,7 +114,7 @@ export function Footer({
             <li>
               <Link
                 href={href("/products/leather-patch")}
-                className="transition hover:text-[#117C9B]"
+                className="py-1 transition hover:text-[#117C9B]"
               >
                 {messages.nav.patches}
               </Link>
@@ -120,7 +122,7 @@ export function Footer({
             <li>
               <Link
                 href={href("/products/soft-enamel-pins")}
-                className="transition hover:text-[#117C9B]"
+                className="py-1 transition hover:text-[#117C9B]"
               >
                 {isAr ? "الميداليات" : "Keychains"}
               </Link>
@@ -128,13 +130,13 @@ export function Footer({
             <li>
               <Link
                 href={href("/products/soft-enamel-pins")}
-                className="transition hover:text-[#117C9B]"
+                className="py-1 transition hover:text-[#117C9B]"
               >
                 {isAr ? "المغناطيس" : "Magnets"}
               </Link>
             </li>
             <li>
-              <Link href={href("/cart")} className="transition hover:text-[#117C9B]">
+              <Link href={href("/cart")} className="py-1 transition hover:text-[#117C9B]">
                 {isAr ? "سلة التسوق" : "Your Cart"}
               </Link>
             </li>
@@ -178,7 +180,7 @@ export function Footer({
                 ]
             ).map((item) => (
               <li key={`${item.label}-${item.href}`}>
-                <Link href={href(item.href)} className="transition hover:text-[#117C9B]">
+                <Link href={href(item.href)} className="py-1 transition hover:text-[#117C9B]">
                   {item.label}
                 </Link>
               </li>
@@ -200,7 +202,7 @@ export function Footer({
             Phone:{" "}
             <a
               href="tel:+16146867309"
-              className="font-semibold text-[#222222] transition hover:text-[#117C9B]"
+              className="py-1 font-semibold text-[#222222] transition hover:text-[#117C9B]"
               dir="ltr"
             >
               (614) 686-7309

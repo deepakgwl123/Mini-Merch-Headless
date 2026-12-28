@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { shopifyImageUrl } from "@/lib/image";
+
 const RELATED_ITEMS = [
   {
     title: "Leather Patch",
@@ -82,8 +84,10 @@ export function YouMightAlsoLikeSlider({
               className="group relative flex aspect-square flex-col items-center justify-center overflow-hidden rounded-2xl bg-[#E1F4FC] p-6 transition hover:shadow-md"
             >
               <img
-                src={item.image}
+                src={shopifyImageUrl(item.image, { width: 448 })}
                 alt={item.title}
+                loading="lazy"
+                decoding="async"
                 className="h-48 w-48 object-contain transition duration-300 group-hover:scale-105 sm:h-56 sm:w-56"
               />
               <span className="mt-4 inline-flex items-center justify-center rounded-xl bg-white px-8 py-2.5 text-sm font-bold text-[#222222] shadow-sm transition group-hover:bg-[#35C5EF] group-hover:text-white">
@@ -105,19 +109,23 @@ export function YouMightAlsoLikeSlider({
       </div>
 
       {/* Dots */}
-      <div className="mt-6 flex items-center justify-center gap-2">
+      <div className="mt-6 flex items-center justify-center gap-4">
         {RELATED_ITEMS.map((item, idx) => (
           <button
             key={item.title}
             type="button"
             onClick={() => setStartIndex(idx)}
             aria-label={`Slide ${idx + 1}`}
-            className={`h-2 w-2 rounded-full transition ${
-              startIndex === idx
-                ? "bg-[#222222] scale-110"
-                : "bg-zinc-300 hover:bg-zinc-400"
-            }`}
-          />
+            className="group -m-2 flex h-6 w-6 items-center justify-center rounded-full"
+          >
+            <span
+              className={`h-2 w-2 rounded-full transition ${
+                startIndex === idx
+                  ? "bg-[#222222] scale-110"
+                  : "bg-zinc-300 group-hover:bg-zinc-400"
+              }`}
+            />
+          </button>
         ))}
       </div>
     </section>

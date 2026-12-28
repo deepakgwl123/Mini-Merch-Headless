@@ -5,6 +5,7 @@ import { ContactPageContent } from "@/components/ContactPageContent";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { JsonLd } from "@/components/JsonLd";
 import { parseFaqSections } from "@/lib/faq";
+import { fixHeadingOrder } from "@/lib/headings";
 import { toDescription } from "@/lib/site";
 import { getStorefrontClient } from "@/lib/storefront";
 
@@ -93,7 +94,7 @@ export async function InfoPageContent({ handle }: { handle: string }) {
           {bodyHtml && (
             <div
               className="mt-6 space-y-4 text-[15.5px] leading-[1.85] text-[#14303D] [&_a]:font-semibold [&_a]:text-[#0D222B] [&_a]:underline [&_code]:rounded [&_code]:bg-white/30 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-sm [&_code]:font-bold [&_code]:text-[#111111] [&_h2]:mt-7 [&_h2]:text-[20px] [&_h2]:font-bold [&_h2]:text-[#111111] [&_h3]:mt-6 [&_h3]:text-[18px] [&_h3]:font-bold [&_h3]:text-[#111111] [&_h4]:mt-6 [&_h4]:text-[18px] [&_h4]:font-semibold [&_h4]:text-[#111111] [&_li]:ms-5 [&_li]:list-disc [&_p]:mb-3 [&_strong]:font-semibold [&_strong]:text-[#111111] [&_ul]:space-y-1.5"
-              dangerouslySetInnerHTML={{ __html: bodyHtml }}
+              dangerouslySetInnerHTML={{ __html: fixHeadingOrder(bodyHtml) }}
             />
           )}
         </div>

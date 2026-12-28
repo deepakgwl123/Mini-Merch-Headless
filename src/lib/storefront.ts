@@ -9,6 +9,27 @@ import { cache } from "react";
 
 import { storefrontConfig } from "./config";
 import { i18n } from "./i18n";
+import { SITE_URL } from "./site";
+
+/**
+ * Storefront API client for a fixed locale (`""` or `"/ar"`). Doesn't read request
+ * headers, so it can be used inside `"use cache"` functions.
+ */
+export function createLocaleStorefrontClient(pathPrefix: string) {
+  return createStorefrontClient({
+    type: "public",
+    requestContext: createShopifyRequestContext({
+      request: {
+        headers: new Headers({ "x-storefront-url": `${SITE_URL}${pathPrefix}/` }),
+      },
+      i18n,
+    }),
+    config: {
+      storeDomain: storefrontConfig.storeDomain,
+      publicStorefrontToken: storefrontConfig.publicStorefrontToken,
+    },
+  });
+}
 
 /**
  * Request-scoped Storefront API client for Server Components.

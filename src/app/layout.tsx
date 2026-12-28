@@ -18,6 +18,8 @@ const notoArabic = Noto_Sans_Arabic({
   variable: "--font-noto-arabic",
   subsets: ["arabic"],
   weight: ["400", "500", "600", "700"],
+  // Only Arabic pages need it; preloading it on every page competes with the LCP image
+  preload: false,
 });
 
 export const metadata: Metadata = {

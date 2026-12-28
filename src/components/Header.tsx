@@ -26,6 +26,13 @@ function ChevronDown() {
   );
 }
 
+/** "More" alone doesn't say where the link goes; screen readers and crawlers get the full name. */
+function moreLinkSuffix(label: string) {
+  return label.trim().toLowerCase() === "more" ? (
+    <span className="sr-only"> products</span>
+  ) : null;
+}
+
 export type HeaderMenuStyle = "dropdown" | "mega";
 
 export interface HeaderSubItem {
@@ -262,8 +269,10 @@ export function Header({
         {/* Left: Brand Logo */}
         <Link href={href("/")} className="inline-flex shrink-0 items-center">
           <img
-            src="/minimerch-logo.png"
+            src="/minimerch-logo-192.png"
             alt="Mini-Merch"
+            width={195}
+            height={192}
             className="h-14 w-auto object-contain sm:h-16"
           />
         </Link>
@@ -293,13 +302,13 @@ export function Header({
                   <Link
                     href={href(item.href)}
                     onClick={() => setActiveMegaLabel(null)}
-                    className={`inline-flex items-center gap-1 transition hover:text-[#117C9B] ${
+                    className={`-my-0.5 inline-flex items-center gap-1 py-0.5 transition hover:text-[#117C9B] ${
                       activeMegaLabel === item.label
                         ? "font-semibold text-[#117C9B]"
                         : ""
                     }`}
                   >
-                    <span>{item.label}</span>
+                    <span>{item.label}{moreLinkSuffix(item.label)}</span>
                     <span
                       className={`inline-flex transition-transform duration-200 ${
                         activeMegaLabel === item.label ? "rotate-180 text-[#35C5EF]" : ""
@@ -320,9 +329,9 @@ export function Header({
               <div key={item.label} className="group relative py-2">
                 <Link
                   href={href(item.href)}
-                  className="inline-flex items-center gap-1 transition hover:text-[#117C9B]"
+                  className="-my-0.5 inline-flex items-center gap-1 py-0.5 transition hover:text-[#117C9B]"
                 >
-                  <span>{item.label}</span>
+                  <span>{item.label}{moreLinkSuffix(item.label)}</span>
                   <ChevronDown />
                 </Link>
 
@@ -395,7 +404,7 @@ export function Header({
                 }}
                 className="inline-flex items-center gap-1 py-2 transition hover:text-[#117C9B]"
               >
-                <span>{item.label}</span>
+                <span>{item.label}{moreLinkSuffix(item.label)}</span>
               </Link>
             ),
           )}

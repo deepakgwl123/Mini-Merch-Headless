@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 
 import { useCartActions } from "@/lib/cart";
 import { openCartDrawer } from "@/lib/cart-drawer";
+import { shopifyImageUrl } from "@/lib/image";
 import { useWishlist } from "@/lib/wishlist";
 
 export interface CollectionCardItem {
@@ -255,7 +256,7 @@ export function CollectionProductGrid({
                 {/* Vertical Cyan SALE Ribbon (matches live Soft Enamel Pin) */}
                 {card.onSale && (
                   <span
-                    className="pointer-events-none absolute end-3.5 top-0 z-10 flex h-12 w-6 items-start justify-center bg-[#35C5EF] pt-1.5 text-[10px] font-bold tracking-wider text-white"
+                    className="pointer-events-none absolute end-3.5 top-0 z-10 flex h-12 w-6 items-start justify-center bg-[#35C5EF] pt-1.5 text-[10px] font-bold tracking-wider text-[#0b3a4a]"
                     style={{
                       clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%)",
                     }}
@@ -355,8 +356,9 @@ export function CollectionProductGrid({
                 >
                   {card.image ? (
                     <img
-                      src={card.image}
+                      src={shopifyImageUrl(card.image, { width: 600 })}
                       alt={card.title}
+                      decoding="async"
                       className="h-52 w-[84%] object-contain transition duration-300 group-hover:scale-105 sm:h-56"
                     />
                   ) : (
@@ -395,7 +397,7 @@ export function CollectionProductGrid({
               <div className="relative flex h-44 w-full shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-[#DFF6FD] p-4 sm:w-52">
                 {card.onSale && (
                   <span
-                    className="pointer-events-none absolute end-3 top-0 z-10 flex h-11 w-5 items-start justify-center bg-[#35C5EF] pt-1 text-[9px] font-bold tracking-wider text-white"
+                    className="pointer-events-none absolute end-3 top-0 z-10 flex h-11 w-5 items-start justify-center bg-[#35C5EF] pt-1 text-[9px] font-bold tracking-wider text-[#0b3a4a]"
                     style={{
                       clipPath: "polygon(0 0, 100% 0, 100% 100%, 50% 84%, 0 100%)",
                     }}
@@ -410,8 +412,9 @@ export function CollectionProductGrid({
                   className="flex h-full w-full items-center justify-center"
                 >
                   <img
-                    src={card.image}
+                    src={shopifyImageUrl(card.image, { width: 400 })}
                     alt={card.title}
+                    decoding="async"
                     className="max-h-36 w-auto object-contain transition duration-300 group-hover:scale-105"
                   />
                 </Link>
@@ -502,7 +505,7 @@ export function CollectionProductGrid({
               <div className="sm:col-span-5">
                 <div className="flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-[#DFF6FD] p-6">
                   <img
-                    src={activeImg}
+                    src={shopifyImageUrl(activeImg, { width: 800 })}
                     alt={quickViewItem.title}
                     className="max-h-64 w-auto object-contain"
                   />
@@ -522,7 +525,7 @@ export function CollectionProductGrid({
                         }`}
                       >
                         <img
-                          src={thumb}
+                          src={shopifyImageUrl(thumb, { width: 200 })}
                           alt={`${quickViewItem.title} ${idx + 1}`}
                           className="h-full w-full object-contain"
                         />

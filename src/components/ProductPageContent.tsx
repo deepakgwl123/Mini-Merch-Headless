@@ -270,7 +270,7 @@ export async function ProductPageContent({
         <div className="mx-auto max-w-7xl px-6 py-10">
           {/* Breadcrumb */}
           <nav aria-label="Breadcrumb" className="mb-6 text-xs text-zinc-500">
-            <Link href={prefix || "/"} className="hover:text-zinc-900">
+            <Link href={prefix || "/"} className="py-1.5 hover:text-zinc-900">
               {messages.pdp.breadcrumbHome}
             </Link>
             <span className="mx-2">/</span>
