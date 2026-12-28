@@ -27,6 +27,12 @@ export const SITE_CONTACT = {
   addressCountry: "US",
 };
 
+export const SITE_SOCIAL = {
+  facebook: "https://www.facebook.com/people/Mini-Merch/100064292014223/",
+  twitter: "https://twitter.com/miniaturemerch",
+  instagram: "https://www.instagram.com/miniaturemerch/",
+};
+
 export const absoluteUrl = (path: string) =>
   path.startsWith("http") ? path : `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 

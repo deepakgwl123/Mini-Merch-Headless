@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { ContactPageContent } from "@/components/ContactPageContent";
 import { JsonLd } from "@/components/JsonLd";
+import { parseFaqSections } from "@/lib/faq";
 import { toDescription } from "@/lib/site";
 import { getStorefrontClient } from "@/lib/storefront";
 
@@ -23,21 +24,6 @@ const PAGE_BY_HANDLE_QUERY = gql(`
 
 const LIVE_PAGE_BG_URL =
   "https://mini-merch.com/cdn/shop/t/66/assets/page-bg.png?v=4510288657607339231792681899";
-
-function parseFaqSections(html: string): { q: string; aHtml: string }[] {
-  const matches = [...html.matchAll(/<h[2-4][^>]*>([\s\S]*?)<\/h[2-4]>/gi)];
-  if (matches.length === 0) return [];
-  const items: { q: string; aHtml: string }[] = [];
-  for (let i = 0; i < matches.length; i++) {
-    const m = matches[i];
-    const q = m[1].replace(/<[^>]+>/g, "").trim();
-    const start = (m.index ?? 0) + m[0].length;
-    const end = i + 1 < matches.length ? (matches[i + 1].index ?? html.length) : html.length;
-    const aHtml = html.slice(start, end).trim();
-    if (q) items.push({ q, aHtml });
-  }
-  return items;
-}
 
 export async function InfoPageContent({ handle }: { handle: string }) {
   if (handle === "contact-us" || handle === "contact") {

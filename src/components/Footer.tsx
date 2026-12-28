@@ -4,6 +4,7 @@ import { useLocale } from "@shopify/hydrogen/react";
 import Link from "next/link";
 
 import { getMessages, type Messages } from "@/lib/messages";
+import { SITE_SOCIAL } from "@/lib/site";
 
 export function Footer({
   messages: propMessages,
@@ -48,6 +49,8 @@ export function Footer({
             <img
               src="/minimerch-logo.png"
               alt="Mini-Merch"
+              loading="lazy"
+              decoding="async"
               className="h-14 w-auto object-contain"
             />
           </Link>
@@ -58,7 +61,7 @@ export function Footer({
           </p>
           <div className="mt-6 flex items-center gap-3.5 text-zinc-500">
             <a
-              href="https://mini-merch.com"
+              href={SITE_SOCIAL.facebook}
               target="_blank"
               rel="noopener noreferrer"
               className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-200/90 text-sm font-bold text-zinc-700 transition hover:bg-[#35C5EF] hover:text-white"
@@ -67,7 +70,7 @@ export function Footer({
               <span className="sr-only">Facebook</span>
             </a>
             <a
-              href="https://mini-merch.com"
+              href={SITE_SOCIAL.twitter}
               target="_blank"
               rel="noopener noreferrer"
               className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-200/90 text-sm font-bold text-zinc-700 transition hover:bg-[#35C5EF] hover:text-white"
@@ -76,7 +79,7 @@ export function Footer({
               <span className="sr-only">Twitter</span>
             </a>
             <a
-              href="https://mini-merch.com"
+              href={SITE_SOCIAL.instagram}
               target="_blank"
               rel="noopener noreferrer"
               className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-200/90 text-sm font-bold text-zinc-700 transition hover:bg-[#35C5EF] hover:text-white"

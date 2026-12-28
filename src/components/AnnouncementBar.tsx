@@ -1,4 +1,5 @@
 import type { Messages } from "@/lib/messages";
+import { SITE_SOCIAL } from "@/lib/site";
 
 export function AnnouncementBar({ messages }: { messages: Messages }) {
   return (
@@ -32,7 +33,7 @@ export function AnnouncementBar({ messages }: { messages: Messages }) {
         {/* Right: Social icons */}
         <div className="hidden items-center gap-3 text-zinc-700 md:flex">
           <a
-            href="https://mini-merch.com"
+            href={SITE_SOCIAL.facebook}
             target="_blank"
             rel="noopener noreferrer"
             className="font-bold transition hover:text-[#35C5EF]"
@@ -41,7 +42,7 @@ export function AnnouncementBar({ messages }: { messages: Messages }) {
             <span className="sr-only">Facebook</span>
           </a>
           <a
-            href="https://mini-merch.com"
+            href={SITE_SOCIAL.twitter}
             target="_blank"
             rel="noopener noreferrer"
             className="font-bold transition hover:text-[#35C5EF]"
@@ -50,7 +51,7 @@ export function AnnouncementBar({ messages }: { messages: Messages }) {
             <span className="sr-only">Twitter</span>
           </a>
           <a
-            href="https://mini-merch.com"
+            href={SITE_SOCIAL.instagram}
             target="_blank"
             rel="noopener noreferrer"
             className="transition hover:text-[#35C5EF]"

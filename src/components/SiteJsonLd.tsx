@@ -1,5 +1,13 @@
 import { JsonLd } from "@/components/JsonLd";
-import { SITE_CONTACT, SITE_DESCRIPTION, SITE_LOGO, SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
+import {
+  SITE_CONTACT,
+  SITE_DESCRIPTION,
+  SITE_LOGO,
+  SITE_NAME,
+  SITE_SOCIAL,
+  SITE_URL,
+  absoluteUrl,
+} from "@/lib/site";
 
 /** Organization + WebSite (with site search) for the home page. */
 export function SiteJsonLd({ prefix = "" }: { prefix?: string }) {
@@ -18,6 +26,7 @@ export function SiteJsonLd({ prefix = "" }: { prefix?: string }) {
             description: SITE_DESCRIPTION,
             email: SITE_CONTACT.email,
             telephone: SITE_CONTACT.telephone,
+            sameAs: Object.values(SITE_SOCIAL),
             address: {
               "@type": "PostalAddress",
               streetAddress: SITE_CONTACT.streetAddress,

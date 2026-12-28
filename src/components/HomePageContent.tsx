@@ -2,7 +2,10 @@ import { gql } from "@shopify/hydrogen";
 import Link from "next/link";
 
 import { ClientReviewsSlider } from "@/components/ClientReviewsSlider";
+import { JsonLd } from "@/components/JsonLd";
+import { parseFaqSections } from "@/lib/faq";
 import { getMessages } from "@/lib/messages";
+import { SITE_NAME, SITE_URL, toDescription } from "@/lib/site";
 import { getStorefrontClient } from "@/lib/storefront";
 
 const HOME_CATALOG_QUERY = gql(`
@@ -54,6 +57,8 @@ const HOME_CATALOG_QUERY = gql(`
       handle
       title
       description
+      vendor
+      availableForSale
       featuredImage {
         url
         altText
@@ -70,6 +75,8 @@ const HOME_CATALOG_QUERY = gql(`
       handle
       title
       description
+      vendor
+      availableForSale
       featuredImage {
         url
         altText
@@ -87,6 +94,8 @@ const HOME_CATALOG_QUERY = gql(`
         handle
         title
         description
+        vendor
+        availableForSale
         featuredImage {
           url
           altText
@@ -98,6 +107,9 @@ const HOME_CATALOG_QUERY = gql(`
           }
         }
       }
+    }
+    faqPage: page(handle: "faqs") {
+      body
     }
   }
 `);
@@ -354,6 +366,65 @@ export async function HomePageContent() {
     (p) => !p.handle.startsWith("addon-"),
   );
 
+  const ldProducts = [data?.pin, data?.patch, ...bestSellers].filter(
+    (p, i, all): p is NonNullable<typeof p> =>
+      !!p && all.findIndex((o) => o?.id === p.id) === i,
+  );
+  const faqs = parseFaqSections(data?.faqPage?.body ?? "");
+  const homeLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      ...(ldProducts.length > 0
+        ? [
+            {
+              "@type": "ItemList",
+              name: messages.home.bestSellers,
+              itemListElement: ldProducts.map((p, i) => {
+                const url = `${SITE_URL}${prefix}/products/${p.handle}`;
+                return {
+                  "@type": "ListItem",
+                  position: i + 1,
+                  url,
+                  item: {
+                    "@type": "Product",
+                    "@id": `${url}#product`,
+                    name: p.title,
+                    url,
+                    description: toDescription(p.description, 300) || undefined,
+                    image: p.featuredImage?.url,
+                    brand: { "@type": "Brand", name: p.vendor || SITE_NAME },
+                    offers: {
+                      "@type": "Offer",
+                      url,
+                      price: p.priceRange.minVariantPrice.amount,
+                      priceCurrency: p.priceRange.minVariantPrice.currencyCode,
+                      availability: p.availableForSale
+                        ? "https://schema.org/InStock"
+                        : "https://schema.org/OutOfStock",
+                      itemCondition: "https://schema.org/NewCondition",
+                    },
+                  },
+                };
+              }),
+            },
+          ]
+        : []),
+      ...(faqs.length > 0
+        ? [
+            {
+              "@type": "FAQPage",
+              url: `${SITE_URL}${prefix}/pages/faqs`,
+              mainEntity: faqs.map((item) => ({
+                "@type": "Question",
+                name: item.q,
+                acceptedAnswer: { "@type": "Answer", text: toDescription(item.aHtml, 1000) },
+              })),
+            },
+          ]
+        : []),
+    ],
+  };
+
   const formatMoney = (amount: string) =>
     new Intl.NumberFormat(isAr ? "ar-US" : "en-US", {
       style: "currency",
@@ -362,6 +433,7 @@ export async function HomePageContent() {
 
   return (
     <div className="bg-white text-[#222222]">
+      {homeLd["@graph"].length > 0 && <JsonLd data={homeLd} />}
       {/* 1 & 2. Hero Banner + Overlapping Recent Projects — Pixel-matched to live mini-merch.com */}
       <section className="relative">
         {/* Cyan background band extending behind Hero + top half of Recent Projects */}
@@ -396,6 +468,7 @@ export async function HomePageContent() {
                 <img
                   src={heroImageUrl}
                   alt={heroImageAlt}
+                  fetchPriority="high"
                   width={heroImageWidth}
                   height={heroImageHeight}
                   style={
@@ -446,7 +519,9 @@ export async function HomePageContent() {
                   <div className="h-36 w-24 shrink-0 overflow-hidden rounded-2xl bg-zinc-200 min-[400px]:h-44 min-[400px]:w-32 sm:w-36">
                     <img
                       src={project.image}
-                      alt={project.title}
+                      alt={`${project.title} – ${project.subtitle}`}
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
                   </div>
@@ -483,7 +558,13 @@ export async function HomePageContent() {
                 >
                   <img
                     src={item.image}
-                    alt={isAr ? item.labelAr : item.labelEn}
+                    alt={
+                      isAr
+                        ? item.labelAr
+                        : `Custom ${item.labelEn.replace(/^Shop /, "").toLowerCase()} by Mini-Merch – ${item.tags.map((t) => t.en).join(", ")}`
+                    }
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover object-bottom transition duration-500 hover:scale-105"
                   />
                 </Link>
@@ -660,7 +741,9 @@ export async function HomePageContent() {
                 <div className="aspect-square w-full overflow-hidden rounded-xl bg-zinc-100">
                   <img
                     src={item.image}
-                    alt={isAr ? item.titleAr : item.titleEn}
+                    alt={isAr ? item.titleAr : `Custom ${item.titleEn.toLowerCase()} by Mini-Merch`}
+                    loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                   />
                 </div>
