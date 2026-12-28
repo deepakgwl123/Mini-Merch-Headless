@@ -13,12 +13,11 @@ export async function generateMetadata({
   return infoPageMetadata((await params).handle);
 }
 
-export default async function ArShopifyInfoPage({
+export default function ArShopifyInfoPage({
   params,
 }: {
   params: Promise<{ handle: string }>;
 }) {
-  const { handle } = await params;
   return (
     <Suspense
       fallback={
@@ -27,7 +26,12 @@ export default async function ArShopifyInfoPage({
         </div>
       }
     >
-      <InfoPageContent handle={handle} />
+      <InfoPageResolver params={params} />
     </Suspense>
   );
+}
+
+async function InfoPageResolver({ params }: { params: Promise<{ handle: string }> }) {
+  const { handle } = await params;
+  return <InfoPageContent handle={handle} />;
 }

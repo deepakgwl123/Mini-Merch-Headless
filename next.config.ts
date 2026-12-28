@@ -5,8 +5,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   // Put page titles/descriptions in the initial <head> for every client instead of streaming
-  // them into <body>; SEO tools like Lighthouse only read <head>.
-  htmlLimitedBots: /.*/,
+  // them into <body>; SEO tools like Lighthouse only read <head>. Production only: `next dev`'s
+  // static-shell check throws a false "did not produce a static shell" invariant with it.
+  ...(process.env.NODE_ENV === "production" ? { htmlLimitedBots: /.*/ } : {}),
   async headers() {
     return [
       {
