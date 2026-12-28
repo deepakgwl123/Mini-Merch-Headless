@@ -102,6 +102,7 @@ export function ClientReviewsSlider({
                       <div className="mt-0.5 flex items-center gap-1.5">
                         <span
                           className="text-xs tracking-tight text-[#F5B400]"
+                          role="img"
                           aria-label="5 out of 5 stars"
                         >
                           ★★★★★

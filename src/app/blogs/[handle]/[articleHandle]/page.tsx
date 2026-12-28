@@ -1,6 +1,18 @@
 import { Suspense } from "react";
 
+import type { Metadata } from "next";
+
 import { BlogArticleContent } from "@/components/BlogArticleContent";
+import { articleMetadata } from "@/lib/seo";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ handle: string; articleHandle: string }>;
+}): Promise<Metadata> {
+  const { handle, articleHandle } = await params;
+  return articleMetadata(handle, articleHandle);
+}
 
 async function BlogArticleRoute({
   params,

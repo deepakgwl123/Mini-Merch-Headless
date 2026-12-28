@@ -22,6 +22,8 @@ const HOME_CATALOG_QUERY = gql(`
             image {
               url
               altText
+              width
+              height
             }
           }
         }
@@ -256,7 +258,13 @@ export async function HomePageContent() {
   // Extract Hero Banner from Shopify Metaobject ("Home Hero Banner" → handle: main)
   const heroFields = new Map<
     string,
-    { value?: string | null; imageUrl?: string; imageAlt?: string | null }
+    {
+      value?: string | null;
+      imageUrl?: string;
+      imageAlt?: string | null;
+      imageWidth?: number | null;
+      imageHeight?: number | null;
+    }
   >();
   for (const f of data?.homeHero?.fields ?? []) {
     const img = f.reference && "image" in f.reference ? f.reference.image : undefined;
@@ -264,6 +272,8 @@ export async function HomePageContent() {
       value: f.value,
       imageUrl: img?.url,
       imageAlt: img?.altText,
+      imageWidth: img?.width,
+      imageHeight: img?.height,
     });
   }
 
@@ -281,9 +291,13 @@ export async function HomePageContent() {
     : heroFields.get("button_text")?.value || "Shop Now";
   const heroButtonLink =
     heroFields.get("button_link")?.value || "/products/soft-enamel-pins";
+  const heroImage = heroFields.get("hero_image");
   const heroImageUrl =
-    heroFields.get("hero_image")?.imageUrl ||
+    heroImage?.imageUrl ||
     "https://mini-merch.com/cdn/shop/files/Keychain_fixed.png?v=1732294561";
+  const [heroImageWidth, heroImageHeight] = heroImage?.imageUrl
+    ? [heroImage.imageWidth ?? undefined, heroImage.imageHeight ?? undefined]
+    : [480, 828];
   const heroImageAlt =
     heroFields.get("hero_image")?.imageAlt || "Custom High Quality Mini-Merch";
 
@@ -359,7 +373,7 @@ export async function HomePageContent() {
                   <span className="block text-[#323232] lg:whitespace-nowrap">
                     {heroHeading}
                   </span>
-                  <span className="mt-1 block text-[#35C5EF]">
+                  <span className="mt-1 block text-[#0891B2]">
                     {heroHighlighted}
                   </span>
                 </h1>
@@ -382,7 +396,18 @@ export async function HomePageContent() {
                 <img
                   src={heroImageUrl}
                   alt={heroImageAlt}
-                  className="max-h-[340px] w-auto object-contain drop-shadow-lg sm:max-h-[380px]"
+                  width={heroImageWidth}
+                  height={heroImageHeight}
+                  style={
+                    heroImageHeight
+                      ? ({ "--hero-h": `${heroImageHeight}px` } as React.CSSProperties)
+                      : undefined
+                  }
+                  className={`max-h-[340px] w-auto object-contain drop-shadow-lg sm:max-h-[380px] ${
+                    heroImageHeight
+                      ? "h-[min(var(--hero-h),340px)] sm:h-[min(var(--hero-h),380px)]"
+                      : ""
+                  }`}
                 />
               </div>
             </div>
@@ -413,12 +438,12 @@ export async function HomePageContent() {
                         {project.subtitle}
                       </p>
                     </div>
-                    <span className="mt-5 inline-flex items-center justify-center rounded-lg bg-black px-5 py-2.5 text-xs font-bold text-white transition group-hover:bg-[#35C5EF] group-hover:text-[#111111]">
+                    <span className="mt-5 inline-flex max-w-full items-center justify-center rounded-lg bg-black px-4 py-2.5 text-center text-xs font-bold text-white transition group-hover:bg-[#35C5EF] group-hover:text-[#111111] min-[400px]:px-5">
                       {project.cta}
                     </span>
                   </div>
 
-                  <div className="h-44 w-32 shrink-0 overflow-hidden rounded-2xl bg-zinc-200 sm:w-36">
+                  <div className="h-36 w-24 shrink-0 overflow-hidden rounded-2xl bg-zinc-200 min-[400px]:h-44 min-[400px]:w-32 sm:w-36">
                     <img
                       src={project.image}
                       alt={project.title}

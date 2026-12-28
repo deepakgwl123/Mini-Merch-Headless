@@ -33,7 +33,7 @@ export function Footer({
             <span className="text-base font-bold text-[#222222] sm:text-lg">
               {isAr ? "استخدم الكود:" : "Use Code:"}
             </span>
-            <span className="rounded-lg border border-dashed border-[#35C5EF] bg-[#F5FCFF] px-5 py-2 font-mono text-sm font-bold tracking-wider text-[#35C5EF] sm:text-base">
+            <span className="rounded-lg border border-dashed border-[#35C5EF] bg-[#F5FCFF] px-5 py-2 font-mono text-sm font-bold tracking-wider text-[#117C9B] sm:text-base">
               FREE_SHIPPING
             </span>
           </div>
@@ -61,37 +61,37 @@ export function Footer({
               href="https://mini-merch.com"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Facebook"
               className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-200/90 text-sm font-bold text-zinc-700 transition hover:bg-[#35C5EF] hover:text-white"
             >
-              f
+              <span aria-hidden="true">f</span>
+              <span className="sr-only">Facebook</span>
             </a>
             <a
               href="https://mini-merch.com"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Twitter"
               className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-200/90 text-sm font-bold text-zinc-700 transition hover:bg-[#35C5EF] hover:text-white"
             >
-              𝕏
+              <span aria-hidden="true">𝕏</span>
+              <span className="sr-only">Twitter</span>
             </a>
             <a
               href="https://mini-merch.com"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="Instagram"
               className="flex h-9 w-9 items-center justify-center rounded-full bg-zinc-200/90 text-sm font-bold text-zinc-700 transition hover:bg-[#35C5EF] hover:text-white"
             >
-              ◎
+              <span aria-hidden="true">◎</span>
+              <span className="sr-only">Instagram</span>
             </a>
           </div>
         </div>
 
         {/* Col 2: Products */}
         <div>
-          <h3 className="text-base font-bold tracking-tight text-[#1A1A1A] sm:text-[17px]">
+          <h2 className="text-base font-bold tracking-tight text-[#1A1A1A] sm:text-[17px]">
             {messages.footer.products}
-          </h3>
+          </h2>
           <ul className="mt-5 space-y-3 text-[15px] text-zinc-600">
             <li>
               <Link href={href("/search?q=")} className="transition hover:text-[#117C9B]">
@@ -140,9 +140,9 @@ export function Footer({
 
         {/* Col 3: Useful Links — Shopify Footer Menu driven with Mini-Merch defaults */}
         <div>
-          <h3 className="text-base font-bold tracking-tight text-[#1A1A1A] sm:text-[17px]">
+          <h2 className="text-base font-bold tracking-tight text-[#1A1A1A] sm:text-[17px]">
             {isAr ? "روابط مفيدة" : "Useful Links"}
-          </h3>
+          </h2>
           <ul className="mt-5 space-y-3 text-[15px] text-zinc-600">
             {(usefulLinks && usefulLinks.length > 0
               ? usefulLinks
@@ -185,9 +185,9 @@ export function Footer({
 
         {/* Col 4: Contact Us */}
         <div>
-          <h3 className="text-base font-bold tracking-tight text-[#1A1A1A] sm:text-[17px]">
+          <h2 className="text-base font-bold tracking-tight text-[#1A1A1A] sm:text-[17px]">
             {isAr ? "اتصل بنا" : "Contact Us"}
-          </h3>
+          </h2>
           <p className="mt-5 text-[15px] leading-7 text-zinc-600">
             Address: 7156 Weddington Rd. #120
             <br />

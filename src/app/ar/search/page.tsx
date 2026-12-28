@@ -2,6 +2,8 @@ import { Suspense } from "react";
 
 import { SearchPageContent } from "@/components/SearchPageContent";
 
+export const metadata = { title: "بحث", robots: { index: false } };
+
 export default async function ArabicSearchPage({
   searchParams,
 }: {
@@ -10,7 +12,7 @@ export default async function ArabicSearchPage({
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-7xl px-6 py-24 text-center text-sm text-zinc-500">
+        <div className="mx-auto min-h-dvh max-w-7xl px-6 py-24 text-center text-sm text-zinc-500">
           جاري البحث…
         </div>
       }

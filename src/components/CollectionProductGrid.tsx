@@ -207,7 +207,7 @@ export function CollectionProductGrid({
             id="collection-sort"
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as SortOption)}
-            className="cursor-pointer appearance-none bg-transparent pe-7 ps-2 py-1 text-[13.5px] font-medium text-[#333333] outline-none transition hover:text-[#111111]"
+            className="cursor-pointer appearance-none rounded bg-transparent pe-7 ps-2 py-1 text-[13.5px] font-medium text-[#333333] outline-none transition hover:text-[#111111] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#117C9B]"
           >
             <option value="default">
               {isAr ? "الترتيب الافتراضي" : "Default sorting"}

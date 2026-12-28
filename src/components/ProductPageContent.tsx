@@ -2,7 +2,9 @@ import { gql } from "@shopify/hydrogen";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { JsonLd } from "@/components/JsonLd";
 import { getMessages } from "@/lib/messages";
+import { SITE_NAME, SITE_URL, toDescription } from "@/lib/site";
 import { getStorefrontClient } from "@/lib/storefront";
 import {
   ProductConfigurator,
@@ -20,6 +22,8 @@ const PRODUCT_DETAIL_QUERY = gql(`
       id
       handle
       title
+      vendor
+      description
       descriptionHtml
       options {
         name
@@ -37,6 +41,7 @@ const PRODUCT_DETAIL_QUERY = gql(`
         nodes {
           id
           title
+          sku
           availableForSale
           price {
             amount
@@ -202,8 +207,55 @@ export async function ProductPageContent({
 
   const initialVariantId = initialVariant?.id ?? product.variants[0]?.id ?? "";
 
+  const productUrl = `${SITE_URL}${prefix}/products/${product.handle}`;
+  const priceValidUntil = `${new Date().getUTCFullYear() + 1}-12-31`;
+  const productLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        "@id": `${productUrl}#product`,
+        name: product.title,
+        url: productUrl,
+        description: toDescription(rawProduct.description, 5000) || undefined,
+        image: product.images.map((i) => i.url),
+        brand: { "@type": "Brand", name: rawProduct.vendor || SITE_NAME },
+        sku: rawProduct.variants.nodes[0]?.sku || undefined,
+        productID: rawProduct.id.split("/").pop(),
+        offers: rawProduct.variants.nodes.map((v) => ({
+          "@type": "Offer",
+          url: `${productUrl}?variant=${v.id.split("/").pop()}`,
+          name: v.title,
+          sku: v.sku || undefined,
+          price: v.price.amount,
+          priceCurrency: v.price.currencyCode,
+          availability: v.availableForSale
+            ? "https://schema.org/InStock"
+            : "https://schema.org/OutOfStock",
+          itemCondition: "https://schema.org/NewCondition",
+          priceValidUntil,
+          seller: { "@type": "Organization", name: SITE_NAME },
+          hasMerchantReturnPolicy: {
+            "@type": "MerchantReturnPolicy",
+            applicableCountry: "US",
+            returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
+            merchantReturnLink: `${SITE_URL}/pages/return-refund-policy`,
+          },
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: messages.pdp.breadcrumbHome, item: `${SITE_URL}${prefix || "/"}` },
+          { "@type": "ListItem", position: 2, name: product.title, item: productUrl },
+        ],
+      },
+    ],
+  };
+
   return (
     <div>
+      <JsonLd data={productLd} />
       {/* Top Product Section — soft #F3F8FB background matching live mini-merch.com */}
       <div className="bg-[#F3F8FB]">
         <div className="mx-auto max-w-7xl px-6 py-10">

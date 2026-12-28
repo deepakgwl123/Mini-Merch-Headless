@@ -144,7 +144,7 @@ export async function BlogArticleContent({
               {article.author ? (
                 <>
                   {isAr ? "بواسطة" : "By"}{" "}
-                  <span className="text-[#35C5EF]">{article.author}</span> /{" "}
+                  <span className="text-[#117C9B]">{article.author}</span> /{" "}
                 </>
               ) : null}
               {formatDate(article.publishedAt)}

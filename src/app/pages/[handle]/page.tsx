@@ -1,6 +1,17 @@
 import { Suspense } from "react";
 
+import type { Metadata } from "next";
+
 import { InfoPageContent } from "@/components/InfoPageContent";
+import { infoPageMetadata } from "@/lib/seo";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ handle: string }>;
+}): Promise<Metadata> {
+  return infoPageMetadata((await params).handle);
+}
 
 export default async function ShopifyInfoPage({
   params,

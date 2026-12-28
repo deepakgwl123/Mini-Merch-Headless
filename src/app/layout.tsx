@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Noto_Sans_Arabic, Open_Sans } from "next/font/google";
 import { Suspense } from "react";
 
+import { SITE_DESCRIPTION, SITE_LOGO, SITE_NAME, SITE_URL } from "@/lib/site";
 import { AppShell } from "./app-shell";
 import "./globals.css";
 
@@ -19,9 +20,20 @@ const notoArabic = Noto_Sans_Arabic({
 });
 
 export const metadata: Metadata = {
-  title: "Mini-Merch | Custom Enamel Pins, Leather Patches & Merch",
-  description:
-    "Create your own custom soft enamel pins, leather patches, stickers, and merch with free online art proofs.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Mini-Merch | Custom Enamel Pins, Leather Patches & Merch",
+    template: `%s | ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_US",
+    images: [{ url: SITE_LOGO, alt: SITE_NAME }],
+  },
+  twitter: { card: "summary" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -36,9 +48,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <div className="flex min-h-dvh flex-col">
               <div className="h-9 bg-zinc-950" />
               <div className="h-16 border-b border-zinc-200 bg-white" />
-              <main className="flex flex-1 items-center justify-center p-12 text-sm text-zinc-400">
+              <div className="flex flex-1 items-center justify-center p-12 text-sm text-zinc-600">
                 Loading Mini-Merch…
-              </main>
+              </div>
             </div>
           }
         >

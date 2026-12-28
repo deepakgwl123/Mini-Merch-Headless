@@ -75,6 +75,9 @@ export function BlogListClient({
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           {/* LEFT MAIN COLUMN: 2-Column Editorial Grid (matches live mini-merch.com/blogs/news) */}
           <div className="lg:col-span-8">
+            <h1 className="mb-8 text-3xl font-extrabold tracking-tight text-[#111111] sm:text-4xl">
+              {blogTitle}
+            </h1>
             {(activeTag || search.trim()) && (
               <div className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-md border border-zinc-200 bg-zinc-50 px-4 py-2.5 text-xs text-zinc-600">
                 <span>
@@ -136,7 +139,7 @@ export function BlogListClient({
                         {article.author ? (
                           <>
                             {isAr ? "بواسطة" : "By"}{" "}
-                            <span className="text-[#35C5EF]">
+                            <span className="text-[#117C9B]">
                               {article.author}
                             </span>{" "}
                             /{" "}
@@ -218,7 +221,8 @@ export function BlogListClient({
                   setPage(1);
                 }}
                 placeholder={isAr ? "ابحث في المدونة" : "Search our blogs"}
-                className="w-full rounded border border-zinc-200 bg-white py-2.5 pe-10 ps-3.5 text-sm text-zinc-800 placeholder:text-zinc-400 focus:border-[#35C5EF] focus:outline-none"
+                aria-label={isAr ? "ابحث في المدونة" : "Search our blogs"}
+                className="w-full rounded border border-zinc-200 bg-white py-2.5 pe-10 ps-3.5 text-sm text-zinc-800 placeholder:text-zinc-500 focus:border-[#35C5EF] focus:outline-none"
               />
               <svg
                 xmlns="http://www.w3.org/2000/svg"

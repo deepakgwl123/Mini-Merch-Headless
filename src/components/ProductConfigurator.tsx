@@ -559,7 +559,9 @@ export function ProductConfigurator({
               <table className="w-full text-start text-sm">
                 <thead className="border-b border-zinc-200 text-xs font-bold text-[#222222]">
                   <tr>
-                    <th className="w-12 py-3 ps-4" aria-label="Select" />
+                    <th className="w-12 py-3 ps-4">
+                      <span className="sr-only">Select</span>
+                    </th>
                     <th className="px-3 py-3 text-start">
                       {messages.pdp.qtyColumn}
                     </th>

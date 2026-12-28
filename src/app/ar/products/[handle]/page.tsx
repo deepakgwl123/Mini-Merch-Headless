@@ -1,6 +1,17 @@
 import { Suspense } from "react";
 
+import type { Metadata } from "next";
+
 import { ProductPageContent } from "@/components/ProductPageContent";
+import { productMetadata } from "@/lib/seo";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ handle: string }>;
+}): Promise<Metadata> {
+  return productMetadata((await params).handle);
+}
 
 export default function ArabicProductPage({
   params,
@@ -12,7 +23,7 @@ export default function ArabicProductPage({
   return (
     <Suspense
       fallback={
-        <div className="mx-auto max-w-7xl px-6 py-24 text-center text-sm text-zinc-500">
+        <div className="mx-auto min-h-dvh max-w-7xl px-6 py-24 text-center text-sm text-zinc-500">
           جاري تحميل المنتج…
         </div>
       }

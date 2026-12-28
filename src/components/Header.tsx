@@ -460,7 +460,7 @@ export function Header({
             }}
             aria-controls={CART_DRAWER_ID}
             aria-haspopup="dialog"
-            aria-label={messages.nav.cart}
+            aria-label={`${messages.nav.cart} ${totalQuantity}`}
             className="relative inline-flex h-9 w-9 items-center justify-center rounded-full transition hover:bg-zinc-100"
           >
             <svg
