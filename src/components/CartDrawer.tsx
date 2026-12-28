@@ -9,6 +9,7 @@ import { CART_DRAWER_ID, closeCartDrawer } from "@/lib/cart-drawer";
 import { getMessages } from "@/lib/messages";
 import { getCartTieredSubtotal } from "@/lib/quantity-breaks";
 import { CartLineItem } from "./CartLineItem";
+import { CheckoutLink } from "./CheckoutLink";
 
 export function CartDrawer() {
   const locale = useLocale();
@@ -158,12 +159,12 @@ function CartDrawerBody() {
 
         <div className="mt-4 flex flex-col gap-2">
           {cart.checkoutUrl && (
-            <a
+            <CheckoutLink
               href={cart.checkoutUrl}
               className="flex w-full items-center justify-center rounded-full bg-[#35C5EF] px-5 py-3 text-sm font-bold text-[#111111] transition hover:bg-[#5cd2f3]"
             >
               {messages.cart.checkout}
-            </a>
+            </CheckoutLink>
           )}
           <Link
             href={`${locale.pathPrefix}/cart`}

@@ -8,6 +8,7 @@ import { useCart, useSuspenseCart } from "@/lib/cart";
 import { getMessages } from "@/lib/messages";
 import { getCartTieredSubtotal } from "@/lib/quantity-breaks";
 import { CartLineItem } from "./CartLineItem";
+import { CheckoutLink } from "./CheckoutLink";
 
 export function CartPageContent() {
   const locale = useLocale();
@@ -106,12 +107,12 @@ function CartPageBody() {
         </div>
 
         {cart.checkoutUrl && (
-          <a
+          <CheckoutLink
             href={cart.checkoutUrl}
             className="mt-6 flex w-full items-center justify-center rounded-full bg-[#35C5EF] px-6 py-3.5 text-sm font-extrabold text-[#111111] shadow-xs transition hover:bg-[#5cd2f3]"
           >
             {messages.cart.checkout}
-          </a>
+          </CheckoutLink>
         )}
       </aside>
     </div>
