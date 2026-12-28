@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "@shopify/hydrogen/react";
+import { ShopPayButton, useLocale } from "@shopify/hydrogen/react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -8,6 +8,7 @@ import { useCartActions } from "@/lib/cart";
 import { openCartDrawer } from "@/lib/cart-drawer";
 import { shopifyImageUrl } from "@/lib/image";
 import { getMessages, isRtlLanguage } from "@/lib/messages";
+import { PurchaseAssurance, turnaroundWeeks } from "./PurchaseAssurance";
 
 export interface ProductVariantDTO {
   id: string;
@@ -270,9 +271,9 @@ export function ProductConfigurator({
     }
   }
 
-  async function handleAddToCart(e: React.FormEvent) {
-    e.preventDefault();
-    if (!selectedVariant) return;
+  /** Adds the configured product (artwork, add-ons, notes) to the cart; false if it failed. */
+  async function addConfiguredItemsToCart(): Promise<boolean> {
+    if (!selectedVariant) return false;
     setCartError(null);
     setSubmitting(true);
 
@@ -347,14 +348,31 @@ export function ProductConfigurator({
       }
 
       refresh();
-      openCartDrawer();
+      return true;
     } catch (err) {
       setCartError(
         err instanceof Error ? err.message : "Could not add to cart.",
       );
+      return false;
     } finally {
       setSubmitting(false);
     }
+  }
+
+  async function handleAddToCart(e: React.FormEvent) {
+    e.preventDefault();
+    if (await addConfiguredItemsToCart()) openCartDrawer();
+  }
+
+  // Shop Pay's own link would check out the bare variant and drop the artwork and add-ons,
+  // so the configured items go into the cart first and the cart checks out with Shop Pay.
+  async function handleShopPayClick(e: React.MouseEvent) {
+    const anchor = e.nativeEvent
+      .composedPath()
+      .find((node): node is HTMLAnchorElement => node instanceof HTMLAnchorElement);
+    if (!anchor?.href) return;
+    e.preventDefault();
+    if (await addConfiguredItemsToCart()) window.location.assign(anchor.href);
   }
 
   // Order options so Plating/Color appears before Size (matching live mini-merch.com)
@@ -988,6 +1006,25 @@ export function ProductConfigurator({
               {submitting ? messages.pdp.adding : messages.pdp.addToCart}
             </span>
           </button>
+
+          {selectedVariant && (
+            <div onClickCapture={handleShopPayClick} className="w-52">
+              <ShopPayButton
+                disabled={submitting || uploading || !selectedVariant.availableForSale}
+                width="100%"
+                borderRadius="8px"
+                accessibilityLabel={messages.pdp.shopPayLabel}
+              />
+            </div>
+          )}
+
+          <PurchaseAssurance
+            messages={messages}
+            language={locale.language}
+            pathPrefix={locale.pathPrefix}
+            weeks={turnaroundWeeks([product.title])}
+            className="mt-2 w-full border-t border-zinc-200 pt-4"
+          />
         </div>
       </form>
 

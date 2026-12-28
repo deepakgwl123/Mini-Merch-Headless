@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "@shopify/hydrogen/react";
+import { ShopPayButton, useLocale } from "@shopify/hydrogen/react";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -9,6 +9,7 @@ import { getMessages } from "@/lib/messages";
 import { getCartTieredSubtotal } from "@/lib/quantity-breaks";
 import { CartLineItem } from "./CartLineItem";
 import { CheckoutLink } from "./CheckoutLink";
+import { PurchaseAssurance, productTitles, turnaroundWeeks } from "./PurchaseAssurance";
 
 export function CartPageContent() {
   const locale = useLocale();
@@ -114,6 +115,22 @@ function CartPageBody() {
             {messages.cart.checkout}
           </CheckoutLink>
         )}
+        <div className="mt-3">
+          <ShopPayButton
+            disabled={totalsPending}
+            width="100%"
+            borderRadius="9999px"
+            accessibilityLabel={messages.pdp.shopPayLabel}
+          />
+        </div>
+
+        <PurchaseAssurance
+          messages={messages}
+          language={locale.language}
+          pathPrefix={locale.pathPrefix}
+          weeks={turnaroundWeeks(productTitles(lines))}
+          className="mt-5 border-t border-zinc-200 pt-4"
+        />
       </aside>
     </div>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "@shopify/hydrogen/react";
+import { ShopPayButton, useLocale } from "@shopify/hydrogen/react";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -166,6 +166,12 @@ function CartDrawerBody() {
               {messages.cart.checkout}
             </CheckoutLink>
           )}
+          <ShopPayButton
+            disabled={totalsPending}
+            width="100%"
+            borderRadius="9999px"
+            accessibilityLabel={messages.pdp.shopPayLabel}
+          />
           <Link
             href={`${locale.pathPrefix}/cart`}
             onClick={closeCartDrawer}

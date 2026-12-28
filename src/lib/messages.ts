@@ -120,6 +120,15 @@ export interface Messages {
     shippingTitle: string;
     shippingText: string;
     breadcrumbHome: string;
+    shopPayLabel: string;
+    freeShipping: string;
+    freeShippingNote: string;
+    shipsIn: string;
+    shipsInEstimate: string;
+    trustSecure: string;
+    trustProof: string;
+    trustRefund: string;
+    returnsPolicy: string;
   };
 }
 
@@ -265,6 +274,15 @@ const en: Messages = {
     shippingText:
       "Turnaround time on stickers is 1–2 weeks. Turnaround time on metal products and patches is 3–4 weeks. Rush production is available as an add-on.",
     breadcrumbHome: "Home",
+    shopPayLabel: "Buy with Shop Pay",
+    freeShipping: "Free US shipping",
+    freeShippingNote: "with code FREE_SHIPPING. Other countries: calculated at checkout.",
+    shipsIn: "Ships in {weeks} weeks",
+    shipsInEstimate: "estimated {from} – {to}",
+    trustSecure: "Secure, encrypted checkout",
+    trustProof: "Free digital art proof before production",
+    trustRefund: "Full refund if there's no shipping update within 30 days.",
+    returnsPolicy: "Shipping & returns",
   },
 };
 
@@ -410,6 +428,15 @@ const ar: Messages = {
     shippingText:
       "مدة تنفيذ الملصقات 1–2 أسبوع. مدة تنفيذ المنتجات المعدنية والرقع الجلدية 3–4 أسابيع. يتوفر الإنتاج السريع كإضافة اختيارية.",
     breadcrumbHome: "الرئيسية",
+    shopPayLabel: "اشترِ باستخدام Shop Pay",
+    freeShipping: "شحن مجاني داخل الولايات المتحدة",
+    freeShippingNote: "باستخدام الكود FREE_SHIPPING. الدول الأخرى: تُحسب عند الدفع.",
+    shipsIn: "يُشحن خلال {weeks} أسابيع",
+    shipsInEstimate: "التاريخ المتوقع {from} – {to}",
+    trustSecure: "دفع آمن ومشفّر",
+    trustProof: "نموذج تصميم رقمي مجاني قبل الإنتاج",
+    trustRefund: "استرداد كامل إذا لم يصلك تحديث للشحن خلال 30 يوماً.",
+    returnsPolicy: "الشحن والإرجاع",
   },
 };
 
