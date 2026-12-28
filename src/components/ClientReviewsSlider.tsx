@@ -92,7 +92,7 @@ export function ClientReviewsSlider({
               >
                 <div>
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#35C5EF]/20 text-xs font-bold text-[#117C9B]">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#35C5EF]/20 text-xs font-bold text-[#0e6c88]">
                       {review.initials}
                     </div>
                     <div className="min-w-0">
@@ -107,7 +107,7 @@ export function ClientReviewsSlider({
                         >
                           ★★★★★
                         </span>
-                        <span className="text-[11px] text-zinc-500">
+                        <span className="text-[11px] text-[#68686f]">
                           {review.ago}
                         </span>
                       </div>
@@ -116,7 +116,7 @@ export function ClientReviewsSlider({
                   <p className="mt-3 line-clamp-3 text-xs leading-relaxed text-zinc-700">
                     {review.text}
                   </p>
-                  <span className="mt-1.5 inline-block text-[11px] font-medium text-zinc-500">
+                  <span className="mt-1.5 inline-block text-[11px] font-medium text-[#68686f]">
                     {isAr ? "اقرأ المزيد" : "Read more"}
                   </span>
                 </div>
@@ -145,10 +145,10 @@ export function ClientReviewsSlider({
                     />
                   </svg>
                   <div className="leading-tight">
-                    <span className="block text-[10px] text-zinc-500">
+                    <span className="block text-[10px] text-[#68686f]">
                       {isAr ? "منشور على" : "Posted on"}
                     </span>
-                    <span className="block text-[11px] font-semibold text-[#1a73e8]">
+                    <span className="block text-[11px] font-semibold text-[#1868d4]">
                       Google
                     </span>
                   </div>

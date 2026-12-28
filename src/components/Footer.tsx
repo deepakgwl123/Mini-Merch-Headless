@@ -212,7 +212,7 @@ export function Footer({
           {[
             { label: "AMEX", bg: "bg-[#2E77BC] text-white" },
             { label: "Apple Pay", bg: "bg-white text-black border border-zinc-300" },
-            { label: "Discover", bg: "bg-white text-[#E55C20] border border-zinc-300" },
+            { label: "Discover", bg: "bg-white text-[#c94a14] border border-zinc-300" },
             { label: "G Pay", bg: "bg-white text-zinc-800 border border-zinc-300" },
             { label: "Mastercard", bg: "bg-white text-[#EB001B] border border-zinc-300" },
             { label: "PayPal", bg: "bg-white text-[#003087] border border-zinc-300" },

@@ -354,7 +354,8 @@ export function Header({
                           </Link>
 
                           {/* 3rd-level Flyout Panel */}
-                          <div className="pointer-events-none invisible absolute start-full top-0 z-50 min-w-[230px] ps-1 opacity-0 transition duration-150 group-hover/sub:pointer-events-auto group-hover/sub:visible group-hover/sub:opacity-100 group-focus-within/sub:pointer-events-auto group-focus-within/sub:visible group-focus-within/sub:opacity-100">
+                          {/* Opens toward the start side below xl so the last menu's flyout stays inside narrow laptop viewports */}
+                          <div className="pointer-events-none invisible absolute end-full top-0 z-50 min-w-[230px] pe-1 opacity-0 xl:end-auto xl:start-full xl:pe-0 xl:ps-1 transition duration-150 group-hover/sub:pointer-events-auto group-hover/sub:visible group-hover/sub:opacity-100 group-focus-within/sub:pointer-events-auto group-focus-within/sub:visible group-focus-within/sub:opacity-100">
                             <ul className="rounded-xl border border-zinc-200/90 bg-white py-2 shadow-lg">
                               {sub.subItems.map((nested) => (
                                 <li key={nested.label}>
