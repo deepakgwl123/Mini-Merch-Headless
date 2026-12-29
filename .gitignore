@@ -44,6 +44,13 @@ customer-account-graphql-env.d.ts
 # vercel
 .vercel
 
+# Shopify quantity-break app
+shopify-app/**/node_modules
+shopify-app/**/.shopify
+shopify-app/**/.git-disabled
+shopify-app/**/dist
+shopify-app/**/generated
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

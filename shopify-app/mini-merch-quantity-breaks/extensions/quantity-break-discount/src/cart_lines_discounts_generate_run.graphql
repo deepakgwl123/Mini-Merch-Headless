@@ -1,0 +1,39 @@
+query CartInput {
+  cart {
+    lines {
+      id
+      quantity
+      cost {
+        amountPerQuantity {
+          amount
+        }
+        subtotalAmount {
+          amount
+        }
+      }
+      merchandise {
+        __typename
+        ... on ProductVariant {
+          id
+          quantityBreaks: metafield(namespace: "custom", key: "quantity_breaks") {
+            value
+          }
+          product {
+            quantityBreaks: metafield(namespace: "custom", key: "quantity_breaks") {
+              value
+            }
+            variantQuantityBreaks: metafield(
+              namespace: "custom"
+              key: "quantity_breaks_by_variant"
+            ) {
+              value
+            }
+          }
+        }
+      }
+    }
+  }
+  discount {
+    discountClasses
+  }
+}
