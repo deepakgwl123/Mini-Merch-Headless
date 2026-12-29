@@ -26,6 +26,7 @@ interface CartLineLike {
       title?: string;
       handle?: string;
       quantityBreaks?: { value?: string | null } | null;
+      variantQuantityBreaks?: { value?: string | null } | null;
     };
     selectedOptions?: ReadonlyArray<{ name: string; value: string }>;
   };

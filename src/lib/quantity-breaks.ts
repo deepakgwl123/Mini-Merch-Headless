@@ -88,16 +88,75 @@ export interface CartLinePricingLike {
     totalAmount?: { amount: string; currencyCode: string };
   };
   merchandise?: {
+    id?: string;
     price?: { amount: string; currencyCode: string };
     product?: {
       quantityBreaks?: { value?: string | null } | null;
+      variantQuantityBreaks?: { value?: string | null } | null;
     };
   };
 }
 
+function isTier(value: unknown): value is QuantityBreakTier {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    typeof (value as QuantityBreakTier).minQty === "number" &&
+    typeof (value as QuantityBreakTier).discountPercent === "number"
+  );
+}
+
+function tiersFrom(value: unknown): QuantityBreakTier[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter(isTier).sort((a, b) => a.minQty - b.minQty);
+}
+
+/**
+ * Same tiers the product page uses: the size-specific ITORIS tiers for this
+ * variant when present, otherwise the product-level tiers.
+ * `custom.quantity_breaks` is either a tier array or `{ tiers, variants }`.
+ */
+export function resolveCartTiers(
+  rawProductBreaks: string | null | undefined,
+  rawVariantBreaks: string | null | undefined,
+  variantId: string | undefined,
+): QuantityBreakTier[] {
+  let packed: unknown = null;
+  try {
+    packed = rawProductBreaks ? JSON.parse(rawProductBreaks) : null;
+  } catch {
+    packed = null;
+  }
+
+  const variants =
+    packed && typeof packed === "object" && !Array.isArray(packed)
+      ? (packed as { variants?: Record<string, unknown> }).variants
+      : undefined;
+  const variantTiers = variantId ? tiersFrom(variants?.[variantId]) : [];
+  if (variantTiers.length) return variantTiers;
+
+  if (rawVariantBreaks && variantId) {
+    try {
+      const legacy = JSON.parse(rawVariantBreaks) as Record<string, unknown>;
+      const fromLegacy = tiersFrom(legacy?.[variantId]);
+      if (fromLegacy.length) return fromLegacy;
+    } catch {
+      // Ignore a malformed legacy metafield and fall through to product tiers.
+    }
+  }
+
+  if (Array.isArray(packed)) return tiersFrom(packed);
+  if (packed && typeof packed === "object") {
+    return tiersFrom((packed as { tiers?: unknown }).tiers);
+  }
+  return [];
+}
+
 export function getCartLinePricing(line: CartLinePricingLike): TieredLinePricing {
-  const tiers = parseQuantityBreaks(
+  const tiers = resolveCartTiers(
     line.merchandise?.product?.quantityBreaks?.value,
+    line.merchandise?.product?.variantQuantityBreaks?.value,
+    line.merchandise?.id,
   );
   const fallbackUnit =
     line.quantity > 0 && line.cost?.totalAmount

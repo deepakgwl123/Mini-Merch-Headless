@@ -24,6 +24,12 @@ const CART_FRAGMENT = gql(`
               ) {
                 value
               }
+              variantQuantityBreaks: metafield(
+                namespace: "custom"
+                key: "quantity_breaks_by_variant"
+              ) {
+                value
+              }
             }
           }
         }
