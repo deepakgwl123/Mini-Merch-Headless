@@ -27,6 +27,26 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      {
+        // Start the homepage LCP image with the first response, before the streamed body.
+        source: "/",
+        headers: [
+          {
+            key: "Link",
+            value: "</home-hero.webp>; rel=preload; as=image; fetchpriority=high",
+          },
+        ],
+      },
+      {
+        // Let the preload and the hero <img> share one download.
+        source: "/home-hero.webp",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
     ];
   },
   turbopack: {

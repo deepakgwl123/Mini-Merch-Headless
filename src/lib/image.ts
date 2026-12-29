@@ -10,6 +10,15 @@ function isShopifyImageHost(hostname: string) {
   return SHOPIFY_CDN_HOSTS.some((host) => hostname === host || hostname.endsWith(`.${host}`));
 }
 
+function isShopifyCdnUrl(parsed: URL) {
+  if (isShopifyImageHost(parsed.hostname)) return true;
+  // The store domain serves the same Shopify CDN under /cdn/shop/.
+  return (
+    (parsed.hostname === "mini-merch.com" || parsed.hostname === "www.mini-merch.com") &&
+    parsed.pathname.startsWith("/cdn/shop/")
+  );
+}
+
 export function shopifyImageUrl(url: string, options: ShopifyImageOptions = {}) {
   let parsed: URL;
   try {
@@ -18,7 +27,7 @@ export function shopifyImageUrl(url: string, options: ShopifyImageOptions = {}) 
     return url;
   }
 
-  if (!isShopifyImageHost(parsed.hostname)) return url;
+  if (!isShopifyCdnUrl(parsed)) return url;
 
   if (options.width) parsed.searchParams.set("width", String(options.width));
   if (options.height) parsed.searchParams.set("height", String(options.height));

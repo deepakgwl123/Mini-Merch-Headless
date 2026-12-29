@@ -13,7 +13,22 @@ import { routeTemplates } from "@/lib/route-templates";
 
 const predictiveSearchHandlers = createPredictiveSearchServerHandlers();
 
+const CACHEABLE_PUBLIC_ASSETS = new Set([
+  "/home-hero.webp",
+  "/minimerch-logo-192.png",
+  "/minimerch-logo.png",
+]);
+
 export async function proxy(request: NextRequest) {
+  // Cart personalization marks every proxied response no-store. These images
+  // are the same for every visitor, and the homepage hero preload only helps
+  // when the browser can reuse that download.
+  if (CACHEABLE_PUBLIC_ASSETS.has(request.nextUrl.pathname)) {
+    const response = NextResponse.next();
+    response.headers.set("Cache-Control", "public, max-age=31536000, immutable");
+    return response;
+  }
+
   const requestContext = createShopifyRequestContext({ request, i18n });
 
   const storefrontClient = createStorefrontClient({

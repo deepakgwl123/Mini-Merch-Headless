@@ -1,9 +1,36 @@
 import { gql } from "@shopify/hydrogen";
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 
 import { ClientReviewsSlider } from "@/components/ClientReviewsSlider";
+import { shopifyImageUrl } from "@/lib/image";
 import { getMessages } from "@/lib/messages";
-import { getStorefrontClient } from "@/lib/storefront";
+import {
+  createLocaleStorefrontClient,
+  getStorefrontClient,
+} from "@/lib/storefront";
+
+const LOCAL_HERO_IMAGE = "/home-hero.webp";
+const DEFAULT_HERO_IMAGE =
+  "https://mini-merch.com/cdn/shop/files/Keychain_fixed.png?v=1732294561";
+
+function homepageHeroSrc(url: string) {
+  try {
+    const parsed = new URL(url);
+    if (parsed.pathname.endsWith("/Keychain_fixed.png")) return LOCAL_HERO_IMAGE;
+  } catch {
+    if (url === LOCAL_HERO_IMAGE) return url;
+  }
+  return shopifyImageUrl(url, { width: 480 });
+}
+
+/** Homepage catalog is the same for every visitor of a locale, so cache it. */
+async function getHomeCatalog(pathPrefix: string) {
+  "use cache";
+  cacheLife("hours");
+  const storefront = createLocaleStorefrontClient(pathPrefix);
+  return storefront.graphql(HOME_CATALOG_QUERY);
+}
 
 const HOME_CATALOG_QUERY = gql(`
   query HomeCatalog($country: CountryCode, $language: LanguageCode)
@@ -253,7 +280,7 @@ export async function HomePageContent() {
   const prefix = locale.pathPrefix;
   const href = (p: string) => (p === "/" ? prefix || "/" : `${prefix}${p}`);
 
-  const { data } = await storefront.graphql(HOME_CATALOG_QUERY);
+  const { data } = await getHomeCatalog(prefix);
 
   // Extract Hero Banner from Shopify Metaobject ("Home Hero Banner" → handle: main)
   const heroFields = new Map<
@@ -292,12 +319,13 @@ export async function HomePageContent() {
   const heroButtonLink =
     heroFields.get("button_link")?.value || "/products/soft-enamel-pins";
   const heroImage = heroFields.get("hero_image");
-  const heroImageUrl =
-    heroImage?.imageUrl ||
-    "https://mini-merch.com/cdn/shop/files/Keychain_fixed.png?v=1732294561";
-  const [heroImageWidth, heroImageHeight] = heroImage?.imageUrl
-    ? [heroImage.imageWidth ?? undefined, heroImage.imageHeight ?? undefined]
-    : [480, 828];
+  const heroImageUrl = homepageHeroSrc(heroImage?.imageUrl || DEFAULT_HERO_IMAGE);
+  const [heroImageWidth, heroImageHeight] =
+    heroImageUrl === LOCAL_HERO_IMAGE
+      ? [480, 828]
+      : heroImage?.imageUrl
+        ? [heroImage.imageWidth ?? undefined, heroImage.imageHeight ?? undefined]
+        : [480, 828];
   const heroImageAlt =
     heroFields.get("hero_image")?.imageAlt || "Custom High Quality Mini-Merch";
 
@@ -446,7 +474,7 @@ export async function HomePageContent() {
 
                   <div className="h-36 w-24 shrink-0 overflow-hidden rounded-2xl bg-zinc-200 min-[400px]:h-44 min-[400px]:w-32 sm:w-36 lg:w-28 xl:w-36">
                     <img
-                      src={project.image}
+                      src={shopifyImageUrl(project.image, { width: 288 })}
                       alt={`${project.title} – ${project.subtitle}`}
                       loading="lazy"
                       decoding="async"
@@ -485,7 +513,7 @@ export async function HomePageContent() {
                   className="mt-3.5 block aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#C8EFFC]"
                 >
                   <img
-                    src={item.image}
+                    src={shopifyImageUrl(item.image, { width: 640 })}
                     alt={
                       isAr
                         ? item.labelAr
@@ -668,7 +696,7 @@ export async function HomePageContent() {
               >
                 <div className="aspect-square w-full overflow-hidden rounded-xl bg-zinc-100">
                   <img
-                    src={item.image}
+                    src={shopifyImageUrl(item.image, { width: 600 })}
                     alt={isAr ? item.titleAr : `Custom ${item.titleEn.toLowerCase()} by Mini-Merch`}
                     loading="lazy"
                     decoding="async"
