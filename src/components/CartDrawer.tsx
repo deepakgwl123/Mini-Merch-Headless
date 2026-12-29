@@ -8,8 +8,11 @@ import { useCart, useSuspenseCart } from "@/lib/cart";
 import { CART_DRAWER_ID, closeCartDrawer } from "@/lib/cart-drawer";
 import { getMessages } from "@/lib/messages";
 import { getCartTieredSubtotal } from "@/lib/quantity-breaks";
+import { BuyNowPayLater } from "./BuyNowPayLater";
 import { CartLineItem } from "./CartLineItem";
+import { CartUpsell } from "./CartUpsell";
 import { CheckoutLink } from "./CheckoutLink";
+import { ExpressCheckoutNote } from "./ExpressCheckoutNote";
 
 export function CartDrawer() {
   const locale = useLocale();
@@ -126,19 +129,18 @@ function CartDrawerBody() {
   }
 
   const { subtotal: tieredSubtotal } = getCartTieredSubtotal(lines);
-  const formattedSubtotal = new Intl.NumberFormat(
-    locale.language === "AR" ? "ar-US" : "en-US",
-    {
+  const formatMoney = (amount: number) =>
+    new Intl.NumberFormat(locale.language === "AR" ? "ar-US" : "en-US", {
       style: "currency",
       currency: "USD",
-    },
-  ).format(tieredSubtotal);
+    }).format(amount);
+  const formattedSubtotal = formatMoney(tieredSubtotal);
 
   return (
     <>
       {/* Zone 2: Scrollable Body */}
-      <div className="flex-1 overflow-y-auto px-5">
-        <ul>
+      <div className="flex-1 overflow-y-auto">
+        <ul className="px-5">
           {lines.map((line) => (
             <CartLineItem key={line.id} line={line} />
           ))}
@@ -153,9 +155,22 @@ function CartDrawerBody() {
             {formattedSubtotal}
           </span>
         </div>
+        <BuyNowPayLater
+          total={tieredSubtotal}
+          formatMoney={formatMoney}
+          language={locale.language}
+          className="mt-1 text-end"
+        />
         <p className="mt-1 text-xs text-zinc-500">
           {messages.cart.shippingNote}
         </p>
+
+        <CartUpsell
+          handlesInCart={lines.map((line) => line.merchandise?.product?.handle)}
+          pathPrefix={locale.pathPrefix}
+          language={locale.language}
+          className="mt-3"
+        />
 
         <div className="mt-4 flex flex-col gap-2">
           {cart.checkoutUrl && (
@@ -172,6 +187,7 @@ function CartDrawerBody() {
             borderRadius="9999px"
             accessibilityLabel={messages.pdp.shopPayLabel}
           />
+          <ExpressCheckoutNote language={locale.language} />
           <Link
             href={`${locale.pathPrefix}/cart`}
             onClick={closeCartDrawer}

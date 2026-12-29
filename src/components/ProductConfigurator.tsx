@@ -8,6 +8,8 @@ import { useCartActions } from "@/lib/cart";
 import { openCartDrawer } from "@/lib/cart-drawer";
 import { shopifyImageUrl } from "@/lib/image";
 import { getMessages, isRtlLanguage } from "@/lib/messages";
+import { BuyNowPayLater } from "./BuyNowPayLater";
+import { ExpressCheckoutNote } from "./ExpressCheckoutNote";
 import { PurchaseAssurance, turnaroundWeeks } from "./PurchaseAssurance";
 
 export interface ProductVariantDTO {
@@ -969,6 +971,13 @@ export function ProductConfigurator({
             </span>
           </div>
 
+          <BuyNowPayLater
+            total={estimatedTotal}
+            formatMoney={formatMoney}
+            language={locale.language}
+            className="max-w-xs text-end"
+          />
+
           {totalSavings > 0 && (
             <p className="text-xs font-semibold text-emerald-700">
               {messages.pdp.youSave} {formatMoney(totalSavings)}
@@ -1008,13 +1017,16 @@ export function ProductConfigurator({
           </button>
 
           {selectedVariant && (
-            <div onClickCapture={handleShopPayClick} className="w-52">
-              <ShopPayButton
-                disabled={submitting || uploading || !selectedVariant.availableForSale}
-                width="100%"
-                borderRadius="8px"
-                accessibilityLabel={messages.pdp.shopPayLabel}
-              />
+            <div className="flex w-52 flex-col items-stretch gap-1.5">
+              <div onClickCapture={handleShopPayClick}>
+                <ShopPayButton
+                  disabled={submitting || uploading || !selectedVariant.availableForSale}
+                  width="100%"
+                  borderRadius="8px"
+                  accessibilityLabel={messages.pdp.shopPayLabel}
+                />
+              </div>
+              <ExpressCheckoutNote language={locale.language} />
             </div>
           )}
 

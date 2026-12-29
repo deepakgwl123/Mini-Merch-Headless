@@ -7,8 +7,11 @@ import { Suspense } from "react";
 import { useCart, useSuspenseCart } from "@/lib/cart";
 import { getMessages } from "@/lib/messages";
 import { getCartTieredSubtotal } from "@/lib/quantity-breaks";
+import { BuyNowPayLater } from "./BuyNowPayLater";
 import { CartLineItem } from "./CartLineItem";
+import { CartUpsell } from "./CartUpsell";
 import { CheckoutLink } from "./CheckoutLink";
+import { ExpressCheckoutNote } from "./ExpressCheckoutNote";
 import { PurchaseAssurance, productTitles, turnaroundWeeks } from "./PurchaseAssurance";
 
 export function CartPageContent() {
@@ -67,13 +70,12 @@ function CartPageBody() {
   }
 
   const { subtotal: tieredSubtotal } = getCartTieredSubtotal(lines);
-  const formattedSubtotal = new Intl.NumberFormat(
-    locale.language === "AR" ? "ar-US" : "en-US",
-    {
+  const formatMoney = (amount: number) =>
+    new Intl.NumberFormat(locale.language === "AR" ? "ar-US" : "en-US", {
       style: "currency",
       currency: "USD",
-    },
-  ).format(tieredSubtotal);
+    }).format(amount);
+  const formattedSubtotal = formatMoney(tieredSubtotal);
 
   return (
     <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:items-start">
@@ -83,6 +85,12 @@ function CartPageBody() {
             <CartLineItem key={line.id} line={line} />
           ))}
         </ul>
+        <CartUpsell
+          handlesInCart={lines.map((line) => line.merchandise?.product?.handle)}
+          pathPrefix={locale.pathPrefix}
+          language={locale.language}
+          className="mt-6 rounded-3xl border border-zinc-200 bg-white px-6 py-4 shadow-xs"
+        />
       </div>
 
       <aside className="rounded-3xl border border-zinc-200 bg-[#F5F5F5] p-7 shadow-xs lg:sticky lg:top-24 lg:col-span-4">
@@ -98,6 +106,13 @@ function CartPageBody() {
             {formattedSubtotal}
           </span>
         </div>
+
+        <BuyNowPayLater
+          total={tieredSubtotal}
+          formatMoney={formatMoney}
+          language={locale.language}
+          className="mt-3 text-end"
+        />
 
         <p className="mt-3 text-xs leading-relaxed text-zinc-500">
           {messages.cart.shippingNote}
@@ -122,6 +137,7 @@ function CartPageBody() {
             borderRadius="9999px"
             accessibilityLabel={messages.pdp.shopPayLabel}
           />
+          <ExpressCheckoutNote language={locale.language} className="mt-2" />
         </div>
 
         <PurchaseAssurance
